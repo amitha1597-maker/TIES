@@ -36,6 +36,32 @@ select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid 
 .a11y-doc li{margin:4px 0}
 .msg{margin:0;padding:8px 12px;border-radius:8px;background:rgba(240,180,60,.12);border:1px solid var(--amber)}
 
+/* accessibility window (user-adjustable display options) */
+html{font-size:calc(100% * var(--ts,1))}
+.a11y-fab{position:fixed;inset-inline-end:16px;bottom:16px;z-index:60;width:56px;height:56px;border-radius:50%;border:3px solid #111;background:#ffd54a;color:#111;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.a11y-fab svg{width:32px;height:32px;fill:currentColor}
+dialog#a11ydlg{border:2px solid var(--accent);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog#a11ydlg::backdrop{background:rgba(0,0,0,.65)}
+.a11y-in{padding:16px;display:grid;gap:14px}
+.a11y-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.a11y-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.a11y-grid button,.a11y-size button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);font-weight:600;padding:6px 8px}
+.a11y-grid button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#141a08}
+.a11y-size{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.a11y-size output{font-weight:700;min-width:4ch;text-align:center}
+@media (max-width:420px){.a11y-grid{grid-template-columns:1fr}}
+html.a-hc{--bg:#000;--top:#000;--panel:#000;--panel2:#000;--line:#fff;--text:#fff;--muted:#fff;--accent:#ffff00;--red:#ff7b7b;--amber:#ffd24a;--green:#5dffa5;--routeA:#7fc0ff;--routeB:#dcb0ff}
+html.a-hc .card,html.a-hc .btn,html.a-hc .tab,html.a-hc .net,html.a-hc .threat,html.a-hc .fbitem,html.a-hc .kpi,html.a-hc .reco,html.a-hc .gate{border-width:2px;border-color:#fff}
+html.a-hc .btn.primary{background:#ffff00;color:#000}
+html.a-hc .tag,html.a-hc .pill{border-color:#fff;color:#fff}
+html.a-hc .lvl.high{color:#ff9d9d}
+html.a-hc a,html.a-hc .linkbtn{color:#ffff00}
+html.a-links a,html.a-links .linkbtn,html.a-links .tab,html.a-links .skip{text-decoration:underline;outline:2px solid #ffd54a;outline-offset:2px}
+html.a-font body,html.a-font button,html.a-font select{font-family:Arial,Helvetica,sans-serif}
+html.a-space body{line-height:2;letter-spacing:.05em;word-spacing:.15em}
+html.a-noanim *,html.a-noanim *::before,html.a-noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 2l26 14-11 3 7 14-6 3-7-14-9 8z' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 4 2,auto!important}
+
 /* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 16px;background:var(--top);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -155,7 +181,7 @@ table.matrix{width:100%;border-collapse:collapse;font-size:0.875rem;min-width:46
 
 /* feedback */
 .fbitem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
-.fbitem h4{font-size:0.875rem;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.fbitem h3{font-size:0.875rem;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
 .fbbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .fbbtns button{min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:0.8125rem;font-weight:600;padding:4px;line-height:1.2}
 .fbbtns button .ic{display:block;font-size:1.0625rem}
@@ -267,7 +293,8 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
   <section class="view" id="view-a11y" aria-label="הצהרת נגישות" hidden>
     <div class="card a11y-doc">
       <h2>הצהרת נגישות</h2>
-      <p>אנו שואפים שהאפליקציה תהיה נגישה לכלל המשתמשים, כולל אנשים עם מוגבלות, בהתאם לתקן הישראלי ת״י 5568 המבוסס על הנחיות <span lang="en">WCAG 2.0</span> ברמה AA. זהו אב-טיפוס לימודי, והבדיקה נעשתה על ידי המפתחים בלבד, ללא בדיקה של גורם מוסמך.</p>
+      <p>אנו שואפים שהאפליקציה תהיה נגישה לכלל המשתמשים, כולל אנשים עם מוגבלות, בהתאם לתקן הישראלי ת״י 5568 חלק 1 (מהדורת מאי 2021), הזהה להנחיות <span lang="en">WCAG 2.0</span> בתוספת השינויים הלאומיים, ברמה AA. זהו אב-טיפוס לימודי, והבדיקה נעשתה על ידי המפתחים בלבד, ללא בדיקה של גורם מוסמך.</p>
+      <p>בפינת המסך יש כפתור צהוב, ״חלון נגישות״, שמאפשר להתאים את התצוגה: הגדלת טקסט עד 200%, ניגודיות גבוהה, היפוך צבעים, גווני אפור, הדגשת קישורים, גופן קריא, ריווח שורות ואותיות, עצירת אנימציות וסמן עכבר גדול. ההגדרות נשמרות בדפדפן.</p>
       <h3>אילו התאמות בוצעו</h3>
       <ul>
         <li>ניווט מלא במקלדת, סדר טאבים הגיוני ומסגרת מיקוד בולטת בצבע צהוב.</li>
@@ -300,6 +327,40 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
 </main>
 <footer>אב-טיפוס לימודי (MVP). הגזרה, המקורות, האיומים, היחידה והתרחיש מדומים לחלוטין ואינם מבוססים על מידע אמיתי.
   <button class="linkbtn" data-act="view" data-v="a11y">הצהרת נגישות</button></footer>
+<button class="a11y-fab" id="a11ybtn" aria-haspopup="dialog" aria-label="פתח חלון נגישות" title="חלון נגישות">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M19 7H5v2h5v4l-2.6 7.2 1.9.7L12 15l2.7 5.9 1.9-.7L14 13V9h5z"/></svg>
+</button>
+<dialog id="a11ydlg" aria-labelledby="a11yh">
+  <div class="a11y-in">
+    <div class="a11y-head">
+      <h2 id="a11yh" style="font-size:1.25rem">חלון נגישות</h2>
+      <button class="btn" data-a="close" aria-label="סגור את חלון הנגישות">סגור ✕</button>
+    </div>
+    <div>
+      <div class="hd" id="tslbl" style="margin-bottom:6px">גודל טקסט</div>
+      <div class="a11y-size" role="group" aria-labelledby="tslbl">
+        <button data-a="tsup" aria-label="הגדל טקסט">א+ הגדל</button>
+        <output id="tsval" aria-live="polite">100%</output>
+        <button data-a="tsdown" aria-label="הקטן טקסט">א- הקטן</button>
+      </div>
+    </div>
+    <div class="a11y-grid" role="group" aria-label="התאמות תצוגה">
+      <button data-a="hc" aria-pressed="false">ניגודיות גבוהה</button>
+      <button data-a="inv" aria-pressed="false">היפוך צבעים (מצב בהיר)</button>
+      <button data-a="gray" aria-pressed="false">גווני אפור</button>
+      <button data-a="links" aria-pressed="false">הדגשת קישורים וכפתורים</button>
+      <button data-a="font" aria-pressed="false">גופן קריא</button>
+      <button data-a="space" aria-pressed="false">ריווח שורות ואותיות</button>
+      <button data-a="noanim" aria-pressed="false">עצירת אנימציות</button>
+      <button data-a="cursor" aria-pressed="false">סמן עכבר גדול</button>
+    </div>
+    <div class="row">
+      <button class="btn" data-a="reset">איפוס כל ההגדרות</button>
+      <button class="btn ghost" data-a="stmt">הצהרת נגישות</button>
+    </div>
+    <p class="small muted" style="margin:0">ההגדרות נשמרות בדפדפן זה. אפשר לסגור את החלון בלחיצה על Esc.</p>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"><span id="toasttxt"></span> <button class="linkbtn" data-act="closetoast" id="toastx" aria-label="סגור הודעה" style="color:#141a08">✕</button></div>
 
 <script>
@@ -417,7 +478,8 @@ const KPI_TARGET={decisionSec:300,filter:.75,fbSec:3,trust:.85};
 const BASELINE_MIN=60;
 
 /* ===================== STATE ===================== */
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mqReduce=matchMedia('(prefers-reduced-motion: reduce)');
+let reduced=mqReduce.matches;   // also set by the accessibility window ("stop animations")
 const S={view:'mission',step:1,start:'r1c0',target:'r1c5',mode:'start',routes:null,sel:0,chosen:null,
   barrels:4,clearing:false,tPublish:null,decisionSec:null,focus:null,ingest:0,fbBase:null,trustAsked:false,timer:null};
 const KEY='ties-state-v1';
@@ -702,6 +764,7 @@ function step2(){
     <p class="lead">המערכת קולטת ידיעות טריות, מסננת רעש, ידיעות מחוץ לתא השטח וידיעות שפג תוקפן, ומאחדת את השאר לאיומים.</p>
   </div>
   <div class="card" style="display:grid;gap:12px">
+    <h3 class="sr-only">מונים וידיעות שנקלטו</h3>
     <div class="counters">
       <div class="counter"><b>${seen.length}</b><span>ידיעות נקלטו</span></div>
       <div class="counter"><b>${cnt.n}</b><span>רעש / כפולות</span></div>
@@ -721,6 +784,7 @@ function step3(){
     <p class="lead">Human-in-the-Loop: החלופות והערכת הסיכונים נבדקות על ידי קמ״ן היחידה לפני שהן מגיעות לטאבלט של המפקד.</p>
   </div>
   <div class="gate" style="display:grid;gap:10px">
+    <h3 class="sr-only">החלופות הממתינות לאישור</h3>
     <div class="row" style="justify-content:space-between"><b><span aria-hidden="true">⏳</span> ממתין לאישור קמ״ן</b><span class="small muted">${shownThreatCount()} איומים על הצירים · ${FEED.length} ידיעות נבדקו</span></div>
     ${S.routes.map((r,i)=>`<div class="rsum ${r.key}"><div class="grow"><b>${rName(i)} – ${rKind(S.routes,i)}</b><div class="small muted">${r.names.join(' · ')} · ${r.len} מ׳ · ~${fmtMin(r.time)} דק׳</div></div>${lvlChip(r.risk)}</div>`).join('')}
     <div class="row">
@@ -799,7 +863,7 @@ function step5(){
     <button class="btn ghost" data-act="skipwalk">דלג על האנימציה</button>
   </div>
   ${!S.trustAsked?`<div class="trust"><span>הנימוקים של TIES היו מובנים ומספקים להחלטה?</span><button class="btn" data-act="trust" data-v="1">כן</button><button class="btn ghost" data-act="trust" data-v="0">לא</button></div>`:''}
-  ${items.map(it=>`<div class="fbitem"><h4><span>${it.title}</span>${last(it.id)?`<span class="tag keep">${FBK[last(it.id)].label}</span>`:''}</h4>
+  ${items.map(it=>`<div class="fbitem"><h3><span>${it.title}</span>${last(it.id)?`<span class="tag keep">${FBK[last(it.id)].label}</span>`:''}</h3>
     <div class="fbbtns">${FB.map(f=>`<button class="${f.k} ${last(it.id)===f.k?'on':''}" data-act="fb" data-th="${it.id}" data-v="${f.k}"><span class="ic" aria-hidden="true">${f.ic}</span>${f.label}</button>`).join('')}</div></div>`).join('')}
   <div class="card">
     <h3 class="hd">דיווחים במשימה</h3>
@@ -846,6 +910,7 @@ function renderMetrics(){
   const fullBytes=new Blob([JSON.stringify({nodes,edges,windows,THREATS,FEED})]).size;
   const D=P.lastDelta;
   document.getElementById('view-metrics').innerHTML=`
+  <h2 class="sr-only">מדדי הצלחה</h2>
   <div class="kpis">
     ${k('זמן קבלת החלטה',lastDec==null?'—':`${Math.floor(lastDec/60)}:${String(lastDec%60).padStart(2,'0')}`,lastDec==null?null:lastDec<KPI_TARGET.decisionSec,`יעד: פחות מ-5 דק׳ (בסיס: ${BASELINE_MIN} דק׳)`)}
     ${k('הפחתת התראות',pct(filt),filt>=KPI_TARGET.filter,`${FEED.length} ידיעות → ${shownThreatCount()||4} איומים מוצגים · יעד 75%`)}
@@ -979,6 +1044,38 @@ function renderTop(){
   n.setAttribute('aria-label',(P.online?'מצב רשת: מחובר. לחץ כדי לדמות ניתוק.':'מצב רשת: מנותק. לחץ כדי לחדש את הקשר.')+(P.queue.length?' '+P.queue.length+' דיווחים בתור לסנכרון.':''));
   document.body.classList.toggle('offline',!P.online);
 }
+/* ===================== ACCESSIBILITY WINDOW ===================== */
+const A11Y_KEY='ties-a11y-v1',TS=[1,1.15,1.3,1.5,1.75,2];
+const A0={ts:0,hc:false,inv:false,gray:false,links:false,font:false,space:false,noanim:false,cursor:false};
+const A_CLASS={hc:'a-hc',links:'a-links',font:'a-font',space:'a-space',noanim:'a-noanim',cursor:'a-cursor'};
+let A={...A0};
+try{const r=localStorage.getItem(A11Y_KEY);if(r)A=Object.assign({...A0},JSON.parse(r))}catch(e){}
+function applyA11y(){
+  const root=document.documentElement;
+  root.style.setProperty('--ts',TS[A.ts]||1);
+  Object.entries(A_CLASS).forEach(([k,c])=>root.classList.toggle(c,!!A[k]));
+  root.style.filter=[A.inv?'invert(1) hue-rotate(180deg)':'',A.gray?'grayscale(1)':''].filter(Boolean).join(' ');
+  reduced=mqReduce.matches||A.noanim;
+  document.querySelectorAll('#a11ydlg [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(!!A[b.dataset.a])));
+  document.getElementById('tsval').textContent=Math.round((TS[A.ts]||1)*100)+'%';
+  try{localStorage.setItem(A11Y_KEY,JSON.stringify(A))}catch(e){}
+}
+const a11yDlg=document.getElementById('a11ydlg');
+document.getElementById('a11ybtn').addEventListener('click',()=>a11yDlg.showModal());
+a11yDlg.addEventListener('click',ev=>{
+  if(ev.target===a11yDlg){a11yDlg.close();return}   // click on the backdrop
+  const b=ev.target.closest('[data-a]');if(!b)return;
+  const k=b.dataset.a;
+  if(k==='close'){a11yDlg.close();return}
+  if(k==='stmt'){a11yDlg.close();setView('a11y');return}
+  if(k==='tsup')A.ts=Math.min(TS.length-1,A.ts+1);
+  else if(k==='tsdown')A.ts=Math.max(0,A.ts-1);
+  else if(k==='reset')A={...A0};
+  else A[k]=!A[k];
+  applyA11y();
+});
+applyA11y();
+
 let lastStep=S.step;
 function render(){
   renderTop();
