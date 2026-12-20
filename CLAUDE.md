@@ -34,7 +34,7 @@ This folder is its own git repo (the parent folders aren't), pushed to the **pub
 - **State:** `S` is session state (step, routes, selection). `P` is persisted in `localStorage` (`ties-state-v1`, wrapped in try/catch): online flag, sync queue, reports, indicator weights, KPI samples.
 - **Rendering:** `render()` redraws the top bar plus the current view: `renderStepper`/`renderPanel` (`step1`…`step5`)/`renderMap` for the mission, `renderDebrief`, `renderMetrics`. All buttons use `data-act` and one delegated click handler.
 - **Walk simulation (step 5):** choosing a route calls `startWalk()`, which samples footprint positions along the drawn route line (`walkSteps()`, alternating left/right `FOOT` shapes) and animates them over 1 s per estimated minute (4–12 s). `renderMap()` replaces the whole SVG on every `render()`, so it leaves an empty `<g id="walk">` and calls `drawWalk()`, and the `requestAnimationFrame` loop also redraws it from `S.walk.t0` every frame. A re-render mid-walk therefore doesn't reset the animation. `stopWalk()` runs on restart. Under reduced motion the full trail shows at once.
-- **Offline / Delta sync:** the top-bar toggle simulates link loss. Offline reports go to `P.queue`; going online calls `syncNow()`, which builds the delta JSON shown in the metrics tab.
+- **Offline / Delta sync:** the top-bar toggle simulates link loss. Offline reports go to `P.queue`; `flush()` sends the queue to the backend and builds the delta JSON shown in the metrics tab.
 - **Layout:** tokens on `:root`, breakpoints `900px` (single column, map not sticky) and `560px` (phone). Check there's no page-level horizontal scroll at 375px. Motion is disabled under `prefers-reduced-motion`.
 
 ## Backend
