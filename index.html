@@ -830,7 +830,29 @@ async function pull(){
   P.reports.sort((x,y)=>x.t-y.t);
   save();refreshRoutes();render();
 }
-function sync(){flush();pull()}
+// Replaces the built-in scenario with the database one. Any failure keeps the built-in data.
+let scenarioDone=false;
+async function loadScenario(){
+  if(scenarioDone||!P.online)return;
+  let d;
+  try{d=await api('/api/scenario')}catch(e){scenarioDone=e.message==='404';return}
+  const inds=new Set(d.indicators.map(i=>i.id)),ids=new Set(d.edges.map(e=>e.id));
+  const ok=d.edges.length&&d.threats.length&&d.intel.length&&
+    d.edges.every(e=>nodes[e.a]&&nodes[e.b]&&KINDS[e.kind])&&
+    d.windows.every(w=>ids.has(w.edge))&&
+    d.threats.every(t=>inds.has(t.ind)&&t.edges.every(id=>ids.has(id)));
+  scenarioDone=true;
+  if(!ok)return;
+  const swap=(list,items)=>list.splice(0,list.length,...items);
+  const index=(map,items)=>{Object.keys(map).forEach(k=>delete map[k]);items.forEach(x=>map[x.id]=x)};
+  swap(edges,d.edges);index(E,d.edges);
+  swap(windows,d.windows);
+  swap(THREATS,d.threats);index(T,d.threats);
+  swap(FEED,d.intel);
+  d.indicators.forEach(i=>{PRIORS[i.id]={label:i.label,a:i.a,b:i.b};if(!P.ind[i.id])P.ind[i.id]={a:i.a,b:i.b}});
+  refreshRoutes();render();
+}
+async function sync(){await loadScenario();flush();pull()}
 function learn(th,st){if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b++;else if(st==='confirmed'||st==='contact')P.ind[k].a++}}
 function addReport(th,st,demo){
   const now=Date.now();
