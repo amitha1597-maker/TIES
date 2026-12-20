@@ -788,7 +788,10 @@ function renderMetrics(){
 /* ===================== ACTIONS ===================== */
 function compact(r){return {id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt}}
 /* ===================== SERVER SYNC ===================== */
-const API='https://backend-production-29625d67.up.railway.app';
+// The live site uses the production backend. Everything else (dev site, localhost, file://) uses dev.
+const API=['ties-production.up.railway.app','amitha1597-maker.github.io'].includes(location.hostname)
+  ?'https://backend-production-29625d67.up.railway.app'
+  :'https://backend-dev-dff7d216.up.railway.app';
 let flushing=false;
 async function api(path,opts){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
