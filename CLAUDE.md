@@ -8,7 +8,7 @@ A clickable MVP prototype of **TIES** (Tactical Intelligence Explainability Syst
 
 **Everything is mock data.** The map is a schematic, invented grid (no real place, no coordinates), and the unit, sources, threats and scenario ("חומת אש") are fictional. The footer says so. Keep the tactical detail at the level of the spec, and don't add real places or real intelligence.
 
-Everything lives in `index.html`: inline `<style>` and `<script>`, no build step, no package manager, no tests, and **no external dependencies at all** (system fonts only), so it also works offline. The page is `lang="he" dir="rtl"`. Keep copy in Hebrew and use the Hebrew geresh/gershayim characters (`א׳`, `קמ״ן`) rather than ASCII quotes, which also keeps JS strings safe.
+The frontend lives in `index.html`: inline `<style>` and `<script>`, no build step, no package manager, no tests, and no external libraries or fonts, so it also works offline. `backend/` is a small Node + PostgreSQL API for field reports (see below). The page is `lang="he" dir="rtl"`. Keep copy in Hebrew and use the Hebrew geresh/gershayim characters (`א׳`, `קמ״ן`) rather than ASCII quotes, which also keeps JS strings safe.
 
 **Note:** the parent folder's `CLAUDE.md` and `אתר דמה/CLAUDE.md` describe other sites. Their content rules and subagents don't apply here.
 
@@ -36,3 +36,7 @@ This folder is its own git repo (the parent folders aren't), pushed to the **pub
 - **Walk simulation (step 5):** choosing a route calls `startWalk()`, which samples footprint positions along the drawn route line (`walkSteps()`, alternating left/right `FOOT` shapes) and animates them over 1 s per estimated minute (4–12 s). `renderMap()` replaces the whole SVG on every `render()`, so it leaves an empty `<g id="walk">` and calls `drawWalk()`, and the `requestAnimationFrame` loop also redraws it from `S.walk.t0` every frame. A re-render mid-walk therefore doesn't reset the animation. `stopWalk()` runs on restart. Under reduced motion the full trail shows at once.
 - **Offline / Delta sync:** the top-bar toggle simulates link loss. Offline reports go to `P.queue`; going online calls `syncNow()`, which builds the delta JSON shown in the metrics tab.
 - **Layout:** tokens on `:root`, breakpoints `900px` (single column, map not sticky) and `560px` (phone). Check there's no page-level horizontal scroll at 375px. Motion is disabled under `prefers-reduced-motion`.
+
+## Backend
+
+`backend/server.js` serves `GET`/`POST /api/reports` and `GET /health`. On Railway (project `TIES`) the `backend` service uses root directory `/backend` and gets `DATABASE_URL` from the `Postgres` service; the static frontend is a second service from the repo root. Both deploy from `main`. The API is public and unauthenticated: mock data only, and validate every field. Allowed statuses in the server must match `FB` in `index.html`. The frontend's `API` constant points at the backend's public URL, so opening the page locally reads and writes the real database. A report stays in `P.queue` until the server accepts it; demo reports are never sent.

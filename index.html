@@ -733,7 +733,7 @@ function renderDebrief(){
   document.getElementById('view-debrief').innerHTML=`
   <div class="card" style="margin-bottom:16px">
     <h2 style="font-size:19px">מצב תחקיר – לולאת משוב שטח (Ground-Truth Loop)</h2>
-    <p class="lead">דיווחי השטח נאספים ומעדכנים את משקל כל סוג אינדיקציה בעדכון בייסיאני: דיווח ״אומת חשד״ או ״נתקלנו״ מחזק את האינדיקציה, ״ציר נקי״ מחליש אותה. כך נשברות קורלציות מוטעות – למשל חבית כחולה שסומנה שוב ושוב כלא-מטען. בגרסת ה-MVP העדכון רץ כאן כ-Mock ולא על מכשיר הקצה.</p>
+    <p class="lead">דיווחי השטח נאספים ומעדכנים את משקל כל סוג אינדיקציה בעדכון בייסיאני: דיווח ״אומת חשד״ או ״נתקלנו״ מחזק את האינדיקציה, ״ציר נקי״ מחליש אותה. כך נשברות קורלציות מוטעות – למשל חבית כחולה שסומנה שוב ושוב כלא-מטען. בגרסת ה-MVP העדכון רץ בדפדפן ולא על מכשיר קצה ייעודי. הדיווחים נשמרים בשרת ומשותפים לכל המכשירים; דיווחי ההדגמה נשארים במכשיר זה.</p>
   </div>
   <div class="grid2">
     <div class="card table-wrap">
@@ -776,7 +776,7 @@ function renderMetrics(){
         <dt>גודל הסצנה המלאה</dt><dd>${(fullBytes/1024).toFixed(1)} KB (לא נשלחת מחדש)</dd>
         <dt>Delta אחרון</dt><dd>${D?`${D.bytes} בתים · ${D.count} דיווחים`:'—'}</dd>
       </dl>
-      <p class="small muted">מתג החיבור בסרגל העליון מדמה אובדן קשר. במצב מנותק הדיווחים נשמרים מקומית ונשלחים כ-Delta Payload כשהקשר חוזר.</p>
+      <p class="small muted">מתג החיבור בסרגל העליון מדמה אובדן קשר. במצב מנותק (או כשהשרת לא זמין) הדיווחים נשמרים מקומית ונשלחים כ-Delta Payload כשהקשר חוזר.</p>
     </div>
     <div class="card">
       <b>Delta Payload אחרון</b>
@@ -787,23 +787,55 @@ function renderMetrics(){
 
 /* ===================== ACTIONS ===================== */
 function compact(r){return {id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt}}
-function syncNow(list){
-  if(!list.length)return;
+/* ===================== SERVER SYNC ===================== */
+const API='https://backend-production-29625d67.up.railway.app';
+let flushing=false;
+async function api(path,opts){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
+  try{const res=await fetch(API+path,{...opts,signal:c.signal});if(!res.ok)throw new Error(res.status);return await res.json()}
+  finally{clearTimeout(timer)}
+}
+// Sends the queue as a Delta payload. A report leaves the queue only after the server accepts it.
+async function flush(){
+  if(flushing||!P.online||!P.queue.length)return;
+  flushing=true;
+  const list=P.queue.slice(0,100);
   const touched=[...new Set(list.map(r=>r.th==='route'?null:T[r.th].ind).filter(Boolean))];
   const payload={v:1,unit:'pluga-hachod/m2',since:P.lastSync,sent:Date.now(),reports:list.map(compact),
     weights:Object.fromEntries(touched.map(k=>[k,P.ind[k]]))};
-  const json=JSON.stringify(payload,null,1);
-  P.lastDelta={json,bytes:new Blob([json]).size,count:list.length};
-  P.lastSync=Date.now();P.synced+=list.length;
-  const ids=new Set(list.map(r=>r.id));P.reports.forEach(r=>{if(ids.has(r.id))r.synced=true});
+  const body=JSON.stringify(payload);
+  let ok=false;
+  try{
+    await api('/api/reports',{method:'POST',headers:{'Content-Type':'application/json'},body});
+    const ids=new Set(list.map(r=>r.id));
+    P.queue=P.queue.filter(r=>!ids.has(r.id));P.reports.forEach(r=>{if(ids.has(r.id))r.synced=true});
+    P.lastDelta={json:JSON.stringify(payload,null,1),bytes:new Blob([body]).size,count:list.length};
+    P.lastSync=Date.now();P.synced+=list.length;ok=true;save();render();
+  }catch(e){/* server unreachable: keep the queue and retry later */}
+  flushing=false;
+  if(ok)flush();
 }
+// Merges reports sent from other devices and updates the indicator weights.
+async function pull(){
+  if(!P.online)return;
+  let list;
+  try{list=(await api('/api/reports')).reports}catch(e){return}
+  const known=new Set(P.reports.map(r=>r.id));
+  const fresh=list.filter(r=>!known.has(r.id)&&r.t>(P.since||0)&&Object.hasOwn(FBK,r.st)&&(r.th==='route'||Object.hasOwn(T,r.th)));
+  if(!fresh.length)return;
+  fresh.forEach(r=>{learn(r.th,r.st);P.reports.push({id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt,mission:null,demo:false,synced:true})});
+  P.reports.sort((x,y)=>x.t-y.t);
+  save();refreshRoutes();render();
+}
+function sync(){flush();pull()}
+function learn(th,st){if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b++;else if(st==='confirmed'||st==='contact')P.ind[k].a++}}
 function addReport(th,st,demo){
   const now=Date.now();
-  const r={id:now.toString(36)+Math.random().toString(36).slice(2,5),t:now,th,st,rt:demo?null:S.routes[S.chosen].key,mission:demo?null:S.missionId,demo:!!demo,synced:false};
+  const r={id:now.toString(36)+Math.random().toString(36).slice(2,5),t:now,th,st,rt:demo?null:S.routes[S.chosen].key,mission:demo?null:S.missionId,demo:!!demo,synced:!!demo};
   if(!demo){r.sec=+((now-(S.fbBase||now))/1000).toFixed(1);S.fbBase=now;P.fbTimes.push(r.sec)}
-  if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b++;else if(st==='confirmed'||st==='contact')P.ind[k].a++}
+  learn(th,st);
   P.reports.push(r);
-  if(P.online)syncNow([r]);else P.queue.push(r);
+  if(!demo){P.queue.push(r);flush()}
   return r;
 }
 function startIngest(){
@@ -846,14 +878,14 @@ document.addEventListener('click',ev=>{
       S.chosen=+v;S.sel=+v;S.decisionSec=Math.max(1,Math.round((Date.now()-S.tPublish)/1000));P.decisions.push(S.decisionSec);
       S.missionId=Date.now().toString(36);S.step=5;S.fbBase=Date.now();S.focus=null;startWalk();save();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});break;
     case 'trust':P.trust.n++;if(v==='1')P.trust.yes++;S.trustAsked=true;save();break;
-    case 'fb':{const r=addReport(b.dataset.th,v);save();toast(`${FBK[v].label} – נקלט תוך ${r.sec} ש׳ ${P.online?'וסונכרן':'ונשמר בתור (מנותק)'}`);break}
+    case 'fb':{const r=addReport(b.dataset.th,v);save();toast(`${FBK[v].label} – נקלט תוך ${r.sec} ש׳ ${P.online?'ונשלח לשרת':'ונשמר בתור (מנותק)'}`);break}
     case 'net':
       P.online=!P.online;
-      if(P.online&&P.queue.length){const q=P.queue;P.queue=[];syncNow(q);toast(`הקשר חודש – נשלח Delta של ${q.length} דיווחים (${P.lastDelta.bytes} בתים)`)}
-      else toast(P.online?'מחובר':'מנותק – ממשיכים לעבוד מהמטמון המקומי');
+      toast(!P.online?'מנותק – ממשיכים לעבוד מהמטמון המקומי':P.queue.length?`הקשר חודש – שולח Delta של ${P.queue.length} דיווחים`:'מחובר');
+      sync();
       save();break;
     case 'inject':for(let i=0;i<5;i++)addReport('barrel','clean',true);refreshRoutes();save();toast('5 דיווחי ״נקי״ נקלטו – משקל ״חבית כחולה״ ירד');break;
-    case 'reset':P=freshP();save();refreshRoutes();toast('נתוני ההדגמה אופסו');break;
+    case 'reset':P=freshP();P.since=Date.now();save();refreshRoutes();toast('נתוני ההדגמה אופסו');break;
     case 'view':setView(v);return;
   }
   render();
@@ -888,6 +920,8 @@ function render(){
   else renderMetrics();
 }
 render();
+sync();
+setInterval(()=>{if(!document.hidden)sync()},20000);
 </script>
 </body>
 </html>
