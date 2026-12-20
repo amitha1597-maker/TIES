@@ -38,12 +38,34 @@ function readBody(req) {
   });
 }
 
+// Map, threats and intel come from the database when the scenario tables exist.
+async function scenario() {
+  const q = async sql => (await pool.query(sql)).rows;
+  const found = await q("SELECT to_regclass('threats') AS t");
+  if (!found[0].t) return null;
+  const [edges, windows, indicators, threats, intel] = await Promise.all([
+    q('SELECT id, from_node AS a, to_node AS b, kind, name, length_m AS len FROM edges ORDER BY left(id, 1), right(id, 1), id'),
+    q('SELECT id, edge_id AS edge, x::float8, y::float8, fire_probability::float8 AS p FROM windows ORDER BY id'),
+    q('SELECT id, label, prior_a AS a, prior_b AS b FROM indicators'),
+    q(`SELECT id, letter AS g, title, edge_ids AS edges, x, y, indicator AS ind, severity::float8 AS sev,
+         probability::float8 AS prob, confidence::float8 AS conf, source AS src, freshness_min AS fresh, why, action AS act
+       FROM threats ORDER BY array_position(ARRAY['snipe','barrel','door','obs','drone'], id), id`),
+    q('SELECT text, category, threat_id FROM intel_items ORDER BY id')
+  ]);
+  const code = { noise: 'n', outside: 'o', expired: 'x' };
+  return { edges, windows, indicators, threats, intel: intel.map(i => [i.text, i.threat_id ?? code[i.category]]) };
+}
+
 async function handle(req, res) {
   const path = req.url.split('?')[0];
   if (req.method === 'OPTIONS') return send(res, 204);
   if (req.method === 'GET' && path === '/health') {
     await pool.query('SELECT 1');
     return send(res, 200, { ok: true });
+  }
+  if (req.method === 'GET' && path === '/api/scenario') {
+    const data = await scenario();
+    return data ? send(res, 200, data) : send(res, 404, { error: 'no scenario' });
   }
   if (path !== '/api/reports') return send(res, 404, { error: 'not found' });
 
