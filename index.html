@@ -109,6 +109,12 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 .labels3d .hit{pointer-events:auto;cursor:pointer}
 .cam3d{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cam3d button{min-width:44px;min-height:44px}
+.cam3d button[hidden],.eye3d[hidden]{display:none}
+.eye3d input{width:100%;min-height:32px;direction:rtl}
+.mini3d{position:absolute;top:6px;left:6px;width:110px;height:110px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
+.mini3d[hidden]{display:none}
+.in3d{position:absolute;top:6px;right:6px;margin:0;background:#0c110f;border:2px solid #f0b43c;border-radius:8px;padding:2px 8px;font-size:.8125rem;font-weight:700}
+.in3d[hidden]{display:none}
 .viewbtn{min-height:44px;padding:6px 12px}
 .viewbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:0.8125rem;color:var(--muted)}
@@ -295,6 +301,18 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <div id="map3d" hidden>
           <canvas tabindex="0" role="img" aria-label="תצוגת תלת-ממד של הגזרה"></canvas>
           <div class="labels3d"></div>
+          <svg class="mini3d" role="img" aria-label="מפת התמצאות: מיקומך לאורך הציר" hidden></svg>
+          <p class="in3d" role="status" hidden>הציר עובר כאן דרך מבנה</p>
+          <div class="cam3d"><button class="btn ghost" data-eye="toggle" aria-pressed="false">מבט מגובה העיניים</button></div>
+          <div class="eye3d" hidden>
+            <div class="cam3d">
+              <button class="btn ghost" data-eye="back">15 מ׳ אחורה</button>
+              <button class="btn ghost" data-eye="play">התקדם</button>
+              <button class="btn ghost" data-eye="fwd">15 מ׳ קדימה</button>
+            </div>
+            <input type="range" data-eye="pos" min="0" max="1000" value="0" aria-label="מיקום לאורך הציר">
+            <p class="small muted" style="margin:0"><span class="eyenote"></span> · גרירה מביטה לצדדים. התוויות מציינות כיוון ומרחק, <b>לא קו ראייה</b>.</p>
+          </div>
           <div class="cam3d" role="group" aria-label="שליטה במצלמה">
             <button class="btn ghost" data-cam="left" aria-label="סובב שמאלה">⟲</button>
             <button class="btn ghost" data-cam="right" aria-label="סובב ימינה">⟳</button>
