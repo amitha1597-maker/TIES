@@ -290,6 +290,9 @@ table.matrix{width:100%;border-collapse:collapse;font-size:0.875rem;min-width:46
 .xcard{display:flex;flex-direction:column;gap:10px}
 .threat{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2);cursor:pointer}
 .threat.focus{border-color:var(--accent)}
+.threat details.more{margin-top:8px}
+.threat details.more>summary{min-height:44px;padding:6px 10px}
+.tag.stale{border-color:var(--amber);color:var(--amber)}
 .threat .th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .threat h4{font-size:0.9375rem}
 .meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
@@ -1328,10 +1331,16 @@ function step2(){
     </div>
     <ul class="feed" aria-label="ידיעות שנקלטו">${seen.slice().reverse().map(([txt,c])=>`<li class="${CAT_LABEL[c]?'drop':''}"><span>${txt}</span><span class="tag ${CAT_LABEL[c]?'':'keep'}">${CAT_LABEL[c]||'→ '+T[c].title.split(' ')[0]}</span></li>`).join('')}</ul>`)}`;
 }
+// information older than this (minutes) is tagged as stale
+const STALE_MIN=30;
+const isStale=t=>t.fresh>STALE_MIN;
+const staleTag=t=>isStale(t)?`<span class="tag stale">מידע ישן · לפני ${t.fresh} דק׳</span>`:'';
 function threatCard(x,r){
   const t=x.t,w=ty(t)==='barrel'?pct(weight('blueBarrel')):'';
   return `<div class="threat ${S.focus===t.id?'focus':''}" data-act="focus" data-v="${t.id}">
     <div class="th"><h4>${t.title}</h4>${lvlChip(x.risk)}</div>
+    ${staleTag(t)}
+    ${det('t-'+t.id,'למה? ופרטים נוספים',`
     <button class="btn ghost" style="min-height:44px;margin-top:8px" data-act="focus" data-v="${t.id}" aria-pressed="${S.focus===t.id}">סמן איום זה במפה</button>
     <div class="meters">
       <div class="meter"><span>הסתברות</span><b>${pct(x.p)}</b><div class="bar" aria-hidden="true"><i style="width:${pct(x.p)};background:${color(x.p)}"></i></div></div>
@@ -1341,7 +1350,7 @@ function threatCard(x,r){
     <div class="small muted" style="margin-bottom:6px">חוזק מקור: ${t.src}</div>
     <b class="small">למה?</b>
     <ul class="why">${t.why.map(s=>`<li>${s.replace('{w}',w)}</li>`).join('')}</ul>
-    <p class="act"><b>היערכות מומלצת:</b> ${ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act}</p>
+    <p class="act"><b>היערכות מומלצת:</b> ${ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act}</p>`)}
   </div>`;
 }
 function step4(){
@@ -1381,7 +1390,7 @@ function step4(){
       </tbody>
     </table>
   </div>`)}
-  ${det('why','למה? פירוט האיומים בכל ציר',`<div class="xcard">
+  ${det('why','למה? פירוט האיומים בכל ציר'+(sel.threats.some(x=>isStale(x.t))?' <span class="tag stale">יש מידע ישן</span>':''),`<div class="xcard">
     ${R.length>1?`<div class="rtabs" role="group" aria-label="הצג איומים של">${R.map((r,i)=>`<button class="${r.key}" data-act="sel" data-v="${i}" aria-pressed="${i===S.sel}">${rName(i)}</button>`).join('')}</div>`:''}
     ${sel.threats.length?sel.threats.map(x=>threatCard(x,sel)).join(''):'<p class="muted">לא זוהו איומים על ציר זה.</p>'}
   </div>`)}`;
@@ -1638,9 +1647,9 @@ document.addEventListener('click',ev=>{
     render();return;
   }
   const mt=ev.target.closest('[data-threat]');
-  if(mt&&S.step===4){S.focus=mt.dataset.threat;S.open.why=true;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
+  if(mt&&S.step===4){S.focus=mt.dataset.threat;S.open.why=true;S.open['t-'+S.focus]=true;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
   // form controls are handled by 'input'/'change'; re-rendering on their click would replace them first
-  const b=ev.target.closest('[data-act]');if(!b||b.matches('input,textarea,select'))return;
+  const b=ev.target.closest('[data-act]');if(!b||b.matches('input,textarea,select')||ev.target.closest('summary'))return;
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
     case 'mode':S.mode=v;break;
