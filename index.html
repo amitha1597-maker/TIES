@@ -763,8 +763,10 @@ function khanBase(){
   return khanSvg=h;
 }
 // drawn polyline of a route, following each street's real shape; i offsets the two alternatives apart
-function routePts(r,i){
-  const off=(i?-1:1)*(AREA==='khan'?2.5:5),out=[];let cur=S.start;
+// the flat map draws the two alternatives a few metres apart; spread=false gives the street's own line (3D)
+const routeSpread=i=>(i?-1:1)*(AREA==='khan'?2.5:5);
+function routePts(r,i,spread=true){
+  const off=spread?routeSpread(i):0,out=[];let cur=S.start;
   r.eids.forEach(id=>{const e=E[id];let p=e.pts||[[nodes[e.a].x,nodes[e.a].y],[nodes[e.b].x,nodes[e.b].y]];
     if(e.a!==cur)p=p.slice().reverse();cur=e.a===cur?e.b:e.a;
     (out.length?p.slice(1):p).forEach(q=>out.push({x:q[0],y:q[1]+off}))});
@@ -997,7 +999,7 @@ function scene3d(){
     return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,name:s.name,len:s.pts.reduce((t,p,j)=>j?t+Math.hypot(p[0]-s.pts[j-1][0],p[1]-s.pts[j-1][1]):0,0)};
   });
   const shown=S.routes&&S.step>=3?S.routes:[];
-  const routes=shown.map((r,i)=>({pts:routePts(r,i).map(p=>[p.x,p.y]),color:i?'#c08cff':'#5aa9ff',on:i===S.sel||S.chosen===i,
+  const routes=shown.map((r,i)=>({pts:routePts(r,i,false).map(p=>[p.x,p.y]),color:i?'#c08cff':'#5aa9ff',on:i===S.sel||S.chosen===i,
     cards:routeCards(r),covered:coveredWindows(r.eset)}));
   const pin=(id,label,color)=>({x:nodes[id].x,y:nodes[id].y,label,color});
   const markers=[pin(S.start,PLACES[S.start]||'מוצא','#b9c96b'),pin(S.target,PLACES[S.target]||'יעד','#ef5b4c')];
@@ -1114,7 +1116,7 @@ function drawWalk(){
   }
   g.innerHTML=h;
   fig.innerHTML=fx.over+walkerFigure(at,moving);
-  if(view3d&&window.TIES3D)TIES3D.walker(at);
+  if(view3d&&window.TIES3D)TIES3D.walker(at&&{x:at.x,y:at.y-routeSpread(S.chosen)});
   const st=walkStatus(),note=document.getElementById('walknote');
   if(note&&note.textContent!==st)note.textContent=st;
   const mn=document.getElementById('mapnote'),mt=`${S.routes[S.chosen].len} מ׳ · ${rName(S.chosen)} · ${st}`;
