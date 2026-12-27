@@ -1772,10 +1772,18 @@ document.querySelector('.disp').addEventListener('click',ev=>{
   DISP=b.dataset.disp;applyA11y();announce(`מצב תצוגה: ${DISP_NAME[DISP]}`);
 });
 
+/* Order of panel and map on the page (and for screen readers / keyboard): the action comes first while planning,
+   but in the field-report step the map (the walk along the chosen route) comes first and the report follows it.
+   On wide screens the grid keeps the map on the right either way. */
+function placeMap(){
+  const lay=document.querySelector('.layout'),mc=lay.querySelector('.mapcard'),mapFirst=S.step===5;
+  if(mapFirst!==(lay.firstElementChild===mc))lay.insertBefore(mapFirst?mc:panel,mapFirst?panel:mc);
+  lay.classList.toggle('mapfirst',mapFirst);
+}
 let lastStep=S.step;
 function render(){
   renderTop();
-  if(S.view==='mission'){renderStepper();renderPanel();renderMap();tick();
+  if(S.view==='mission'){renderStepper();placeMap();renderPanel();renderMap();tick();
     // a step change replaces the whole panel: announce it and move focus to the new step's heading
     if(S.step!==lastStep){lastStep=S.step;const h=document.getElementById('steph');
       if(h){h.focus({preventScroll:true});announce(h.textContent)}}}
