@@ -1039,7 +1039,8 @@ document.addEventListener('click',ev=>{
   }
   const mt=ev.target.closest('[data-threat]');
   if(mt&&S.step===4){S.focus=mt.dataset.threat;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
-  const b=ev.target.closest('[data-act]');if(!b)return;
+  // form controls are handled by 'input'/'change'; re-rendering on their click would replace them first
+  const b=ev.target.closest('[data-act]');if(!b||b.matches('input,select'))return;
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
     case 'mode':S.mode=v;break;
