@@ -115,9 +115,8 @@ function bind(buf){
 function draw(){
   queued=false;
   if(!scene||root.hidden)return;
-  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);
-  if(!w||!h)return;
-  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+  if(!sizeCanvas())return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
   const m=matrix();
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.clearColor(.04,.06,.05,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -144,13 +143,23 @@ function pan(dx,dy){
   cam.x=clamp(cam.x-(dx*c+dy*s)*k,0,scene.width);
   cam.z=clamp(cam.z-(-dx*s+dy*c)*k,0,scene.depth);request();
 }
+function sizeCanvas(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);
+  if(!w||!h)return false;
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+  return true;
+}
+// look at the chosen route (or the two ends) and stand far enough back to see both ends
 function home(){
-  const pts=(scene.routes.find(r=>r.on)||{}).pts;
+  const ends=scene.markers.slice(0,2).map(m=>[m.x,m.y]);
+  const pts=(scene.routes.find(r=>r.on)||{}).pts||ends;
   const mid=a=>(Math.min(...a)+Math.max(...a))/2;
-  const x=pts?mid(pts.map(p=>p[0])):scene.width/2,z=pts?mid(pts.map(p=>p[1])):scene.depth/2;
-  // stand further back on narrow screens so both ends of the route fit
-  const asp=(canvas.clientWidth/canvas.clientHeight)||1.3;
-  cam={az:0,el:.75,dist:scene.width*.85*Math.max(1,1.3/asp),x,z};request();
+  cam={az:0,el:.75,dist:scene.width*.85,x:mid(pts.map(p=>p[0])),z:mid(pts.map(p=>p[1]))};
+  if(sizeCanvas()){
+    const inside=([x,y])=>{const s=screen(matrix(),x,markerHeight(),y);return s&&s[0]>30&&s[0]<canvas.clientWidth-30&&s[1]>20&&s[1]<canvas.clientHeight};
+    while(cam.dist<scene.width*2&&!ends.every(inside))cam.dist*=1.08;
+  }
+  request();
 }
 function listen(){
   const down=new Map();
