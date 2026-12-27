@@ -110,8 +110,14 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 .cam3d{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cam3d button{min-width:44px;min-height:44px}
 .cam3d button[hidden],.eye3d[hidden]{display:none}
-.eye3d input{width:100%;min-height:32px;direction:rtl}
-.mini3d{position:absolute;top:6px;left:6px;width:110px;height:110px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
+.stage3d{position:relative;overflow:hidden;border-radius:8px}
+.eye3d{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(12,17,15,.82);border:1px solid #46584e;border-radius:8px;padding:2px 6px 6px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.eye3d input{width:100%;min-width:0;min-height:26px;direction:rtl}
+.eye3d .cam3d{grid-column:1/-1;margin:0;flex-wrap:nowrap}
+.eye3d .cam3d button{flex:1;min-width:0;padding-inline:4px;font-size:.875rem}
+.eyenote{font-size:.8125rem;font-weight:700}
+.eyehelp[hidden]{display:none}
+.mini3d{position:absolute;top:6px;left:6px;width:90px;height:90px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
 .mini3d[hidden]{display:none}
 .in3d{position:absolute;top:6px;right:6px;margin:0;background:#0c110f;border:2px solid #f0b43c;border-radius:8px;padding:2px 8px;font-size:.8125rem;font-weight:700}
 .in3d[hidden]{display:none}
@@ -299,20 +305,23 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         </select></label>
         <div class="mapstage" id="mapstage"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg></div>
         <div id="map3d" hidden>
+          <div class="stage3d">
           <canvas tabindex="0" role="img" aria-label="תצוגת תלת-ממד של הגזרה"></canvas>
           <div class="labels3d"></div>
           <svg class="mini3d" role="img" aria-label="מפת התמצאות: מיקומך לאורך הציר" hidden></svg>
           <p class="in3d" role="status" hidden>הציר עובר כאן דרך מבנה</p>
-          <div class="cam3d"><button class="btn ghost" data-eye="toggle" aria-pressed="false">מבט מגובה העיניים</button></div>
-          <div class="eye3d" hidden>
+          <div class="eye3d" role="group" aria-label="הליכה לאורך הציר" hidden>
+            <span class="eyenote"></span>
+            <input type="range" data-eye="pos" min="0" max="1000" value="0" aria-label="מיקום לאורך הציר">
             <div class="cam3d">
               <button class="btn ghost" data-eye="back">15 מ׳ אחורה</button>
-              <button class="btn ghost" data-eye="play">התקדם</button>
+              <button class="btn ghost" data-eye="play">הליכה</button>
               <button class="btn ghost" data-eye="fwd">15 מ׳ קדימה</button>
             </div>
-            <input type="range" data-eye="pos" min="0" max="1000" value="0" aria-label="מיקום לאורך הציר">
-            <p class="small muted" style="margin:0"><span class="eyenote"></span> · גרירה מביטה לצדדים. התוויות מציינות כיוון ומרחק, <b>לא קו ראייה</b>.</p>
           </div>
+          </div>
+          <div class="cam3d"><button class="btn ghost" data-eye="toggle" aria-pressed="false">מבט מגובה העיניים</button></div>
+          <p class="small muted eyehelp" style="margin:6px 0 0">גרירה מביטה לצדדים. התוויות מציינות כיוון ומרחק, <b>לא קו ראייה</b>.</p>
           <div class="cam3d" role="group" aria-label="שליטה במצלמה">
             <button class="btn ghost" data-cam="left" aria-label="סובב שמאלה">⟲</button>
             <button class="btn ghost" data-cam="right" aria-label="סובב ימינה">⟳</button>

@@ -168,7 +168,7 @@ function sync(){
   const can=!!eye.route,toggle=$('[data-eye="toggle"]');
   toggle.disabled=!can;toggle.setAttribute('aria-pressed',String(eye.on));
   toggle.textContent=!can?'מבט מגובה העיניים – זמין כשיש חלופות':eye.on?'חזרה למבט מלמעלה':'מבט מגובה העיניים';
-  $('.eye3d').hidden=!eye.on;$('.mini3d').toggleAttribute('hidden',!eye.on);
+  $('.eye3d').hidden=$('.eyehelp').hidden=!eye.on;$('.mini3d').toggleAttribute('hidden',!eye.on);
   root.querySelectorAll('[data-cam="up"],[data-cam="down"],[data-cam="in"],[data-cam="out"]').forEach(b=>b.hidden=eye.on);
   if(!eye.on){$('.in3d').hidden=true;return}
   const len=eye.route.len,m=v=>Math.round(v*scene.mpu);
@@ -176,7 +176,7 @@ function sync(){
   $('.eyenote').textContent=`${m(eye.s)} מ׳ מתוך ${m(len)}`;
   const play=$('[data-eye="play"]');
   play.hidden=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  play.textContent=eye.playing?'עצור':'התקדם';
+  play.textContent=eye.playing?'עצור':'הליכה';
   const at=along(eye.s),deg=180-(heading(eye.s)+eye.yaw)*180/Math.PI;
   $('.mini3d').lastElementChild.setAttribute('transform',`translate(${at[0]} ${at[1]}) rotate(${deg})`);
   $('.in3d').hidden=!inBuilding(at);
