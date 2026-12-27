@@ -100,6 +100,13 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #map{width:100%;height:auto;display:block;border-radius:8px;touch-action:manipulation;user-select:none}
 #map .hit{cursor:pointer}
+/* 2.5D view: tilt the flat map; the building heights are drawn inside the SVG */
+.mapstage{overflow:hidden;border-radius:8px}
+#map{transition:transform .5s ease}
+.mapstage.tilt{background:#0f1513}
+.mapstage.tilt #map{transform:perspective(900px) rotateX(36deg) scale(1.04);transform-origin:50% 55%}
+.viewbtn{min-height:44px;padding:6px 12px}
+.viewbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:0.8125rem;color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .panel{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -241,6 +248,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
 @media (prefers-reduced-motion:reduce){
   .pulse{animation:none}
   .toast{transition:none}
+  #map{transition:none}
 }
 </style>
 </head>
@@ -272,12 +280,13 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <div class="maphead">
           <h2 style="font-size:1rem" id="maptitle">מפת גזרה – העיר העתיקה (סכמטית)</h2>
           <span class="muted small" id="mapnote"></span>
+          <button class="btn ghost viewbtn" id="view3d" data-act="view3d" aria-pressed="false">תצוגת 2.5D</button>
         </div>
         <label class="field areasel"><span>גזרה</span><select id="areasel" data-act="area">
           <option value="schem">העיר העתיקה – מפה סכמטית</option>
           <option value="khan">חאן יונס – מפת רחובות אמיתית</option>
         </select></label>
-        <svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg>
+        <div class="mapstage" id="mapstage"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg></div>
         <div class="legend" aria-label="מקרא המפה" role="group">
           <span><i style="background:var(--routeA)"></i>חלופה א׳</span>
           <span><i style="background:var(--routeB)"></i>חלופה ב׳</span>
@@ -628,12 +637,25 @@ function indexThreats(){swapMap(T,Object.fromEntries([...SCHEM.THREATS,...(KHAN?
 function nodeLabel(id){return PLACES[id]?`נקודת ${PLACES[id]}`:AREA==='khan'?(KHAN.labels[id]||'צומת'):`צומת ${id.slice(1).replace('c','-')}`}
 function pickIds(){return AREA==='khan'?KHAN.pick:Object.keys(nodes)}
 // static part of the Khan Younis map (buildings, streets, jump house, street names), built once
-let khanSvg='';
+const khanSvg={};   // cached per view: flat / 2.5D
+const KHAN_BUILDING_H=9;
+// side walls and raised roofs, merged into one path each: thousands of separate shapes made redraws slow
+function raisedBuildings(list,u){
+  const H=KHAN_BUILDING_H;
+  let walls='',roofs='';
+  list.forEach(b=>{
+    // a building is a flat list of numbers: x,y,x,y…
+    const v=b.map(u),p=[];for(let i=0;i<v.length;i+=2)p.push([v[i],v[i+1]]);
+    p.forEach((q,i)=>{const n=p[(i+1)%p.length];walls+=`M${q[0]} ${q[1]}L${n[0]} ${n[1]} ${n[0]} ${(n[1]-H).toFixed(1)} ${q[0]} ${(q[1]-H).toFixed(1)}Z`});
+    roofs+='M'+p.map(q=>q[0]+' '+(q[1]-H).toFixed(1)).join(' ')+'Z';
+  });
+  return `<path d="${walls}" fill="#141c18" stroke="#46584e" stroke-width=".5"/><path d="${roofs}" fill="#2b3a32" stroke="#5c7266" stroke-width=".7"/>`;
+}
 function khanBase(){
-  if(khanSvg)return khanSvg;
+  if(khanSvg[view3d])return khanSvg[view3d];
   const k=KHAN,u=k.u,H=+k.view.split(' ')[3];
   let h=`<rect x="0" y="0" width="600" height="${H}" fill="#0f1513"/>`;
-  h+=`<path d="${k.D.buildings.map(p=>'M'+p.map(u).join(' ')+'Z').join('')}" fill="#18201c" stroke="#222c27" stroke-width=".6"/>`;
+  h+=view3d?raisedBuildings(k.D.buildings,u):`<path d="${k.D.buildings.map(p=>'M'+p.map(u).join(' ')+'Z').join('')}" fill="#18201c" stroke="#222c27" stroke-width=".6"/>`;
   const st={court:'stroke="#55625b" stroke-width="2.5" stroke-dasharray="5 4"',alley:'stroke="#323e38" stroke-width="4"',
     main:'stroke="#3d4943" stroke-width="9"',building:'stroke="#f0b43c" stroke-width="3.5" stroke-dasharray="3 3"'};
   ['court','alley','main','building'].forEach(kind=>k.edges.filter(e=>e.kind===kind).forEach(e=>{
@@ -647,7 +669,7 @@ function khanBase(){
     if(m[0]>20&&m[0]<580&&m[1]>10&&m[1]<H-10&&(!longest[e.name]||e.len>longest[e.name].len))longest[e.name]=e});
   Object.values(longest).forEach(e=>{const m=e.pts[Math.floor(e.pts.length/2)];
     h+=`<text x="${m[0]}" y="${m[1]-8}" fill="#a9b8af" font-size="10" text-anchor="middle" paint-order="stroke" stroke="#0f1513" stroke-width="3">${e.name}</text>`});
-  return khanSvg=h;
+  return khanSvg[view3d]=h;
 }
 // drawn polyline of a route, following each street's real shape; i offsets the two alternatives apart
 function routePts(r,i){
@@ -749,6 +771,9 @@ function recommendation(){
 
 /* ===================== MAP ===================== */
 const svg=document.getElementById('map');
+const VIEW3D_KEY='ties-view3d', BUILDING_H=12;
+let view3d=false;
+try{view3d=localStorage.getItem(VIEW3D_KEY)==='1'}catch(e){}
 function latestStatus(tid){for(let i=P.reports.length-1;i>=0;i--){const r=P.reports[i];if(r.th===tid&&!r.demo)return r.st}return null}
 // one footprint (left foot) pointing up (-y), centred on 0,0; mirrored with scale(-1,1) for the right foot
 const FOOT=`<ellipse cx="0" cy="1.6" rx="2.5" ry="4"/><circle cx="1.7" cy="-3.5" r="1.1"/><circle cx=".3" cy="-4.4" r=".9"/><circle cx="-1" cy="-4.1" r=".8"/><circle cx="-2" cy="-3.2" r=".7"/>`;
@@ -763,7 +788,9 @@ function renderMap(){
   h+=`<rect x="0" y="0" width="600" height="420" fill="#0f1513"/>`;
   // building blocks
   const ys=[[16,ROWS[0]-14],[ROWS[0]+14,ROWS[1]-16],[ROWS[1]+16,ROWS[2]-14],[ROWS[2]+14,404]];
-  ys.forEach(([y1,y2])=>{for(let c=0;c<5;c++){const x1=COLS[c+1]+12,x2=COLS[c]-12;h+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="4" fill="#18201c" stroke="#222c27"/>`}});
+  ys.forEach(([y1,y2])=>{for(let c=0;c<5;c++){const x1=COLS[c+1]+12,x2=COLS[c]-12;// in 2.5D the roof is raised and the gap below it is the front wall; drawn before the streets, so it never hides a route
+    if(view3d)h+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="4" fill="#0b100e" stroke="#36443c"/><rect x="${x1}" y="${y1-BUILDING_H}" width="${x2-x1}" height="${y2-y1}" rx="4" fill="#222d27" stroke="#3d4d44"/>`;
+    else h+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="4" fill="#18201c" stroke="#222c27"/>`}});
   // edges
   edges.forEach(e=>{const A=nodes[e.a],B=nodes[e.b];
     const st=e.kind==='main'?'stroke="#3d4943" stroke-width="16"':e.kind==='court'?'stroke="#55625b" stroke-width="5" stroke-dasharray="7 5"':e.kind==='building'?'stroke="#f0b43c" stroke-width="5" stroke-dasharray="3 4"':'stroke="#323e38" stroke-width="6"';
@@ -816,7 +843,11 @@ function renderMap(){
   const pin=(id,label,col)=>{const n=nodes[id];return `<g pointer-events="none"><circle cx="${n.x}" cy="${n.y}" r="12" fill="${col}" stroke="#0c110f" stroke-width="3"/><rect x="${n.x-30}" y="${n.y+16}" width="60" height="22" rx="11" fill="#0c110f" stroke="${col}"/><text x="${n.x}" y="${n.y+32}" font-size="14" font-weight="700" fill="${col}" text-anchor="middle">${label}</text></g>`};
   h+=pin(S.start,PLACES[S.start]||'מוצא','#b9c96b');
   h+=pin(S.target,PLACES[S.target]||'יעד','#ef5b4c');
+  // the walking figure sits above everything else; also filled by drawWalk()
+  h+=`<g id="walker" pointer-events="none"></g>`;
   svg.innerHTML=h;
+  document.getElementById('mapstage').classList.toggle('tilt',view3d);
+  document.getElementById('view3d').setAttribute('aria-pressed',String(view3d));
   const d=S.routes&&S.routes[S.sel]?`${S.routes[S.sel].len} מ׳ · ${rName(S.sel)}`:`קו אווירי ${airDist()} מ׳`;
   document.getElementById('mapnote').textContent=d;
   svg.setAttribute('aria-label',mapLabel());
@@ -852,18 +883,56 @@ function walkSteps(r,i){
   }
   return out;
 }
+const walkScale=()=>(AREA==='khan'?.75:1)*Math.min(1.7,Math.max(1,460/(svg.clientWidth||460)));
 function walkProgress(){if(!S.walk)return 0;if(reduced)return 1;return Math.min(1,(performance.now()-S.walk.t0)/S.walk.dur)}
 function walkStatus(){const p=walkProgress();return p>=1?'הכוח הגיע ליעד':`בתנועה… ${Math.round(p*100)}%`}
+// position at fraction p of the route, and the part of the route already walked
+function walkedPath(pts,p){
+  const seg=pts.slice(1).map((B,k)=>Math.hypot(B.x-pts[k].x,B.y-pts[k].y));
+  let left=p*seg.reduce((a,b)=>a+b,0);
+  const done=[pts[0]];
+  for(let k=0;k<seg.length;k++){
+    if(left<seg[k]){const A=pts[k],B=pts[k+1],f=left/seg[k];done.push({x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f});break}
+    left-=seg[k];done.push(pts[k+1]);
+  }
+  return {done,at:done[done.length-1]};
+}
+const near=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
+// effects around the walker while moving: sight lines from nearby windows (green = covered) and pulsing threats
+function walkEffects(r,at){
+  const k=walkScale();
+  const covered=new Set(coveredWindows(r.eset));
+  let under='',over='';
+  windows.forEach(w=>{
+    if(!r.eset.has(w.edge)||w.p<.08||!near(w,at,70*k))return;
+    const c=covered.has(w.id)?'#4cc38a':'#ef5b4c';
+    under+=`<polygon points="${w.x},${w.y} ${at.x-14*k},${at.y} ${at.x+14*k},${at.y}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".6"/>`;
+  });
+  const t=(performance.now()%900)/900;
+  r.threats.forEach(x=>{if(near(x.t,at,60*k))over+=`<circle cx="${x.t.x}" cy="${x.t.y}" r="${(14+t*16*k).toFixed(1)}" fill="none" stroke="#ef5b4c" stroke-width="3" opacity="${(1-t).toFixed(2)}"/>`});
+  return {under,over};
+}
+function walkerFigure(at,moving){
+  const k=walkScale(),bob=moving?Math.abs(Math.sin(performance.now()/110))*3:0;
+  return `<g transform="translate(${at.x.toFixed(1)},${at.y.toFixed(1)}) scale(${(1.35*k).toFixed(2)})">`+
+    `<ellipse cy="1.5" rx="9" ry="4" fill="#000" opacity=".45"/>`+
+    `<g transform="translate(0,${(-bob).toFixed(1)})" fill="#b9c96b" stroke="#0c110f" stroke-width="2">`+
+    `<path d="M-7 0 L-5 -16 Q0 -20 5 -16 L7 0 L2 0 L0 -7 L-2 0 Z"/><circle cx="0" cy="-24" r="6"/></g></g>`;
+}
 function drawWalk(){
-  const g=document.getElementById('walk');if(!g)return;
-  if(!S.walk||S.step!==5){g.innerHTML='';return}
+  const g=document.getElementById('walk'),fig=document.getElementById('walker');if(!g||!fig)return;
+  if(!S.walk||S.step!==5){g.innerHTML='';fig.innerHTML='';return}
   const steps=S.walk.steps,p=walkProgress(),n=Math.max(1,Math.ceil(p*steps.length));
-  let h='';
+  const r=S.routes[S.chosen],{done,at}=walkedPath(routePts(r,S.chosen),p),moving=p<1;
+  const fx=moving?walkEffects(r,at):{under:'',over:''};
+  let h=`<polyline points="${done.map(q=>`${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}" fill="none" stroke="#f4f7ea" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+fx.under;
+  const fk=AREA==='khan'?.65:1;
   for(let k=0;k<n;k++){
     const s=steps[k],op=Math.max(.3,1-(n-1-k)*.08);
-    h+=`<use href="#foot" transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.a.toFixed(0)}) scale(${s.side*FOOT_SCALE},${FOOT_SCALE})" opacity="${op.toFixed(2)}"/>`;
+    h+=`<use href="#foot" transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.a.toFixed(0)}) scale(${(s.side*FOOT_SCALE*fk).toFixed(2)},${(FOOT_SCALE*fk).toFixed(2)})" opacity="${op.toFixed(2)}"/>`;
   }
   g.innerHTML=h;
+  fig.innerHTML=fx.over+walkerFigure(at,moving);
   const st=walkStatus(),note=document.getElementById('walknote');
   if(note&&note.textContent!==st)note.textContent=st;
   const mn=document.getElementById('mapnote'),mt=`${S.routes[S.chosen].len} מ׳ · ${rName(S.chosen)} · ${st}`;
@@ -1223,6 +1292,7 @@ document.addEventListener('click',ev=>{
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
     case 'mode':S.mode=v;break;
+    case 'view3d':view3d=!view3d;try{localStorage.setItem(VIEW3D_KEY,view3d?'1':'0')}catch(e){}break;
     case 'closetoast':document.getElementById('toast').classList.remove('show');break;
     case 'skipwalk':if(S.walk){S.walk.t0=performance.now()-S.walk.dur;drawWalk()}break;
     case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.barrels=4;S.clearing=false;toast(areaDef().scen);break;
