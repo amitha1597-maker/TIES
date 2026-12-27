@@ -148,7 +148,9 @@ function home(){
   const pts=(scene.routes.find(r=>r.on)||{}).pts;
   const mid=a=>(Math.min(...a)+Math.max(...a))/2;
   const x=pts?mid(pts.map(p=>p[0])):scene.width/2,z=pts?mid(pts.map(p=>p[1])):scene.depth/2;
-  cam={az:0,el:.75,dist:scene.width*.85,x,z};request();
+  // stand further back on narrow screens so both ends of the route fit
+  const asp=(canvas.clientWidth/canvas.clientHeight)||1.3;
+  cam={az:0,el:.75,dist:scene.width*.85*Math.max(1,1.3/asp),x,z};request();
 }
 function listen(){
   const down=new Map();
