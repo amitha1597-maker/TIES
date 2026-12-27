@@ -102,9 +102,14 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 #map .hit{cursor:pointer}
 /* 3D terrain view (map3d.js, loaded on demand) */
 .mapstage{border-radius:8px}
-.fullexit{display:none;min-height:34px;padding:2px 10px;font-size:.875rem}
+.mapstage{position:relative}
+#mapwrap{position:relative}
+.fullicon{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;display:grid;place-items:center;padding:0;background:rgba(12,17,15,.85);color:#f4f7ea;border:1px solid #46584e;border-radius:6px;cursor:pointer}
+.fullicon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fullicon .shrink,#mapwrap.full .fullicon .grow{display:none}
+#mapwrap.full .fullicon .shrink{display:block}
+#mapwrap.full .fullicon{top:14px;right:14px}
 #mapwrap.full{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--top);overflow:auto}
-#mapwrap.full .fullexit{display:block;align-self:flex-start;flex:none}
 #mapwrap.full .mapstage{flex:1;min-height:0}
 #mapwrap.full .mapstage[hidden]{display:none}
 #mapwrap.full #map{width:100%;height:100%}
@@ -133,7 +138,7 @@ body.mapfull{overflow:hidden}
 .eyehelp[hidden]{display:none}
 .mini3d{position:absolute;top:6px;left:6px;width:90px;height:90px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
 .mini3d[hidden]{display:none}
-.in3d{position:absolute;top:6px;right:6px;margin:0;background:#0c110f;border:2px solid #f0b43c;border-radius:8px;padding:2px 8px;font-size:.8125rem;font-weight:700}
+.in3d{position:absolute;top:46px;right:6px;margin:0;background:#0c110f;border:2px solid #f0b43c;border-radius:8px;padding:2px 8px;font-size:.8125rem;font-weight:700}
 .in3d[hidden]{display:none}
 .viewbtn{min-height:44px;padding:6px 12px}
 .viewbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
@@ -319,7 +324,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           <option value="khan">חאן יונס – מפת רחובות אמיתית</option>
         </select></label>
         <div id="mapwrap">
-        <button class="btn ghost fullexit" data-act="full">✕ יציאה ממסך מלא</button>
+        <button class="fullicon" id="fullicon" data-act="full" aria-label="מסך מלא" title="מסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/><path class="shrink" d="M10 5v5H5M14 5v5h5M10 19v-5H5M14 19v-5h5M10 10L4 4M14 10l6-6M10 14l-6 6M14 14l6 6"/></svg></button>
         <div class="mapstage" id="mapstage"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg></div>
         <div id="map3d" hidden>
           <div class="stage3d">
@@ -925,6 +930,9 @@ function renderMap(){
 function setFull(on){
   const w=document.getElementById('mapwrap');
   w.classList.toggle('full',on);document.body.classList.toggle('mapfull',on);
+  const icon=document.getElementById('fullicon'),name=on?'יציאה ממסך מלא':'מסך מלא';
+  icon.setAttribute('aria-label',name);icon.title=name;
+  document.getElementById('fullbtn').textContent=name;
   if(on){if(w.requestFullscreen)w.requestFullscreen().catch(()=>{})}
   else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 }
