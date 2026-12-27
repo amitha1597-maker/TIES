@@ -10,6 +10,12 @@ const FS='precision mediump float;varying vec3 v;varying float d;uniform float a
 let root,canvas,labels,signs,gl,loc,staticBuf,liveBuf,walkBuf,rayBuf,scene,staticKey,queued=false,cam,boxes=[];
 const layers={threats:false,los:false,heat:false},openCards=new Set();
 const RANGE=150;   // metres: how far a window is considered
+// night mode (and the grayscale option) keep only brightness, so there the levels are told apart by how bright
+// they are: the more exposed, the brighter. Width (route) and dashes (blocked lines) carry it without colour too.
+const PALETTE={day:{level:['#59c36a','#f0a13c','#ef5b4c'],seen:'#ff4d3d',blocked:'#66736c'},
+  mono:{level:['#123b22','#a8a8a8','#ffffff'],seen:'#ffffff',blocked:'#1c1c1c'}};
+const LEVEL_WIDTH=[.7,1,1.6];
+const palette=()=>/grayscale/.test(document.documentElement.style.filter)?PALETTE.mono:PALETTE.day;
 let heat={key:'',step:1,counts:[]},panelHTML='';
 // eye-level walk along the chosen route: s = map units walked, yaw/pitch = where the user looks
 const eye={on:false,s:0,yaw:0,pitch:0,playing:false,last:0,route:null,key:''};
@@ -94,9 +100,20 @@ function buildLive(){
   const u=1/scene.mpu;
   scene.routes.forEach((r,i)=>{
     const w=eye.on?(r.on?.9:.5)*u:r.on?5:2.5,y=eye.on?(r.on?.14:.1)*u:.9+(r.on?.3:i*.1);
+    if(layers.heat&&eye.route&&r!==current()){
+      // the other alternative must not read as an exposure level: thin and dashed
+      const m=measure(r.pts),dash=6*u,at=k=>{let j=1;while(j<m.d.length-1&&m.d[j]<k)j++;const t=clamp((k-m.d[j-1])/((m.d[j]-m.d[j-1])||1),0,1),p=m.pts[j-1],q=m.pts[j];return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]};
+      for(let k=0;k<m.len;k+=dash*2.5)ribbon(o,[at(k),at(Math.min(m.len,k+dash))],w*.4,y,rgb(palette()===PALETTE.mono?'#6e6e6e':r.color));
+      return;
+    }
     if(!(layers.heat&&r===current()&&eye.route)){ribbon(o,r.pts,w,y,rgb(r.color));return}
-    const {step,counts}=exposure();
-    counts.forEach((n,k)=>ribbon(o,[along(k*step),along((k+1)*step)],w,y,rgb(n>1?'#ef5b4c':n?'#f0a13c':'#59c36a')));
+    const {step,counts}=exposure(),colors=palette().level;
+    counts.forEach((n,k)=>{
+      const lv=Math.min(2,n),piece=[along(k*step),along((k+1)*step)];
+      ribbon(o,piece,w*LEVEL_WIDTH[lv],y,rgb(colors[lv]));
+      // the dark "not seen" piece gets a thin middle line, so the route can still be followed between dark streets
+      if(!lv&&palette()===PALETTE.mono)ribbon(o,piece,w*.14,y+.03*u,rgb('#9a9a9a'));
+    });
   });
   scene.markers.forEach(m=>pole(o,m.x,m.y,markerHeight(),eye.on?.15*u:1.2,rgb(m.color)));
   upload(liveBuf,o,gl.DYNAMIC_DRAW);
@@ -143,9 +160,16 @@ function buildRays(){
   const o=[];
   if(layers.los&&eye.route){
     const u=1/scene.mpu,at=along(eye.s),to=[at[0],.4*u,at[1]],width=eye.on?.16*u:1;
+    const pal=palette();
     sight(at).forEach(({w,clear})=>{
-      const col=rgb(clear?'#ff4d3d':'#66736c'),h=5*u,r=(eye.on?.5:2.5*u)*u;
-      beam(o,[w.x,h,w.y],to,clear?width:width*.4,col);
+      const col=rgb(clear?pal.seen:pal.blocked),h=5*u,r=(eye.on?.5:2.5*u)*u,from=[w.x,h,w.y];
+      if(clear)beam(o,from,to,width,col);
+      else{
+        // a blocked line is dashed: 3 m on, 3 m off
+        const n=Math.max(1,Math.round(Math.hypot(w.x-at[0],w.y-at[1])*scene.mpu/3));
+        const p=k=>from.map((v,i)=>v+(to[i]-v)*k/n);
+        for(let k=0;k<n;k+=2)beam(o,p(k),p(k+1),width*.7,col);
+      }
       beam(o,[w.x-r,h,w.y],[w.x+r,h,w.y],r*2,col);
     });
     if(!eye.on)pole(o,at[0],at[1],14*u,1.6,rgb('#f4f7ea'));
@@ -276,6 +300,7 @@ function info(){
   $('.nav3d').hidden=!(eye.on||layers.los||layers.heat);
   $('.turn3d').hidden=$('.street3d').hidden=!eye.on;
   $('.legend3d').hidden=!layers.heat;
+  $('.legend3d').querySelectorAll('i').forEach((el,i)=>el.style.background=palette().level[i]);
   $('.inb3d').hidden=!(eye.on&&inBuilding(at));
   if(eye.on){
     const next=eye.turns.find(t=>t.s>eye.s-2*u),left=(eye.route.len-eye.s)*scene.mpu;
@@ -475,6 +500,9 @@ function init(el){
   gl.enableVertexAttribArray(loc.p);gl.enableVertexAttribArray(loc.c);
   staticBuf=gl.createBuffer();liveBuf=gl.createBuffer();walkBuf=gl.createBuffer();walkBuf.n=0;rayBuf=gl.createBuffer();rayBuf.n=0;
   listen();
+  // redraw when the display mode changes
+  new MutationObserver(()=>{if(scene){buildLive();buildRays();sync();request()}})
+    .observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
   return true;
 }
 
