@@ -102,19 +102,33 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 #map .hit{cursor:pointer}
 /* 3D terrain view (map3d.js, loaded on demand) */
 .mapstage{border-radius:8px}
+.fullexit{display:none;min-height:34px;padding:2px 10px;font-size:.875rem}
+#mapwrap.full{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--top);overflow:auto}
+#mapwrap.full .fullexit{display:block;align-self:flex-start;flex:none}
+#mapwrap.full .mapstage{flex:1;min-height:0}
+#mapwrap.full .mapstage[hidden]{display:none}
+#mapwrap.full #map{width:100%;height:100%}
+#mapwrap.full #map3d:not([hidden]){flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:minmax(160px,1fr);grid-auto-rows:auto;column-gap:6px;align-items:start}
+#mapwrap.full .stage3d{grid-column:1/-1;height:100%;min-height:0}
+@media (max-width:560px){#mapwrap.full #map3d .cam3d{grid-column:1/-1}}
+#mapwrap.full #map3d canvas{height:100%;touch-action:none}
+#mapwrap.full #map3d p.small{display:none}
+body.mapfull .mapcard{z-index:1000}
+body.mapfull{overflow:hidden}
 #map3d{position:relative;overflow:hidden;border-radius:8px}
 #map3d canvas{display:block;width:100%;height:clamp(300px,52vh,480px);touch-action:pan-y;cursor:grab}
 .labels3d{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
 .labels3d span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;background:#0c110f;color:#f4f7ea;border:2px solid;border-radius:999px;padding:0 8px;font-size:0.8125rem;font-weight:700}
 .labels3d .hit{pointer-events:auto;cursor:pointer}
 .cam3d{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.cam3d button{min-width:44px;min-height:44px}
+.cam3d button{min-width:34px;min-height:34px;padding:2px 10px;font-size:.875rem}
 .cam3d button[hidden],.eye3d[hidden]{display:none}
 .stage3d{position:relative;overflow:hidden;border-radius:8px}
 .eye3d{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(12,17,15,.82);border:1px solid #46584e;border-radius:8px;padding:2px 6px 6px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .eye3d input{width:100%;min-width:0;min-height:26px;direction:rtl}
 .eye3d .cam3d{grid-column:1/-1;margin:0;flex-wrap:nowrap}
-.eye3d .cam3d button{flex:1;min-width:0;padding-inline:4px;font-size:.875rem}
+.eye3d .cam3d{justify-content:center}
+.eye3d .cam3d button{flex:0 1 112px;min-width:0;min-height:30px;padding:0 4px;font-size:.8125rem}
 .eyenote{font-size:.8125rem;font-weight:700}
 .eyehelp[hidden]{display:none}
 .mini3d{position:absolute;top:6px;left:6px;width:90px;height:90px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
@@ -298,11 +312,14 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           <h2 style="font-size:1rem" id="maptitle">מפת גזרה – העיר העתיקה (סכמטית)</h2>
           <span class="muted small" id="mapnote"></span>
           <button class="btn ghost viewbtn" id="view3d" data-act="view3d" aria-pressed="false">תלת־ממד</button>
+          <button class="btn ghost viewbtn" id="fullbtn" data-act="full">מסך מלא</button>
         </div>
         <label class="field areasel"><span>גזרה</span><select id="areasel" data-act="area">
           <option value="schem">העיר העתיקה – מפה סכמטית</option>
           <option value="khan">חאן יונס – מפת רחובות אמיתית</option>
         </select></label>
+        <div id="mapwrap">
+        <button class="btn ghost fullexit" data-act="full">✕ יציאה ממסך מלא</button>
         <div class="mapstage" id="mapstage"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg></div>
         <div id="map3d" hidden>
           <div class="stage3d">
@@ -332,6 +349,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
             <button class="btn ghost" data-cam="home">איפוס</button>
           </div>
           <p class="small muted" style="margin:6px 0 0"><b>גובה המבנים מדומה</b> – בנתוני המפה יש רק את קווי המתאר. אין להסיק ממנו מה רואים ומה מוסתר. גרירה מסובבת, גלגלת או שתי אצבעות מקרבות.</p>
+        </div>
         </div>
         <div class="legend" aria-label="מקרא המפה" role="group">
           <span><i style="background:var(--routeA)"></i>חלופה א׳</span>
@@ -902,6 +920,19 @@ function renderMap(){
   svg.setAttribute('aria-label',mapLabel());
   drawWalk();
 }
+/* ===================== FULL SCREEN ===================== */
+// the class fills the window; real full screen is added where the browser allows it (not on iPhone)
+function setFull(on){
+  const w=document.getElementById('mapwrap');
+  w.classList.toggle('full',on);document.body.classList.toggle('mapfull',on);
+  if(on){if(w.requestFullscreen)w.requestFullscreen().catch(()=>{})}
+  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+// leaving with Esc or the browser's own control
+function leaveFull(){if(document.getElementById('mapwrap').classList.contains('full')){setFull(false);renderMap()}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)leaveFull()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')leaveFull()});
+
 /* ===================== 3D VIEW ===================== */
 // the same map as data for map3d.js: footprints, streets, routes and markers, in map units
 function scene3d(){
@@ -1386,6 +1417,7 @@ document.addEventListener('click',ev=>{
   switch(a){
     case 'mode':S.mode=v;break;
     case 'view3d':view3d=!view3d;break;
+    case 'full':setFull(!document.getElementById('mapwrap').classList.contains('full'));break;
     case 'closetoast':document.getElementById('toast').classList.remove('show');break;
     case 'skipwalk':if(S.walk){S.walk.t0=performance.now()-S.walk.dur;drawWalk()}break;
     case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.barrels=4;S.clearing=false;toast(areaDef().scen);break;
