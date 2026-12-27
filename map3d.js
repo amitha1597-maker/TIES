@@ -7,7 +7,10 @@
 const VS='attribute vec3 p;attribute vec3 c;uniform mat4 m;varying vec3 v;varying float d;void main(){v=c;gl_Position=m*vec4(p,1.0);d=gl_Position.w;}';
 // f: fog distance, so far walls fade into the sky at eye level (huge = no fog)
 const FS='precision mediump float;varying vec3 v;varying float d;uniform float a;uniform float f;void main(){vec3 col=mix(v,vec3(.10,.14,.13),clamp(d/f,0.0,0.85));gl_FragColor=vec4(col*a,a);}';
-let root,canvas,labels,gl,loc,staticBuf,liveBuf,walkBuf,scene,staticKey,queued=false,cam;
+let root,canvas,labels,signs,gl,loc,staticBuf,liveBuf,walkBuf,rayBuf,scene,staticKey,queued=false,cam,boxes=[];
+const layers={threats:false,los:false,heat:false},openCards=new Set();
+const RANGE=150;   // metres: how far a window is considered
+let heat={key:'',step:1,counts:[]},panelHTML='';
 // eye-level walk along the chosen route: s = map units walked, yaw/pitch = where the user looks
 const eye={on:false,s:0,yaw:0,pitch:0,playing:false,last:0,route:null,key:''};
 const SPEED=8;   // metres per second while playing – faster than a soldier, slow enough to follow
@@ -89,11 +92,66 @@ const markerHeight=()=>(eye.on?5:24)/scene.mpu;
 function buildLive(){
   const o=[];
   const u=1/scene.mpu;
-  scene.routes.forEach((r,i)=>eye.on
-    ?ribbon(o,r.pts,(r.on?.9:.5)*u,(r.on?.14:.1)*u,rgb(r.color))
-    :ribbon(o,r.pts,r.on?5:2.5,.9+(r.on?.3:i*.1),rgb(r.color)));
+  scene.routes.forEach((r,i)=>{
+    const w=eye.on?(r.on?.9:.5)*u:r.on?5:2.5,y=eye.on?(r.on?.14:.1)*u:.9+(r.on?.3:i*.1);
+    if(!(layers.heat&&r===current()&&eye.route)){ribbon(o,r.pts,w,y,rgb(r.color));return}
+    const {step,counts}=exposure();
+    counts.forEach((n,k)=>ribbon(o,[along(k*step),along((k+1)*step)],w,y,rgb(n>1?'#ef5b4c':n?'#f0a13c':'#59c36a')));
+  });
   scene.markers.forEach(m=>pole(o,m.x,m.y,markerHeight(),eye.on?.15*u:1.2,rgb(m.color)));
   upload(liveBuf,o,gl.DYNAMIC_DRAW);
+}
+
+/* ---- sight lines: footprints only, heights ignored ---- */
+const current=()=>scene.routes.find(x=>x.on)||scene.routes[0];
+function boxesOf(list){return list.map(p=>{const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]})}
+// does a footprint cross the line from a window (a) to a point (b)? The window's own wall (first 3 m) is ignored
+function blocked(a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1],t0=3/scene.mpu/(Math.hypot(dx,dy)||1);
+  const x1=Math.min(a[0],b[0]),x2=Math.max(a[0],b[0]),y1=Math.min(a[1],b[1]),y2=Math.max(a[1],b[1]);
+  return scene.buildings.some((p,k)=>{
+    const box=boxes[k];
+    if(box[0]>x2||box[2]<x1||box[1]>y2||box[3]<y1)return false;
+    return p.some((s,i)=>{
+      const e=p[(i+1)%p.length],ex=e[0]-s[0],ey=e[1]-s[1],den=dx*ey-dy*ex;
+      if(!den)return false;
+      const t=((s[0]-a[0])*ey-(s[1]-a[1])*ex)/den,v=((s[0]-a[0])*dy-(s[1]-a[1])*dx)/den;
+      return t>t0&&t<1&&v>=0&&v<=1;
+    });
+  });
+}
+function sight(at){
+  const covered=(current()||{}).covered||[];
+  return scene.windows.filter(w=>Math.hypot(w.x-at[0],w.y-at[1])*scene.mpu<=RANGE)
+    .map(w=>({w,clear:!blocked([w.x,w.y],at),covered:covered.includes(w.id)}));
+}
+// how many uncovered windows see each 4 m piece of the route
+function exposure(){
+  const key=eye.key+JSON.stringify([current().covered,scene.windows]);
+  if(key!==heat.key){
+    const step=4/scene.mpu,counts=[];
+    for(let s=0;s<eye.route.len;s+=step)counts.push(sight(along(s+step/2)).filter(v=>v.clear&&!v.covered).length);
+    heat={key,step,counts};
+  }
+  return heat;
+}
+function beam(out,a,b,w,col){
+  const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz)||1,nx=-dz/len*w/2,nz=dx/len*w/2;
+  quad(out,[a[0]+nx,a[1],a[2]+nz],[b[0]+nx,b[1],b[2]+nz],[b[0]-nx,b[1],b[2]-nz],[a[0]-nx,a[1],a[2]-nz],col);
+  quad(out,[a[0],a[1]+w/2,a[2]],[b[0],b[1]+w/2,b[2]],[b[0],b[1]-w/2,b[2]],[a[0],a[1]-w/2,a[2]],col);
+}
+function buildRays(){
+  const o=[];
+  if(layers.los&&eye.route){
+    const u=1/scene.mpu,at=along(eye.s),to=[at[0],.4*u,at[1]],width=eye.on?.16*u:1;
+    sight(at).forEach(({w,clear,covered})=>{
+      const col=rgb(!clear?'#66736c':covered?'#b9c96b':'#ff4d3d'),h=5*u,r=(eye.on?.5:2.5*u)*u;
+      beam(o,[w.x,h,w.y],to,clear?width:width*.4,col);
+      beam(o,[w.x-r,h,w.y],[w.x+r,h,w.y],r*2,col);
+    });
+    if(!eye.on)pole(o,at[0],at[1],14*u,1.6,rgb('#f4f7ea'));
+  }
+  upload(rayBuf,o,gl.DYNAMIC_DRAW);
 }
 
 /* ---- camera ---- */
@@ -139,6 +197,32 @@ function heading(s){
   const ahead=9/scene.mpu,from=Math.min(s,eye.route.len-ahead),a=along(from),b=along(from+ahead);
   return Math.atan2(b[0]-a[0],b[1]-a[1]);
 }
+const dirOf=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
+function streetAt([x,y]){
+  let best=Infinity,name='';
+  scene.streets.forEach(s=>{
+    if(!s.name||s.name==='סמטת חיבור')return;
+    for(let i=1;i<s.pts.length;i++){
+      const a=s.pts[i-1],b=s.pts[i],dx=b[0]-a[0],dy=b[1]-a[1];
+      const k=clamp(((x-a[0])*dx+(y-a[1])*dy)/((dx*dx+dy*dy)||1),0,1),d=Math.hypot(x-a[0]-dx*k,y-a[1]-dy*k);
+      if(d<best){best=d;name=s.name}
+    }
+  });
+  return name;
+}
+// turns along the route: where the direction changes by more than 40° over 12 m on each side
+function findTurns(){
+  const u=1/scene.mpu,span=12*u,found=[];
+  let group=null;
+  for(let s=4*u;s<eye.route.len-4*u;s+=2*u){
+    let d=dirOf(along(s),along(s+span))-dirOf(along(s-span),along(s));
+    d=Math.atan2(Math.sin(d),Math.cos(d));
+    if(Math.abs(d)>.7){if(!group||Math.abs(d)>Math.abs(group.d))group={s,d}}
+    else if(group){found.push(group);group=null}
+  }
+  if(group)found.push(group);
+  return found.map(t=>({...t,name:streetAt(along(t.s+15*u))}));
+}
 function inBuilding([x,y]){
   return scene.buildings.some(p=>{
     let inside=false;
@@ -156,6 +240,7 @@ function setRoute(){
   if(key===eye.key)return;
   eye.key=key;eye.route=r?measure(r.pts):null;eye.s=0;eye.yaw=eye.pitch=0;eye.playing=false;
   if(!r)return;
+  eye.turns=findTurns();
   // small overview map for orientation
   const xs=r.pts.map(p=>p[0]),ys=r.pts.map(p=>p[1]),pad=30/scene.mpu;
   const x=Math.min(...xs)-pad,y=Math.min(...ys)-pad,w=Math.max(...xs)-x+pad,h=Math.max(...ys)-y+pad,k=Math.max(w,h)/100;
@@ -168,20 +253,75 @@ function sync(){
   const can=!!eye.route,toggle=$('[data-eye="toggle"]');
   toggle.disabled=!can;toggle.setAttribute('aria-pressed',String(eye.on));
   toggle.textContent=!can?'מבט מגובה העיניים – זמין כשיש חלופות':eye.on?'חזרה למבט מלמעלה':'מבט מגובה העיניים';
-  $('.eye3d').hidden=$('.eyehelp').hidden=!eye.on;$('.mini3d').toggleAttribute('hidden',!eye.on);
+  const bar=can&&(eye.on||layers.los);
+  $('.eye3d').hidden=$('.eyehelp').hidden=!bar;$('.mini3d').toggleAttribute('hidden',!eye.on);
+  $('.stage3d').classList.toggle('walking',bar);
+  $('.tog3d').hidden=!can;
+  root.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',String(layers[b.dataset.layer])));
   root.querySelectorAll('[data-cam="up"],[data-cam="down"],[data-cam="in"],[data-cam="out"]').forEach(b=>b.hidden=eye.on);
-  if(!eye.on){$('.in3d').hidden=true;return}
+  if(!can){$('.nav3d').hidden=$('.threats3d').hidden=true;return}
   const len=eye.route.len,m=v=>Math.round(v*scene.mpu);
+  info();panel();
   $('[data-eye="pos"]').value=Math.round(eye.s/len*1000);
   $('.eyenote').textContent=`${m(eye.s)} מ׳ מתוך ${m(len)}`;
   const play=$('[data-eye="play"]');
   play.hidden=matchMedia('(prefers-reduced-motion: reduce)').matches;
   play.textContent=eye.playing?'עצור':'הליכה';
+  if(!eye.on)return;
   const at=along(eye.s),deg=180-(heading(eye.s)+eye.yaw)*180/Math.PI;
   $('.mini3d').lastElementChild.setAttribute('transform',`translate(${at[0]} ${at[1]}) rotate(${deg})`);
-  $('.in3d').hidden=!inBuilding(at);
 }
-function moveTo(s){eye.s=clamp(s,0,eye.route.len);if(eye.s>=eye.route.len)eye.playing=false;sync();request()}
+// the navigation box: next turn, current street, who can see this spot
+function info(){
+  const u=1/scene.mpu,at=along(eye.s);
+  $('.nav3d').hidden=!(eye.on||layers.los||layers.heat);
+  $('.turn3d').hidden=$('.street3d').hidden=!eye.on;
+  $('.legend3d').hidden=!layers.heat;
+  $('.inb3d').hidden=!(eye.on&&inBuilding(at));
+  if(eye.on){
+    const next=eye.turns.find(t=>t.s>eye.s-2*u),left=(eye.route.len-eye.s)*scene.mpu;
+    const d=next?Math.max(0,Math.round((next.s-eye.s)*scene.mpu/5)*5):Math.round(left);
+    const side=next&&(next.d>0?'שמאלה':'ימינה'),slight=next&&Math.abs(next.d)<1.1;
+    const [arrow,dist,what]=left<3?['⚑','הגעת ליעד','']
+      :!next?['↑',`${d} מ׳`,'ישר עד היעד']
+      :[next.d>0?(slight?'↖':'↰'):(slight?'↗':'↱'),d?`בעוד ${d} מ׳`:'עכשיו',`${slight?'פנייה קלה':'פנייה'} ${side}${next.name?' · '+next.name:''}`];
+    $('.arrow3d').textContent=arrow;$('.dist3d').textContent=dist;$('.what3d').textContent=what;
+    $('.street3d').textContent=`כעת: ${streetAt(at)}`;
+  }
+  const exp=$('.exp3d');
+  exp.hidden=!layers.los;
+  if(layers.los){
+    const h=heading(eye.s)+eye.yaw,seen=sight(at).filter(v=>v.clear),open=seen.filter(v=>!v.covered);
+    const where=open.map(v=>{
+      let a=dirOf(at,[v.w.x,v.w.y])-h;a=Math.atan2(Math.sin(a),Math.cos(a));
+      return Math.abs(a)<.8?'מלפנים':Math.abs(a)>2.35?'מאחור':a>0?'משמאל':'מימין';
+    });
+    exp.textContent=(open.length?`נראה מ־${open.length} חלונות: ${[...new Set(where)].join(', ')}`:'לא נראה מחלון לא מחופה')+
+      (seen.length>open.length?` · ${seen.length-open.length} מחופים`:'');
+    exp.style.color=open.length?'#ff8a7d':'#9fe0a8';
+  }
+}
+// threat cards in the order they are reached
+function panel(){
+  const box=$('.threats3d'),cards=(current()||{}).cards||[];
+  box.hidden=!layers.threats;
+  if(box.hidden)return;
+  const html='<h3>איומים לפי סדר ההגעה</h3>'+(cards.map((c,i)=>
+    `<details data-id="${c.id}"><summary>${i+1}. (${c.g}) ${c.title}<span class="d"></span></summary>${c.body}</details>`).join('')||'<p>אין איומים רשומים על הציר הזה.</p>');
+  if(html!==panelHTML){
+    panelHTML=html;box.innerHTML=html;
+    box.querySelectorAll('details').forEach(d=>{
+      d.open=openCards.has(d.dataset.id);
+      d.addEventListener('toggle',()=>d.open?openCards.add(d.dataset.id):openCards.delete(d.dataset.id));
+    });
+  }
+  const total=eye.route.len*scene.mpu,here=eye.s*scene.mpu;
+  box.querySelectorAll('.d').forEach((el,i)=>{
+    const from=cards[i].from*total,to=cards[i].to*total;
+    el.textContent=here<from-1?`בעוד ${Math.round(from-here)} מ׳`:here<=to?'אתה באזור האיום':'מאחוריך';
+  });
+}
+function moveTo(s){eye.s=clamp(s,0,eye.route.len);if(eye.s>=eye.route.len)eye.playing=false;buildRays();sync();request()}
 function tick(t){
   if(!eye.playing||!eye.on||root.hidden){eye.playing=false;return}
   const dt=Math.min(.1,(t-eye.last)/1000);eye.last=t;
@@ -198,7 +338,7 @@ function play(){
 }
 function setEye(on){
   eye.on=on&&!!eye.route;eye.playing=false;eye.yaw=eye.pitch=0;
-  buildStatic();buildLive();
+  buildStatic();buildLive();buildRays();
   if(walkBuf.n&&eye.on)upload(walkBuf,[],gl.DYNAMIC_DRAW);
   sync();request();
 }
@@ -220,10 +360,10 @@ function draw(){
   if(eye.on)gl.clearColor(.10,.14,.13,1);else gl.clearColor(.04,.06,.05,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(loc.m,false,new Float32Array(m));
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.uniform1f(loc.a,1);gl.uniform1f(loc.f,eye.on?220/scene.mpu:1e9);
-  for(const b of [staticBuf,liveBuf,walkBuf])if(b.n){bind(b);gl.drawArrays(gl.TRIANGLES,0,b.n)}
+  for(const b of [staticBuf,liveBuf,walkBuf,rayBuf])if(b.n){bind(b);gl.drawArrays(gl.TRIANGLES,0,b.n)}
   // faint second pass without depth: the route stays readable behind buildings
   gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(loc.a,eye.on?.15:.3);
-  for(const b of [liveBuf,walkBuf])if(b.n){bind(b);gl.drawArrays(gl.TRIANGLES,0,b.n)}
+  for(const b of [liveBuf,walkBuf,rayBuf])if(b.n){bind(b);gl.drawArrays(gl.TRIANGLES,0,b.n)}
   const els=labels.children;
   const at=eye.on?along(eye.s):null;
   scene.markers.forEach((mk,i)=>{
@@ -233,6 +373,25 @@ function draw(){
     el.textContent=at?`${mk.label} · ${Math.round(dist)} מ׳`:mk.label;
     if(!el.hidden)el.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-100%)`;
   });
+  // street signs: the nearest one of each street at eye level, the longest segment from above
+  const best={};
+  scene.signs.forEach(g=>{
+    const rank=at?Math.hypot(g.x-at[0],g.y-at[1])*scene.mpu:-g.len;
+    if(at&&rank>90)return;
+    const s=screen(m,g.x,(at?3:6)/scene.mpu,g.y);
+    if(!s||s[0]<0||s[0]>w||s[1]<0||s[1]>h)return;
+    if(!best[g.name]||rank<best[g.name].rank)best[g.name]={rank,s,name:g.name};
+  });
+  // nearest or longest first; drop a sign that would cover one already placed or a threat label
+  const taken=scene.markers.map((mk,i)=>els[i].hidden?null:screen(m,mk.x,markerHeight(),mk.y)).filter(Boolean);
+  const clear=Object.values(best).sort((a,b)=>a.rank-b.rank).filter(b=>{
+    if(taken.some(p=>Math.abs(p[0]-b.s[0])<85&&Math.abs(p[1]-b.s[1])<22))return false;
+    taken.push(b.s);return true;
+  });
+  signs.replaceChildren(...clear.map(b=>{
+    const el=document.createElement('span');el.textContent=b.name;
+    el.style.transform=`translate(${b.s[0]}px,${b.s[1]}px) translate(-50%,-50%)`;return el;
+  }));
 }
 
 /* ---- input ---- */
@@ -294,6 +453,9 @@ function listen(){
     else if(keys[e.key]){e.preventDefault();keys[e.key]()}
   });
   $('[data-eye="toggle"]').addEventListener('click',()=>setEye(!eye.on));
+  root.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{
+    layers[b.dataset.layer]=!layers[b.dataset.layer];buildLive();buildRays();sync();request();
+  }));
   $('[data-eye="play"]').addEventListener('click',play);
   $('[data-eye="back"]').addEventListener('click',()=>{eye.playing=false;moveTo(eye.s-15/scene.mpu)});
   $('[data-eye="fwd"]').addEventListener('click',()=>{eye.playing=false;moveTo(eye.s+15/scene.mpu)});
@@ -303,7 +465,7 @@ function listen(){
   new ResizeObserver(request).observe(root);
 }
 function init(el){
-  root=el;canvas=el.querySelector('canvas');labels=el.querySelector('.labels3d');
+  root=el;canvas=el.querySelector('canvas');labels=el.querySelector('.labels3d');signs=el.querySelector('.signs3d');
   gl=canvas.getContext('webgl',{antialias:true});
   if(!gl)return false;
   const prog=gl.createProgram();
@@ -313,7 +475,7 @@ function init(el){
   gl.useProgram(prog);
   loc={f:gl.getUniformLocation(prog,'f'),p:gl.getAttribLocation(prog,'p'),c:gl.getAttribLocation(prog,'c'),m:gl.getUniformLocation(prog,'m'),a:gl.getUniformLocation(prog,'a')};
   gl.enableVertexAttribArray(loc.p);gl.enableVertexAttribArray(loc.c);
-  staticBuf=gl.createBuffer();liveBuf=gl.createBuffer();walkBuf=gl.createBuffer();walkBuf.n=0;
+  staticBuf=gl.createBuffer();liveBuf=gl.createBuffer();walkBuf=gl.createBuffer();walkBuf.n=0;rayBuf=gl.createBuffer();rayBuf.n=0;
   listen();
   return true;
 }
@@ -324,11 +486,12 @@ window.TIES3D={
     if(!gl&&!init(el))return false;
     const moved=!scene||staticKey!==next.key;
     scene=next;
+    if(moved)boxes=boxesOf(next.buildings);
     setRoute();
     const was=eye.on;
     if(!eye.route)eye.on=false;
     if(moved||was!==eye.on){staticKey=next.key;buildStatic()}
-    buildLive();
+    buildLive();buildRays();
     labels.replaceChildren(...next.markers.map(m=>{
       const s=document.createElement('span');s.textContent=m.label;s.style.borderColor=m.color;
       if(m.threat){s.dataset.threat=m.threat;s.className='hit'}

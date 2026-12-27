@@ -121,7 +121,7 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 body.mapfull .mapcard{z-index:1000}
 body.mapfull{overflow:hidden}
 #map3d{position:relative;overflow:hidden;border-radius:8px}
-#map3d canvas{display:block;width:100%;height:clamp(300px,52vh,480px);touch-action:pan-y;cursor:grab}
+#map3d canvas{display:block;width:100%;height:clamp(360px,60vh,540px);touch-action:pan-y;cursor:grab}
 .labels3d{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
 .labels3d span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;background:#0c110f;color:#f4f7ea;border:2px solid;border-radius:999px;padding:0 8px;font-size:0.8125rem;font-weight:700}
 .labels3d .hit{pointer-events:auto;cursor:pointer}
@@ -138,8 +138,30 @@ body.mapfull{overflow:hidden}
 .eyehelp[hidden]{display:none}
 .mini3d{position:absolute;top:6px;left:6px;width:90px;height:90px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
 .mini3d[hidden]{display:none}
-.in3d{position:absolute;top:46px;right:6px;margin:0;background:#0c110f;border:2px solid #f0b43c;border-radius:8px;padding:2px 8px;font-size:.8125rem;font-weight:700}
-.in3d[hidden]{display:none}
+.signs3d{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+.signs3d span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;background:#24402f;color:#f4f7ea;border:1px solid #9fc7ab;border-radius:4px;padding:0 6px;font-size:.75rem;font-weight:700}
+.nav3d{position:absolute;top:6px;right:64px;max-width:min(230px,calc(100% - 166px));background:rgba(12,17,15,.9);border:1px solid #46584e;border-radius:8px;padding:4px 8px;font-size:.75rem;line-height:1.35;pointer-events:none}
+.turn3d{display:flex;align-items:center;gap:8px}
+.turn3d .dist3d,.turn3d .what3d{display:block}
+.turn3d .dist3d{font-size:1rem}
+.arrow3d{font-size:1.9rem;line-height:1;color:#b9c96b}
+.street3d{color:#a9b8af}
+.exp3d{font-weight:700}
+.legend3d i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline:6px 3px}
+.inb3d{color:#f0b43c;font-weight:700}
+.nav3d[hidden],.nav3d [hidden],.tog3d[hidden]{display:none}
+.tog3d{position:absolute;top:46px;right:6px;display:flex;flex-direction:column;gap:4px}
+.tog3d button{width:52px;min-height:30px;padding:0;background:rgba(12,17,15,.85);color:#f4f7ea;border:1px solid #46584e;border-radius:6px;font:700 .75rem inherit;font-family:inherit;cursor:pointer}
+.tog3d button[aria-pressed="true"]{background:#b9c96b;color:#141a08;border-color:#b9c96b}
+.threats3d{position:absolute;z-index:3;top:6px;left:6px;bottom:6px;width:min(280px,calc(100% - 72px));direction:rtl;overflow-y:auto;background:rgba(12,17,15,.96);border:1px solid #46584e;border-radius:8px;padding:6px;font-size:.8125rem}
+.stage3d.walking .threats3d{bottom:96px}
+.threats3d[hidden]{display:none}
+.threats3d h3{font-size:.875rem;margin:0 0 6px}
+.threats3d details{border:1px solid #33433a;border-radius:6px;margin-bottom:6px;padding:0 6px}
+.threats3d summary{cursor:pointer;padding:6px 0;font-weight:700}
+.threats3d summary .d{display:block;font-weight:400;color:#a9b8af}
+.threats3d p{margin:6px 0}
+.threats3d ul{margin:4px 0;padding-inline-start:18px}
 .viewbtn{min-height:44px;padding:6px 12px}
 .viewbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:0.8125rem;color:var(--muted)}
@@ -331,7 +353,20 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           <canvas tabindex="0" role="img" aria-label="תצוגת תלת-ממד של הגזרה"></canvas>
           <div class="labels3d"></div>
           <svg class="mini3d" role="img" aria-label="מפת התמצאות: מיקומך לאורך הציר" hidden></svg>
-          <p class="in3d" role="status" hidden>הציר עובר כאן דרך מבנה</p>
+          <div class="signs3d" aria-hidden="true"></div>
+          <div class="nav3d" hidden>
+            <div class="turn3d"><span class="arrow3d" aria-hidden="true"></span><span><b class="dist3d"></b><span class="what3d"></span></span></div>
+            <div class="street3d"></div>
+            <div class="exp3d" role="status"></div>
+            <div class="legend3d" hidden><i style="background:#59c36a"></i>לא נראה <i style="background:#f0a13c"></i>חלון 1 <i style="background:#ef5b4c"></i>2 ומעלה</div>
+            <div class="inb3d" hidden>הציר עובר כאן דרך מבנה</div>
+          </div>
+          <div class="tog3d" role="group" aria-label="שכבות בתצוגה" hidden>
+            <button data-layer="threats" aria-pressed="false" title="כרטיסי איום לפי סדר ההגעה">איומים</button>
+            <button data-layer="los" aria-pressed="false" title="קווי ראייה מהחלונות">ראייה</button>
+            <button data-layer="heat" aria-pressed="false" title="צביעת הציר לפי חשיפה">חשיפה</button>
+          </div>
+          <div class="threats3d" role="region" aria-label="איומים לפי סדר ההגעה" hidden></div>
           <div class="eye3d" role="group" aria-label="הליכה לאורך הציר" hidden>
             <span class="eyenote"></span>
             <input type="range" data-eye="pos" min="0" max="1000" value="0" aria-label="מיקום לאורך הציר">
@@ -343,7 +378,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           </div>
           </div>
           <div class="cam3d"><button class="btn ghost" data-eye="toggle" aria-pressed="false">מבט מגובה העיניים</button></div>
-          <p class="small muted eyehelp" style="margin:6px 0 0">גרירה מביטה לצדדים. התוויות מציינות כיוון ומרחק, <b>לא קו ראייה</b>.</p>
+          <p class="small muted eyehelp" style="margin:6px 0 0">גרירה מביטה לצדדים. תוויות האיומים מציינות כיוון ומרחק, לא קו ראייה. <b>״ראייה״ ו״חשיפה״ מחושבות לפי קווי המתאר בלבד, בלי גבהים, ורק מהחלונות שברשימה</b> (עד 150 מ׳). ״לא נראה״ אינו ״בטוח״.</p>
           <div class="cam3d" role="group" aria-label="שליטה במצלמה">
             <button class="btn ghost" data-cam="left" aria-label="סובב שמאלה">⟲</button>
             <button class="btn ghost" data-cam="right" aria-label="סובב ימינה">⟳</button>
@@ -954,13 +989,33 @@ function scene3d(){
     ys.forEach(([y1,y2])=>{for(let c=0;c<5;c++){const x1=COLS[c+1]+12,x2=COLS[c]-12;buildings.push([[x1,y1],[x2,y1],[x2,y2],[x1,y2]])}});
   }
   const streets=edges.map(e=>({pts:e.pts||[[nodes[e.a].x,nodes[e.a].y],[nodes[e.b].x,nodes[e.b].y]],
-    w:e.kind==='main'?(khan?8:16):khan?3:6,color:e.kind==='building'?'#8a6a2c':e.kind==='main'?'#4a5a52':'#333f39'}));
+    w:e.kind==='main'?(khan?8:16):khan?3:6,color:e.kind==='building'?'#8a6a2c':e.kind==='main'?'#4a5a52':'#333f39',name:e.name}));
+  // street signs: the middle of every segment with a real name
+  const plain=['סמטת חיבור',...Object.values(UNNAMED)];
+  const signs=streets.filter(s=>!plain.includes(s.name)).map(s=>{
+    const i=Math.max(1,Math.floor(s.pts.length/2)),a=s.pts[i-1],b=s.pts[i];
+    return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,name:s.name,len:s.pts.reduce((t,p,j)=>j?t+Math.hypot(p[0]-s.pts[j-1][0],p[1]-s.pts[j-1][1]):0,0)};
+  });
   const shown=S.routes&&S.step>=3?S.routes:[];
-  const routes=shown.map((r,i)=>({pts:routePts(r,i).map(p=>[p.x,p.y]),color:i?'#c08cff':'#5aa9ff',on:i===S.sel||S.chosen===i}));
+  const routes=shown.map((r,i)=>({pts:routePts(r,i).map(p=>[p.x,p.y]),color:i?'#c08cff':'#5aa9ff',on:i===S.sel||S.chosen===i,
+    cards:routeCards(r),covered:coveredWindows(r.eset)}));
   const pin=(id,label,color)=>({x:nodes[id].x,y:nodes[id].y,label,color});
   const markers=[pin(S.start,PLACES[S.start]||'מוצא','#b9c96b'),pin(S.target,PLACES[S.target]||'יעד','#ef5b4c')];
   if(S.step>=2)THREATS.forEach(t=>markers.push({x:t.x,y:t.y,label:t.g,color:'#f0b43c',threat:t.id}));
-  return {key:AREA,width:600,depth,mpu:MPX,buildings,streets,routes,markers,label:mapLabel()};
+  return {key:AREA,width:600,depth,mpu:MPX,buildings,streets,signs,routes,markers,windows:shown.length?windows.map(w=>({id:w.id,x:w.x,y:w.y})):[],label:mapLabel()};
+}
+// the route's threats in the order the force reaches them; from/to are fractions of the route's length
+function routeCards(r){
+  const total=r.eids.reduce((s,id)=>s+E[id].len,0)||1;
+  return r.threats.map(x=>{
+    const t=x.t;let cum=0,from=1,to=0;
+    r.eids.forEach(id=>{const next=cum+E[id].len;if(t.edges.includes(id)){from=Math.min(from,cum/total);to=Math.max(to,next/total)}cum=next});
+    const why=t.why.map(s=>`<li>${s.replace('{w}',ty(t)==='barrel'?pct(weight('blueBarrel')):'')}</li>`).join('');
+    const act=ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act;
+    return {id:t.id,g:t.g,title:t.title,from,to,body:`${lvlChip(x.risk)}
+      <p>הסתברות <b>${pct(x.p)}</b> · ${confLabel(t.conf)} · לפני ${t.fresh} דק׳<br><span class="muted">${t.src}</span></p>
+      <b>למה?</b><ul class="why">${why}</ul><p class="act"><b>היערכות מומלצת:</b> ${act}</p>`};
+  }).sort((a,b)=>a.from-b.from);
 }
 let loading3d=false;
 function render3d(){
