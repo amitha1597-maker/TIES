@@ -157,6 +157,70 @@ details.more[open]>summary::before{content:'−' / ''}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #map{width:100%;height:auto;display:block;border-radius:8px;touch-action:manipulation;user-select:none}
 #map .hit{cursor:pointer}
+/* 3D terrain view (map3d.js, loaded on demand) */
+.mapstage{border-radius:8px}
+.mapstage{position:relative}
+#mapwrap{position:relative}
+.fullicon{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;display:grid;place-items:center;padding:0;background:rgba(12,17,15,.85);color:#f4f7ea;border:1px solid #46584e;border-radius:6px;cursor:pointer}
+.fullicon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fullicon .shrink,#mapwrap.full .fullicon .grow{display:none}
+#mapwrap.full .fullicon .shrink{display:block}
+#mapwrap.full .fullicon{top:14px;right:14px}
+#mapwrap.full{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--top);overflow:auto}
+#mapwrap.full .mapstage{flex:1;min-height:0}
+#mapwrap.full .mapstage[hidden]{display:none}
+#mapwrap.full #map{width:100%;height:100%}
+#mapwrap.full #map3d:not([hidden]){flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:minmax(160px,1fr);grid-auto-rows:auto;column-gap:6px;align-items:start}
+#mapwrap.full .stage3d{grid-column:1/-1;height:100%;min-height:0}
+@media (max-width:560px){#mapwrap.full #map3d .cam3d{grid-column:1/-1}}
+#mapwrap.full #map3d canvas{height:100%;touch-action:none}
+#mapwrap.full #map3d p.small{display:none}
+body.mapfull .mapcard{z-index:1000}
+body.mapfull{overflow:hidden}
+#map3d{position:relative;overflow:hidden;border-radius:8px}
+#map3d canvas{display:block;width:100%;height:clamp(360px,60vh,540px);touch-action:pan-y;cursor:grab}
+.labels3d{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+.labels3d span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;background:#0c110f;color:#f4f7ea;border:2px solid;border-radius:999px;padding:0 8px;font-size:0.8125rem;font-weight:700}
+.labels3d .hit{pointer-events:auto;cursor:pointer}
+.cam3d{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cam3d button{min-width:34px;min-height:34px;padding:2px 10px;font-size:.875rem}
+.cam3d button[hidden],.eye3d[hidden]{display:none}
+.stage3d{position:relative;overflow:hidden;border-radius:8px}
+.eye3d{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(12,17,15,.82);border:1px solid #46584e;border-radius:8px;padding:2px 6px 6px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.eye3d input{width:100%;min-width:0;min-height:26px;direction:rtl}
+.eye3d .cam3d{grid-column:1/-1;margin:0;flex-wrap:nowrap}
+.eye3d .cam3d{justify-content:center}
+.eye3d .cam3d button{flex:0 1 112px;min-width:0;min-height:30px;padding:0 4px;font-size:.8125rem}
+.eyenote{font-size:.8125rem;font-weight:700}
+.eyehelp[hidden]{display:none}
+.mini3d{position:absolute;top:6px;left:6px;width:90px;height:90px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
+.mini3d[hidden]{display:none}
+.signs3d{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+.signs3d span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;background:#24402f;color:#f4f7ea;border:1px solid #9fc7ab;border-radius:4px;padding:0 6px;font-size:.75rem;font-weight:700}
+.nav3d{position:absolute;top:6px;right:64px;max-width:min(230px,calc(100% - 166px));background:rgba(12,17,15,.9);border:1px solid #46584e;border-radius:8px;padding:4px 8px;font-size:.75rem;line-height:1.35;pointer-events:none}
+.turn3d{display:flex;align-items:center;gap:8px}
+.turn3d .dist3d,.turn3d .what3d{display:block}
+.turn3d .dist3d{font-size:1rem}
+.arrow3d{font-size:1.9rem;line-height:1;color:#b9c96b}
+.street3d{color:#a9b8af}
+.exp3d{font-weight:700}
+.legend3d i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1px solid #a9b8af;margin-inline:6px 3px}
+.inb3d{color:#f0b43c;font-weight:700}
+.nav3d[hidden],.nav3d [hidden],.tog3d[hidden]{display:none}
+.tog3d{position:absolute;top:46px;right:6px;display:flex;flex-direction:column;gap:4px}
+.tog3d button{width:52px;min-height:30px;padding:0;background:rgba(12,17,15,.85);color:#f4f7ea;border:1px solid #46584e;border-radius:6px;font:700 .75rem inherit;font-family:inherit;cursor:pointer}
+.tog3d button[aria-pressed="true"]{background:#b9c96b;color:#141a08;border-color:#b9c96b}
+.threats3d{position:absolute;z-index:3;top:6px;left:6px;bottom:6px;width:min(280px,calc(100% - 72px));direction:rtl;overflow-y:auto;background:rgba(12,17,15,.96);border:1px solid #46584e;border-radius:8px;padding:6px;font-size:.8125rem}
+.stage3d.walking .threats3d{bottom:96px}
+.threats3d[hidden]{display:none}
+.threats3d h3{font-size:.875rem;margin:0 0 6px}
+.threats3d details{border:1px solid #33433a;border-radius:6px;margin-bottom:6px;padding:0 6px}
+.threats3d summary{cursor:pointer;padding:6px 0;font-weight:700}
+.threats3d summary .d{display:block;font-weight:400;color:#a9b8af}
+.threats3d p{margin:6px 0}
+.threats3d ul{margin:4px 0;padding-inline-start:18px}
+.viewbtn{min-height:44px;padding:6px 12px}
+.viewbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:0.8125rem;color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .panel{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -345,13 +409,60 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <div class="maphead">
           <h2 style="font-size:1rem" id="maptitle">מפת גזרה – העיר העתיקה (סכמטית)</h2>
           <span class="muted small" id="mapnote"></span>
+          <button class="btn ghost viewbtn" id="view3d" data-act="view3d" aria-pressed="false">תלת־ממד</button>
+          <button class="btn ghost viewbtn" id="fullbtn" data-act="full">מסך מלא</button>
           <button class="btn ghost satbtn" id="satbtn" data-act="sat" aria-pressed="false" hidden></button>
         </div>
         <label class="field areasel"><span>גזרה</span><select id="areasel" data-act="area">
           <option value="schem">העיר העתיקה – מפה סכמטית</option>
           <option value="khan">חאן יונס – מפת רחובות אמיתית</option>
         </select></label>
-        <svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg>
+        <div id="mapwrap">
+        <button class="fullicon" id="fullicon" data-act="full" aria-label="מסך מלא" title="מסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/><path class="shrink" d="M10 5v5H5M14 5v5h5M10 19v-5H5M14 19v-5h5M10 10L4 4M14 10l6-6M10 14l-6 6M14 14l6 6"/></svg></button>
+        <div class="mapstage" id="mapstage"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg></div>
+        <div id="map3d" hidden>
+          <div class="stage3d">
+          <canvas tabindex="0" role="img" aria-label="תצוגת תלת-ממד של הגזרה"></canvas>
+          <div class="labels3d"></div>
+          <svg class="mini3d" role="img" aria-label="מפת התמצאות: מיקומך לאורך הציר" hidden></svg>
+          <div class="signs3d" aria-hidden="true"></div>
+          <div class="nav3d" hidden>
+            <div class="turn3d"><span class="arrow3d" aria-hidden="true"></span><span><b class="dist3d"></b><span class="what3d"></span></span></div>
+            <div class="street3d"></div>
+            <div class="exp3d" role="status"></div>
+            <div class="legend3d" hidden><i style="background:#59c36a"></i>לא נראה <i style="background:#f0a13c"></i>חלון 1 <i style="background:#ef5b4c"></i>2 ומעלה · רחב יותר = חשוף יותר</div>
+            <div class="inb3d" hidden>הציר עובר כאן דרך מבנה</div>
+          </div>
+          <div class="tog3d" role="group" aria-label="שכבות בתצוגה" hidden>
+            <button data-layer="threats" aria-pressed="false" title="כרטיסי איום לפי סדר ההגעה">איומים</button>
+            <button data-layer="los" aria-pressed="false" title="קווי ראייה מהחלונות">ראייה</button>
+            <button data-layer="heat" aria-pressed="false" title="צביעת הציר לפי חשיפה">חשיפה</button>
+          </div>
+          <div class="threats3d" role="region" aria-label="איומים לפי סדר ההגעה" hidden></div>
+          <div class="eye3d" role="group" aria-label="הליכה לאורך הציר" hidden>
+            <span class="eyenote"></span>
+            <input type="range" data-eye="pos" min="0" max="1000" value="0" aria-label="מיקום לאורך הציר">
+            <div class="cam3d">
+              <button class="btn ghost" data-eye="back">15 מ׳ אחורה</button>
+              <button class="btn ghost" data-eye="play">הליכה</button>
+              <button class="btn ghost" data-eye="fwd">15 מ׳ קדימה</button>
+            </div>
+          </div>
+          </div>
+          <div class="cam3d"><button class="btn ghost" data-eye="toggle" aria-pressed="false">מבט מגובה העיניים</button></div>
+          <p class="small muted eyehelp" style="margin:6px 0 0">גרירה מביטה לצדדים. תוויות האיומים מציינות כיוון ומרחק, לא קו ראייה. <b>״ראייה״ ו״חשיפה״ מחושבות לפי קווי המתאר בלבד, בלי גבהים, ורק מהחלונות שברשימה</b> (עד 150 מ׳). ״לא נראה״ אינו ״בטוח״.</p>
+          <div class="cam3d" role="group" aria-label="שליטה במצלמה">
+            <button class="btn ghost" data-cam="left" aria-label="סובב שמאלה">⟲</button>
+            <button class="btn ghost" data-cam="right" aria-label="סובב ימינה">⟳</button>
+            <button class="btn ghost" data-cam="up" aria-label="הטה למבט מלמעלה">▲</button>
+            <button class="btn ghost" data-cam="down" aria-label="הטה למבט נמוך">▼</button>
+            <button class="btn ghost" data-cam="in" aria-label="התקרב">+</button>
+            <button class="btn ghost" data-cam="out" aria-label="התרחק">−</button>
+            <button class="btn ghost" data-cam="home">איפוס</button>
+          </div>
+          <p class="small muted" style="margin:6px 0 0"><b>גובה המבנים מדומה</b> – בנתוני המפה יש רק את קווי המתאר. אין להסיק ממנו מה רואים ומה מוסתר. גרירה מסובבת, גלגלת או שתי אצבעות מקרבות.</p>
+        </div>
+        </div>
         <div class="legend" aria-label="מקרא המפה" role="group">
           <span><i style="background:var(--routeA)"></i>חלופה א׳</span>
           <span><i style="background:var(--routeB)"></i>חלופה ב׳</span>
@@ -757,8 +868,10 @@ function khanBase(){
   return khanSvg[key]=h;
 }
 // drawn polyline of a route, following each street's real shape; i offsets the two alternatives apart
-function routePts(r,i){
-  const off=(i?-1:1)*(AREA==='khan'?2.5:5),out=[];let cur=S.start;
+// the flat map draws the two alternatives a few metres apart; spread=false gives the street's own line (3D)
+const routeSpread=i=>(i?-1:1)*(AREA==='khan'?2.5:5);
+function routePts(r,i,spread=true){
+  const off=spread?routeSpread(i):0,out=[];let cur=S.start;
   r.eids.forEach(id=>{const e=E[id];let p=e.pts||[[nodes[e.a].x,nodes[e.a].y],[nodes[e.b].x,nodes[e.b].y]];
     if(e.a!==cur)p=p.slice().reverse();cur=e.a===cur?e.b:e.a;
     (out.length?p.slice(1):p).forEach(q=>out.push({x:q[0],y:q[1]+off}))});
@@ -888,6 +1001,7 @@ function routeSentence(R,i){
 
 /* ===================== MAP ===================== */
 const svg=document.getElementById('map');
+let view3d=false;   // 3D terrain view; map3d.js is fetched the first time it is opened
 function latestStatus(tid){for(let i=P.reports.length-1;i>=0;i--){const r=P.reports[i];if(r.th===tid&&!r.demo)return r.st}return null}
 // one footprint (left foot) pointing up (-y), centred on 0,0; mirrored with scale(-1,1) for the right foot
 const FOOT=`<ellipse cx="0" cy="1.6" rx="2.5" ry="4"/><circle cx="1.7" cy="-3.5" r="1.1"/><circle cx=".3" cy="-4.4" r=".9"/><circle cx="-1" cy="-4.1" r=".8"/><circle cx="-2" cy="-3.2" r=".7"/>`;
@@ -956,13 +1070,94 @@ function renderMap(){
   const pin=(id,label,col)=>{const n=nodes[id];return `<g pointer-events="none"><circle cx="${n.x}" cy="${n.y}" r="12" fill="${col}" stroke="#0c110f" stroke-width="3"/><rect x="${n.x-30}" y="${n.y+16}" width="60" height="22" rx="11" fill="#0c110f" stroke="${col}"/><text x="${n.x}" y="${n.y+32}" font-size="14" font-weight="700" fill="${col}" text-anchor="middle">${label}</text></g>`};
   h+=pin(S.start,PLACES[S.start]||'מוצא','#b9c96b');
   h+=pin(S.target,PLACES[S.target]||'יעד','#ef5b4c');
+  // the walking figure sits above everything else; also filled by drawWalk()
+  h+=`<g id="walker" pointer-events="none"></g>`;
   svg.innerHTML=h;
+  render3d();
   if(satOn()&&!satChecked){satChecked=true;watchTiles()}   // check once per load (or per retry) that the photo arrives
   const d=S.routes&&S.routes[S.sel]?`${S.routes[S.sel].len} מ׳ · ${rName(S.sel)}`:`קו אווירי ${airDist()} מ׳`;
   document.getElementById('mapnote').textContent=d;
   svg.setAttribute('aria-label',mapLabel());
   drawWalk();
 }
+/* ===================== FULL SCREEN ===================== */
+// the class fills the window; real full screen is added where the browser allows it (not on iPhone)
+function setFull(on){
+  const w=document.getElementById('mapwrap');
+  w.classList.toggle('full',on);document.body.classList.toggle('mapfull',on);
+  const icon=document.getElementById('fullicon'),name=on?'יציאה ממסך מלא':'מסך מלא';
+  icon.setAttribute('aria-label',name);icon.title=name;
+  document.getElementById('fullbtn').textContent=name;
+  if(on){if(w.requestFullscreen)w.requestFullscreen().catch(()=>{})}
+  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+// leaving with Esc or the browser's own control
+function leaveFull(){if(document.getElementById('mapwrap').classList.contains('full')){setFull(false);renderMap()}}
+document.addEventListener('fullscreenchange',()=>{
+  const w=document.getElementById('mapwrap');
+  w.style.filter=document.fullscreenElement===w?document.documentElement.style.filter:'';
+  if(!document.fullscreenElement)leaveFull();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')leaveFull()});
+
+/* ===================== 3D VIEW ===================== */
+// the same map as data for map3d.js: footprints, streets, routes and markers, in map units
+function scene3d(){
+  const khan=AREA==='khan',pairs=v=>{const out=[];for(let i=0;i<v.length;i+=2)out.push([v[i],v[i+1]]);return out};
+  let buildings=[],depth=420;
+  if(khan){
+    depth=+KHAN.view.split(' ')[3];
+    buildings=KHAN.D.buildings.map(b=>pairs(b.map(KHAN.u)));
+  }else{
+    const ys=[[16,ROWS[0]-14],[ROWS[0]+14,ROWS[1]-16],[ROWS[1]+16,ROWS[2]-14],[ROWS[2]+14,404]];
+    ys.forEach(([y1,y2])=>{for(let c=0;c<5;c++){const x1=COLS[c+1]+12,x2=COLS[c]-12;buildings.push([[x1,y1],[x2,y1],[x2,y2],[x1,y2]])}});
+  }
+  const streets=edges.map(e=>({pts:e.pts||[[nodes[e.a].x,nodes[e.a].y],[nodes[e.b].x,nodes[e.b].y]],
+    w:e.kind==='main'?(khan?8:16):khan?3:6,color:e.kind==='building'?'#8a6a2c':e.kind==='main'?'#4a5a52':'#333f39',name:e.name}));
+  // street signs: the middle of every segment with a real name
+  const plain=['סמטת חיבור',...Object.values(UNNAMED)];
+  const signs=streets.filter(s=>!plain.includes(s.name)).map(s=>{
+    const i=Math.max(1,Math.floor(s.pts.length/2)),a=s.pts[i-1],b=s.pts[i];
+    return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,name:s.name,len:s.pts.reduce((t,p,j)=>j?t+Math.hypot(p[0]-s.pts[j-1][0],p[1]-s.pts[j-1][1]):0,0)};
+  });
+  const shown=S.routes&&S.step>=3?S.routes:[];
+  const routes=shown.map((r,i)=>({pts:routePts(r,i,false).map(p=>[p.x,p.y]),color:i?'#c08cff':'#5aa9ff',on:i===S.sel||S.chosen===i,
+    cards:routeCards(r)}));
+  const pin=(id,label,color)=>({x:nodes[id].x,y:nodes[id].y,label,color});
+  const markers=[pin(S.start,PLACES[S.start]||'מוצא','#b9c96b'),pin(S.target,PLACES[S.target]||'יעד','#ef5b4c')];
+  if(S.step>=2)THREATS.forEach(t=>markers.push({x:t.x,y:t.y,label:t.g,color:'#f0b43c',threat:t.id}));
+  return {key:AREA,width:600,depth,mpu:MPX,buildings,streets,signs,routes,markers,windows:shown.length?windows.map(w=>({id:w.id,x:w.x,y:w.y})):[],label:mapLabel()};
+}
+// the route's threats in the order the force reaches them; from/to are fractions of the route's length
+function routeCards(r){
+  const total=r.eids.reduce((s,id)=>s+E[id].len,0)||1;
+  return r.threats.map(x=>{
+    const t=x.t;let cum=0,from=1,to=0;
+    r.eids.forEach(id=>{const next=cum+E[id].len;if(t.edges.includes(id)){from=Math.min(from,cum/total);to=Math.max(to,next/total)}cum=next});
+    const why=t.why.map(s=>`<li>${s.replace('{w}',ty(t)==='barrel'?pct(weight('blueBarrel')):'')}</li>`).join('');
+    const act=ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act;
+    return {id:t.id,g:t.g,title:t.title,from,to,body:`${lvlChip(x.risk)}
+      <p>הסתברות <b>${pct(x.p)}</b> · ${confLabel(t.conf)} · לפני ${t.fresh} דק׳<br><span class="muted">${t.src}</span></p>
+      <b>למה?</b><ul class="why">${why}</ul><p class="act"><b>היערכות מומלצת:</b> ${act}</p>`};
+  }).sort((a,b)=>a.from-b.from);
+}
+let loading3d=false;
+function render3d(){
+  const box=document.getElementById('map3d'),flat=document.getElementById('mapstage');
+  document.getElementById('view3d').setAttribute('aria-pressed',String(view3d));
+  const ready=view3d&&!!window.TIES3D;
+  box.hidden=!ready;flat.hidden=ready;
+  const fail=msg=>{view3d=false;box.hidden=true;flat.hidden=false;document.getElementById('view3d').setAttribute('aria-pressed','false');toast(msg)};
+  if(ready){if(!TIES3D.show(box,scene3d()))fail('המכשיר לא תומך בתלת־ממד – נשארים במפה')}
+  else if(view3d&&!loading3d){
+    loading3d=true;
+    const js=document.createElement('script');js.src='map3d.js';
+    js.onload=()=>{loading3d=false;renderMap()};
+    js.onerror=()=>{loading3d=false;js.remove();fail('התלת־ממד לא נטען – נשארים במפה')};
+    document.head.appendChild(js);
+  }
+}
+
 // text alternative for the map: the same facts the drawing shows
 function mapLabel(){
   const nm=id=>PLACES[id]||nodeLabel(id);
@@ -993,18 +1188,56 @@ function walkSteps(r,i){
   }
   return out;
 }
+const walkScale=()=>(AREA==='khan'?.75:1)*Math.min(1.7,Math.max(1,460/(svg.clientWidth||460)));
 function walkProgress(){if(!S.walk)return 0;if(reduced)return 1;return Math.min(1,(performance.now()-S.walk.t0)/S.walk.dur)}
 function walkStatus(){const p=walkProgress();return p>=1?'הכוח הגיע ליעד':`בתנועה… ${Math.round(p*100)}%`}
+// position at fraction p of the route, and the part of the route already walked
+function walkedPath(pts,p){
+  const seg=pts.slice(1).map((B,k)=>Math.hypot(B.x-pts[k].x,B.y-pts[k].y));
+  let left=p*seg.reduce((a,b)=>a+b,0);
+  const done=[pts[0]];
+  for(let k=0;k<seg.length;k++){
+    if(left<seg[k]){const A=pts[k],B=pts[k+1],f=left/seg[k];done.push({x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f});break}
+    left-=seg[k];done.push(pts[k+1]);
+  }
+  return {done,at:done[done.length-1]};
+}
+const near=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
+// effects around the walker while moving: sight lines from nearby windows and pulsing threats
+function walkEffects(r,at){
+  const k=walkScale();
+  let under='',over='';
+  windows.forEach(w=>{
+    if(!r.eset.has(w.edge)||w.p<.08||!near(w,at,70*k))return;
+    const c='#ef5b4c';
+    under+=`<polygon points="${w.x},${w.y} ${at.x-14*k},${at.y} ${at.x+14*k},${at.y}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".6"/>`;
+  });
+  const t=(performance.now()%900)/900;
+  r.threats.forEach(x=>{if(near(x.t,at,60*k))over+=`<circle cx="${x.t.x}" cy="${x.t.y}" r="${(14+t*16*k).toFixed(1)}" fill="none" stroke="#ef5b4c" stroke-width="3" opacity="${(1-t).toFixed(2)}"/>`});
+  return {under,over};
+}
+function walkerFigure(at,moving){
+  const k=walkScale(),bob=moving?Math.abs(Math.sin(performance.now()/110))*3:0;
+  return `<g transform="translate(${at.x.toFixed(1)},${at.y.toFixed(1)}) scale(${(1.35*k).toFixed(2)})">`+
+    `<ellipse cy="1.5" rx="9" ry="4" fill="#000" opacity=".45"/>`+
+    `<g transform="translate(0,${(-bob).toFixed(1)})" fill="#b9c96b" stroke="#0c110f" stroke-width="2">`+
+    `<path d="M-7 0 L-5 -16 Q0 -20 5 -16 L7 0 L2 0 L0 -7 L-2 0 Z"/><circle cx="0" cy="-24" r="6"/></g></g>`;
+}
 function drawWalk(){
-  const g=document.getElementById('walk');if(!g)return;
-  if(!S.walk||S.step!==5){g.innerHTML='';return}
+  const g=document.getElementById('walk'),fig=document.getElementById('walker');if(!g||!fig)return;
+  if(!S.walk||S.step!==5){g.innerHTML='';fig.innerHTML='';window.TIES3D&&TIES3D.walker(null);return}
   const steps=S.walk.steps,p=walkProgress(),n=Math.max(1,Math.ceil(p*steps.length));
-  let h='';
+  const r=S.routes[S.chosen],{done,at}=walkedPath(routePts(r,S.chosen),p),moving=p<1;
+  const fx=moving?walkEffects(r,at):{under:'',over:''};
+  let h=`<polyline points="${done.map(q=>`${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}" fill="none" stroke="#f4f7ea" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+fx.under;
+  const fk=AREA==='khan'?.65:1;
   for(let k=0;k<n;k++){
     const s=steps[k],op=Math.max(.3,1-(n-1-k)*.08);
-    h+=`<use href="#foot" transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.a.toFixed(0)}) scale(${s.side*FOOT_SCALE},${FOOT_SCALE})" opacity="${op.toFixed(2)}"/>`;
+    h+=`<use href="#foot" transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.a.toFixed(0)}) scale(${(s.side*FOOT_SCALE*fk).toFixed(2)},${(FOOT_SCALE*fk).toFixed(2)})" opacity="${op.toFixed(2)}"/>`;
   }
   g.innerHTML=h;
+  fig.innerHTML=fx.over+walkerFigure(at,moving);
+  if(view3d&&window.TIES3D)TIES3D.walker(at&&{x:at.x,y:at.y-routeSpread(S.chosen)});
   const st=walkStatus(),note=document.getElementById('walknote');
   if(note&&note.textContent!==st)note.textContent=st;
   const mn=document.getElementById('mapnote'),mt=`${S.routes[S.chosen].len} מ׳ · ${rName(S.chosen)} · ${st}`;
@@ -1411,6 +1644,8 @@ document.addEventListener('click',ev=>{
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
     case 'mode':S.mode=v;break;
+    case 'view3d':view3d=!view3d;break;
+    case 'full':setFull(!document.getElementById('mapwrap').classList.contains('full'));break;
     case 'closetoast':document.getElementById('toast').classList.remove('show');break;
     case 'skipwalk':if(S.walk){S.walk.t0=performance.now()-S.walk.dur;drawWalk()}break;
     case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.clearing=false;toast(areaDef().scen);break;
