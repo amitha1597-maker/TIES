@@ -7,14 +7,14 @@
 <style>
 :root{
   --bg:#0c110f; --top:#080c0b; --panel:#141b17; --panel2:#1b241f; --line:#28342e;
-  --text:#e5ece7; --muted:#93a39a; --accent:#b9c96b;
+  --text:#e5ece7; --muted:#a8b6ae; --accent:#b9c96b;
   --red:#ef5b4c; --amber:#f0b43c; --green:#4cc38a;
   --routeA:#5aa9ff; --routeB:#c08cff;
   --radius:12px;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-size:1rem;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-size:1.0625rem;line-height:1.5;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3,h4{margin:0;line-height:1.3}
 .hd{font-size:1rem;font-weight:700}
@@ -82,18 +82,42 @@ body.offline .offbar{display:block}
 main{padding:16px;max-width:1400px;margin:0 auto}
 .view[hidden]{display:none}
 
-/* stepper */
-.stepper{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px}
-.stepper li{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:0.8125rem}
-.stepper .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-weight:700;font-size:0.8125rem}
-.stepper li.done{color:var(--text)}
-.stepper li.done .n{background:var(--green);color:#0b1a12}
-.stepper li.cur{border-color:var(--accent);color:var(--text)}
-.stepper li.cur .n{background:var(--accent);color:#141a08}
-.stepper .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* stepper: one line of text ("step 2 of 5: ...") plus a thin progress bar */
+.stepnow{margin:0 0 6px;color:var(--muted)}
+.stepnow b{color:var(--text)}
+.stepper{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 14px}
+.stepper li{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.stepper li.done{background:var(--green)}
+.stepper li.cur{background:var(--accent)}
+.stepper .n{display:none}
+.stepper .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
-/* layout */
+/* layout: the panel comes first in the DOM (action first on a phone); on wide screens the map stays on the right */
 .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.layout>.mapcard{grid-column:1;grid-row:1}
+.layout>.panel{grid-column:2;grid-row:1}
+
+/* simple mode: bottom line first, one big action, details folded away */
+.bluf{display:grid;gap:12px}
+.bluf h2{font-size:1.375rem}
+.btn.big{width:100%;min-height:60px;font-size:1.125rem}
+.route-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:1.25rem;font-weight:700}
+.prog{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+.rbig{padding:14px;border-radius:10px;background:var(--panel2);border-inline-start:6px solid var(--routeA);display:grid;gap:8px}
+.rbig.b{border-inline-start-color:var(--routeB)}
+.rbig .rname{font-size:1.125rem}
+.rfacts{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.fact b{font-size:1.75rem;line-height:1}
+.rbig .lvl{font-size:1rem;padding:4px 12px}
+.reco-list{margin:0;padding-inline-start:20px}
+.reco-list li{margin:4px 0}
+details.more{padding:0}
+details.more>summary{min-height:56px;display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:700;list-style:none;border-radius:var(--radius)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:'+' / '';flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--accent);font-size:1.25rem;line-height:1}
+details.more[open]>summary::before{content:'−' / ''}
+.more-in{padding:0 14px 14px;display:grid;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
 .mapcard{position:sticky;top:78px}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -105,7 +129,7 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 .panel h2{font-size:1.1875rem}
 .lead{margin:4px 0 0;color:var(--muted)}
 
-.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.btn{min-height:52px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--accent);color:#141a08;border-color:var(--accent)}
 .btn.primary:disabled{opacity:.45;cursor:not-allowed}
@@ -183,13 +207,17 @@ table.matrix{width:100%;border-collapse:collapse;font-size:0.875rem;min-width:46
 .fbitem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
 .fbitem h3{font-size:0.875rem;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
 .fbbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.fbbtns button{min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:0.8125rem;font-weight:600;padding:4px;line-height:1.2}
-.fbbtns button .ic{display:block;font-size:1.0625rem}
+.fbbtns button{min-height:76px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:0.9375rem;font-weight:700;padding:6px 4px;line-height:1.2}
+.fbbtns button .ic{display:block;font-size:1.625rem;line-height:1.1;margin-bottom:2px}
 .fbbtns button.clean{border-color:rgba(76,195,138,.5)}
 .fbbtns button.confirmed,.fbbtns button.contact{border-color:rgba(239,91,76,.5)}
-.fbbtns button.on{outline:2px solid var(--accent)}
+.fbbtns button.on{outline:3px solid var(--accent);outline-offset:1px;background:var(--panel2)}
+.fbitem h3{font-size:1rem}
+.choose .btn{min-height:60px;font-size:1.0625rem}
 .sim{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
-.sim .grow{flex:1;min-width:0}
+.sim{flex-wrap:wrap}
+.sim .grow{flex:1;min-width:55%}
+.sim .btn{flex:1 1 auto}
 .footlogo{width:34px;height:38px;flex:none;fill:var(--accent)}
 .trust{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--panel2)}
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:0.8125rem}
@@ -219,6 +247,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
 @media (max-width:900px){
   .top{position:static}
   .layout{grid-template-columns:1fr}
+  .layout>.mapcard,.layout>.panel{grid-column:auto;grid-row:auto}
   .mapcard{position:static}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid2{grid-template-columns:1fr}
@@ -265,8 +294,10 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
 
 <main id="main" tabindex="-1">
   <section class="view" id="view-mission" aria-label="משימה">
+    <p class="stepnow" id="stepnow" aria-hidden="true"></p>
     <ol class="stepper" id="stepper" aria-label="שלבי המשימה"></ol>
     <div class="layout">
+      <div class="panel" id="panel"></div>
       <div class="card mapcard">
         <div class="maphead">
           <h2 style="font-size:1rem">מפת גזרה – העיר העתיקה (סכמטית)</h2>
@@ -281,9 +312,8 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           <span><i style="background:repeating-linear-gradient(90deg,var(--amber) 0 3px,transparent 3px 6px)"></i>מעבר דרך מבנה</span>
           <span>◆ חלון שולט בסיכון גבוה · ■ בינוני · ▪ נמוך · ▢ חלון מחופה</span>
         </div>
-        <p class="small muted" style="margin:8px 0 0">המפה היא עזר חזותי. כל המידע שעליה זמין גם בטקסט בלוח שלצידה, ואפשר לבחור מוצא ויעד גם בתיבות הבחירה.</p>
+        <p class="small muted" style="margin:8px 0 0">המפה היא עזר חזותי. כל המידע שעליה זמין גם בטקסט בלוח המשימה, ואפשר לבחור מוצא ויעד גם בתיבות הבחירה.</p>
       </div>
-      <div class="panel" id="panel"></div>
     </div>
   </section>
 
@@ -304,6 +334,8 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <li>גודל הטקסט מוגדר ביחידות יחסיות ומתאים להגדלה עד 200%. המסך מתכוונן גם לטלפון.</li>
         <li>שליטה בתנועה: אפשר לדלג על סימולציית ההליכה, וההגדרה ״הפחתת תנועה״ של מערכת ההפעלה מכובדת.</li>
         <li>הודעות מערכת נשארות על המסך 8 שניות, ואפשר לסגור אותן.</li>
+        <li>ממשק פשוט לשימוש תחת לחץ: בכל שלב מוצגים קודם התשובה והפעולה העיקרית, בכפתור גדול. הפירוט מקופל בכפתורי ״פתח/סגור״ נגישים, וקורא המסך מכריז על השלב הנוכחי (״שלב X מתוך 5״).</li>
+        <li>כפתורים גדולים: כפתורי הפעולה העיקריים בגובה 60 פיקסלים לפחות, וכפתורי משוב השטח בגובה 76 פיקסלים.</li>
       </ul>
       <h3>איך מפעילים את האפליקציה במקלדת</h3>
       <ul>
@@ -320,7 +352,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
       </ul>
       <h3>פניות בנושא נגישות</h3>
       <p>נתקלתם בבעיית נגישות או שיש לכם הצעה? אפשר לפנות באמצעות דף ה-Issues של הפרויקט ב-<span lang="en">GitHub</span>: <a href="https://github.com/amitha1597-maker/TIES/issues" rel="noopener">github.com/amitha1597-maker/TIES/issues</a>. נשתדל לטפל בפנייה תוך 60 יום.</p>
-      <p class="small muted">הצהרה זו עודכנה לאחרונה ב-29.11.2026.</p>
+      <p class="small muted">הצהרה זו עודכנה לאחרונה ב-27.12.2026.</p>
       <div class="row"><button class="btn" data-act="view" data-v="mission">חזרה למשימה</button></div>
     </div>
   </section>
@@ -481,7 +513,8 @@ const BASELINE_MIN=60;
 const mqReduce=matchMedia('(prefers-reduced-motion: reduce)');
 let reduced=mqReduce.matches;   // also set by the accessibility window ("stop animations")
 const S={view:'mission',step:1,start:'r1c0',target:'r1c5',mode:'start',routes:null,sel:0,chosen:null,
-  barrels:4,clearing:false,tPublish:null,decisionSec:null,focus:null,ingest:0,fbBase:null,trustAsked:false,timer:null};
+  barrels:4,clearing:false,tPublish:null,decisionSec:null,focus:null,ingest:0,fbBase:null,trustAsked:false,timer:null,
+  open:{}};   // which folded "more details" sections are open (kept across re-renders)
 const KEY='ties-state-v1';
 function freshP(){return {online:true,queue:[],reports:[],synced:0,lastSync:null,lastDelta:null,
   ind:Object.fromEntries(Object.entries(PRIORS).map(([k,v])=>[k,{a:v.a,b:v.b}])),
@@ -711,7 +744,12 @@ function airDist(){const a=nodes[S.start],b=nodes[S.target];return Math.round(Ma
 /* ===================== PANEL ===================== */
 const panel=document.getElementById('panel');
 function lvlChip(r){const [c,t]=lvl(r);return `<span class="lvl ${c}"><span aria-hidden="true">${c==='high'?'▲':c==='mid'?'◆':'●'}</span> סיכון ${t} · ${pct(r)}</span>`}
+// screen-reader prefix for a step heading; sighted users see it in the line above the progress bar
+const sh=n=>`<span class="sr-only">שלב ${n} מתוך ${STEPS.length}: </span>`;
+// a folded section for secondary detail; its open state survives re-renders via S.open
+const det=(k,title,body)=>`<details class="card more" data-k="${k}" ${S.open[k]?'open':''}><summary id="sum-${k}">${title}</summary><div class="more-in">${body}</div></details>`;
 function renderStepper(){
+  document.getElementById('stepnow').innerHTML=`שלב ${S.step} מתוך ${STEPS.length}: <b>${STEPS[S.step-1]}</b>`;
   document.getElementById('stepper').innerHTML=STEPS.map((s,i)=>{const n=i+1,c=n<S.step?'done':n===S.step?'cur':'';
     return `<li class="${c}" ${n===S.step?'aria-current="step"':''}><span class="n" aria-hidden="true">${n<S.step?'✓':n}</span><span class="lbl">${n<S.step?'<span class="sr-only">הושלם: </span>':''}${s}</span></li>`}).join('');
 }
@@ -730,41 +768,38 @@ function renderPanel(){
 function step1(){
   const lab=id=>PLACES[id]?`נקודת ${PLACES[id]}`:`צומת ${id.slice(1).replace('c','-')}`;
   const opts=sel=>Object.keys(nodes).map(id=>`<option value="${id}" ${id===sel?'selected':''}>${lab(id)}</option>`).join('');
-  return `<div class="card">
-    <h2 id="steph" tabindex="-1">שלב 1 · דקירת מרחב הפעולה</h2>
-    <p class="lead">בחר נקודת מוצא ויעד בתיבות הבחירה, או סמן צומת במפה בלחיצה. ברירת המחדל היא תרחיש ״חומת אש״: מנקודת היערכות אלפא אל מתחם בראבו.</p>
+  const same=S.start===S.target;
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(1)}לאן נעים?</h2>
+    <div class="route-line"><span>${lab(S.start)}</span><span aria-hidden="true">←</span><span class="sr-only">אל</span><span>${lab(S.target)}</span></div>
+    <p class="lead" style="margin:0">${airDist()} מ׳ בקו אווירי · מחלקת חי״ר, כוח מצומצם</p>
+    ${same?'<p class="msg" role="alert">נקודת המוצא והיעד זהות. יש לבחור יעד אחר כדי להמשיך.</p>':''}
+    <button class="btn primary big" data-act="go2" ${same?'disabled':''}>חשב צירים</button>
   </div>
-  <div class="card" style="display:grid;gap:12px">
+  ${det('pts','שינוי מוצא או יעד',`
     <label class="field"><span>נקודת מוצא</span><select data-act="pickstart">${opts(S.start)}</select></label>
     <label class="field"><span>יעד</span><select data-act="picktarget">${opts(S.target)}</select></label>
-    <div class="seg" role="group" aria-label="סימון בלחיצה על המפה: מה לסמן">
+    <div><div class="small muted" id="modelbl" style="margin-bottom:4px">או לחיצה על צומת במפה מסמנת:</div>
+    <div class="seg" role="group" aria-labelledby="modelbl">
       <button data-act="mode" data-v="start" aria-pressed="${S.mode==='start'}">נקודת מוצא</button>
       <button data-act="mode" data-v="target" aria-pressed="${S.mode==='target'}">יעד</button>
-    </div>
-    ${S.start===S.target?'<p class="msg" role="alert">נקודת המוצא והיעד זהות. יש לבחור יעד אחר כדי להמשיך.</p>':''}
-    <dl class="kv">
-      <dt>מוצא</dt><dd>${lab(S.start)}</dd>
-      <dt>יעד</dt><dd>${lab(S.target)}</dd>
-      <dt>מרחק אווירי</dt><dd>${airDist()} מ׳</dd>
-      <dt>הכוח</dt><dd>מחלקת חי״ר, כוח מצומצם</dd>
-    </dl>
-    <div class="row">
-      <button class="btn primary" data-act="go2" ${S.start===S.target?'disabled':''}>שלח לעיבוד מודיעיני</button>
-      <button class="btn ghost" data-act="scenario">טען את תרחיש ״חומת אש״</button>
-    </div>
-  </div>`;
+    </div></div>
+    <button class="btn ghost" data-act="scenario">חזרה לתרחיש ״חומת אש״ (אלפא ← בראבו)</button>`)}`;
 }
 function step2(){
   const seen=FEED.slice(0,S.ingest);
   const cnt={n:0,o:0,x:0,keep:0};seen.forEach(([,c])=>{if(CAT_LABEL[c])cnt[c]++;else cnt.keep++});
   const done=S.ingest>=FEED.length;
   const fused=done?new Set(FEED.filter(([,c])=>!CAT_LABEL[c]).map(([,c])=>c)).size:0;
-  return `<div class="card">
-    <h2 id="steph" tabindex="-1">שלב 2 · איסוף, עיבוד וניתוח (אד״ן)</h2>
-    <p class="lead">המערכת קולטת ידיעות טריות, מסננת רעש, ידיעות מחוץ לתא השטח וידיעות שפג תוקפן, ומאחדת את השאר לאיומים.</p>
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(2)}${done?'הצירים מוכנים':'מעבד מודיעין…'}</h2>
+    <p class="lead" style="margin:0">${done?`${FEED.length} ידיעות נבדקו. ${cnt.keep} רלוונטיות אוחדו ל-${fused} איומים, והשאר סוננו.`:`נקלטו ${seen.length} מתוך ${FEED.length} ידיעות`}</p>
+    <div class="prog" aria-hidden="true"><i style="width:${pct(seen.length/FEED.length)}"></i></div>
+    ${done?`${S.routes.length?'':'<p class="msg" role="alert">לא נמצא ציר בין הנקודות שנבחרו.</p>'}
+      <button class="btn primary big" data-act="go3" ${S.routes.length?'':'disabled'}>העבר לאישור קמ״ן</button>
+      <button class="btn ghost" data-act="restart">חזור</button>`:''}
   </div>
-  <div class="card" style="display:grid;gap:12px">
-    <h3 class="sr-only">מונים וידיעות שנקלטו</h3>
+  ${det('feed','פירוט הסינון',`
     <div class="counters">
       <div class="counter"><b>${seen.length}</b><span>ידיעות נקלטו</span></div>
       <div class="counter"><b>${cnt.n}</b><span>רעש / כפולות</span></div>
@@ -773,24 +808,15 @@ function step2(){
       <div class="counter"><b style="color:var(--accent)">${cnt.keep}</b><span>רלוונטיות</span></div>
       <div class="counter"><b style="color:var(--accent)">${done?fused:'…'}</b><span>איומים מאוחדים</span></div>
     </div>
-    <ul class="feed" aria-label="ידיעות שנקלטו">${seen.slice().reverse().map(([txt,c])=>`<li class="${CAT_LABEL[c]?'drop':''}"><span>${txt}</span><span class="tag ${CAT_LABEL[c]?'':'keep'}">${CAT_LABEL[c]||'→ '+T[c].title.split(' ')[0]}</span></li>`).join('')}</ul>
-    ${done?`<p class="small muted" style="margin:0">מנוע המסלולים הפיק ${S.routes.length} חלופות ציר. ${S.routes.length?'הן מועברות לאישור קמ״ן לפני הפצה למפקד.':''}</p>
-      <div class="row"><button class="btn primary" data-act="go3" ${S.routes.length?'':'disabled'}>העבר לאישור קמ״ן</button><button class="btn ghost" data-act="restart">חזור</button></div>`:''}
-  </div>`;
+    <ul class="feed" aria-label="ידיעות שנקלטו">${seen.slice().reverse().map(([txt,c])=>`<li class="${CAT_LABEL[c]?'drop':''}"><span>${txt}</span><span class="tag ${CAT_LABEL[c]?'':'keep'}">${CAT_LABEL[c]||'→ '+T[c].title.split(' ')[0]}</span></li>`).join('')}</ul>`)}`;
 }
 function step3(){
-  return `<div class="card">
-    <h2 id="steph" tabindex="-1">שלב 3 · <span lang="en">Gate</span> מבצעי – אישור קמ״ן</h2>
-    <p class="lead">Human-in-the-Loop: החלופות והערכת הסיכונים נבדקות על ידי קמ״ן היחידה לפני שהן מגיעות לטאבלט של המפקד.</p>
-  </div>
-  <div class="gate" style="display:grid;gap:10px">
-    <h3 class="sr-only">החלופות הממתינות לאישור</h3>
-    <div class="row" style="justify-content:space-between"><b><span aria-hidden="true">⏳</span> ממתין לאישור קמ״ן</b><span class="small muted">${shownThreatCount()} איומים על הצירים · ${FEED.length} ידיעות נבדקו</span></div>
-    ${S.routes.map((r,i)=>`<div class="rsum ${r.key}"><div class="grow"><b>${rName(i)} – ${rKind(S.routes,i)}</b><div class="small muted">${r.names.join(' · ')} · ${r.len} מ׳ · ~${fmtMin(r.time)} דק׳</div></div>${lvlChip(r.risk)}</div>`).join('')}
-    <div class="row">
-      <button class="btn primary" data-act="approve">אשר והפץ לכוח (סימולציית קמ״ן)</button>
-      <button class="btn ghost" data-act="restart">החזר לתיקון</button>
-    </div>
+  return `<div class="card bluf gate">
+    <h2 id="steph" tabindex="-1">${sh(3)}<span aria-hidden="true">⏳</span> ממתין לאישור קמ״ן</h2>
+    <p class="lead" style="margin:0">קמ״ן היחידה בודק את הצירים לפני שהם מגיעים אליך.</p>
+    ${S.routes.map((r,i)=>`<div class="rsum ${r.key}"><div class="grow"><b>${rName(i)} – ${rKind(S.routes,i)}</b><div class="small muted">${r.len} מ׳ · ~${fmtMin(r.time)} דק׳</div></div>${lvlChip(r.risk)}</div>`).join('')}
+    <button class="btn primary big" data-act="approve">אשר והפץ (סימולציית קמ״ן)</button>
+    <button class="btn ghost" data-act="restart">החזר לתיקון</button>
   </div>`;
 }
 function threatCard(x,r){
@@ -814,21 +840,29 @@ function step4(){
   const hasSnipe=R.some(r=>r.threats.some(x=>x.t.id==='snipe')),hasDoor=R.some(r=>r.eset.has('h02'));
   const main=r=>r.threats[0];
   const cell=(i,html)=>`<td class="${i===bi&&R.length>1?'best':''}">${html}</td>`;
-  const sel=R[S.sel];
-  return `<div class="card">
-    <h2 id="steph" tabindex="-1">שלב 4 · השוואת חלופות והחלטה</h2>
-    <p class="lead">שעון ההחלטה רץ מרגע ההפצה: <b id="clock">0:00</b> (יעד: פחות מ-5 דקות)</p>
+  const sel=R[S.sel],best=R[bi],oi=1-bi;
+  const title=R.length<2?'ציר יחיד':rec.close?'החלופות שקולות':`מומלץ: ${rName(bi)}`;
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(4)}${title}</h2>
+    <div class="rbig ${best.key}">
+      <b class="rname">${rName(bi)} – ${rKind(R,bi)}</b>
+      <div class="rfacts"><span class="fact"><b>${fmtMin(best.time)}</b> דק׳</span><span class="fact"><b>${best.len}</b> מ׳</span>${lvlChip(best.risk)}</div>
+      <div class="small muted">${best.names.join(' · ')}</div>
+    </div>
+    <div class="choose">
+      <button class="btn primary" data-act="choose" data-v="${bi}">בחר ב${rName(bi)}</button>
+      ${R.length>1?`<button class="btn" data-act="choose" data-v="${oi}">בחר ב${rName(oi)} · ${fmtMin(R[oi].time)} דק׳ · סיכון ${lvl(R[oi].risk)[1]}</button>`:''}
+    </div>
+    <h3 class="hd" style="margin-top:4px">למה <span lang="en">TIES</span> ממליצה כך</h3>
+    <ul class="reco-list">${rec.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+    <p class="small muted" style="margin:0">שעון החלטה: <b id="clock">0:00</b> (יעד: עד 5 דקות)</p>
   </div>
   ${(hasSnipe||hasDoor)?`<div class="card resources">
-    <h3 class="hd">משאבים ומיטיגציה</h3>
+    <h3 class="hd">משאבים שמשנים את ההמלצה</h3>
     ${hasSnipe?`<label class="slider"><span>קנים זמינים לחיפוי</span><input type="range" min="0" max="8" value="${S.barrels}" data-act="barrels" aria-label="קנים זמינים לחיפוי" aria-valuetext="${S.barrels} קנים"><b style="min-width:2ch" aria-hidden="true">${S.barrels}</b></label>`:''}
     ${hasDoor?`<label class="check"><input type="checkbox" data-act="clearing" ${S.clearing?'checked':''}> זיכוי הנדסי מקדים לבית הקפיצה (+12 דק׳)</label>`:''}
   </div>`:''}
-  <div class="reco">
-    <h3>${R.length>1?(rec.close?'החלופות שקולות – ':'המלצת TIES: ')+rName(bi)+' ('+rKind(R,bi)+')':'ציר יחיד'}</h3>
-    <ul>${rec.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
-  </div>
-  <div class="card table-wrap">
+  ${det('cmp','השוואה מלאה בין החלופות',`<div class="table-wrap">
     <table class="matrix"><caption class="sr-only">השוואת החלופות לפי פרמטר</caption>
       <thead><tr><th scope="col">פרמטר</th>${R.map((r,i)=>`<th scope="col" class="${r.key}">${rName(i)}<br><span class="muted small">${r.names.join(' · ')}</span></th>`).join('')}</tr></thead>
       <tbody>
@@ -839,23 +873,23 @@ function step4(){
         <tr><th scope="row">המלצת TIES</th>${R.map((r,i)=>cell(i,R.length<2?'—':i===bi?'מומלץ':'לא מומלץ')).join('')}</tr>
       </tbody>
     </table>
-  </div>
-  <div class="card xcard">
-    <h3 class="hd">כרטיסיית הסברתיות</h3>
-    ${R.length>1?`<div class="rtabs">${R.map((r,i)=>`<button class="${r.key}" data-act="sel" data-v="${i}" aria-pressed="${i===S.sel}">${rName(i)}</button>`).join('')}</div>`:''}
+  </div>`)}
+  ${det('why','למה? פירוט האיומים בכל ציר',`<div class="xcard">
+    ${R.length>1?`<div class="rtabs" role="group" aria-label="הצג איומים של">${R.map((r,i)=>`<button class="${r.key}" data-act="sel" data-v="${i}" aria-pressed="${i===S.sel}">${rName(i)}</button>`).join('')}</div>`:''}
     ${sel.threats.length?sel.threats.map(x=>threatCard(x,sel)).join(''):'<p class="muted">לא זוהו איומים על ציר זה.</p>'}
-  </div>
-  <div class="choose">${R.map((r,i)=>`<button class="btn ${i===bi?'primary':''}" data-act="choose" data-v="${i}">בחר ב${rName(i)}</button>`).join('')}</div>`;
+  </div>`)}`;
 }
 function step5(){
   const r=S.routes[S.chosen];
   const items=[...r.threats.map(x=>({id:x.t.id,title:x.t.title})),{id:'route',title:'המקטע כולו – '+r.names.join(' · ')}];
   const mine=P.reports.filter(x=>x.mission===S.missionId);
   const last=id=>{for(let i=mine.length-1;i>=0;i--)if(mine[i].th===id)return mine[i].st;return null};
-  return `<div class="card">
-    <h2 id="steph" tabindex="-1">שלב 5 · משוב שטח בלחיצה אחת</h2>
-    <p class="lead">${rName(S.chosen)} נבחרה תוך ${S.decisionSec} שניות. בסיום כל מקטע – לחיצה אחת מעדכנת את תמונת המצב.</p>
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(5)}דווח מהשטח</h2>
+    <p class="lead" style="margin:0">בסיום המקטע – לחיצה אחת לכל איום. ${rName(S.chosen)} נבחרה תוך ${S.decisionSec} שניות.</p>
   </div>
+  ${items.map(it=>`<div class="fbitem" role="group" aria-labelledby="fbh-${it.id}"><h3><span id="fbh-${it.id}">${it.title}</span>${last(it.id)?`<span class="tag keep"><span aria-hidden="true">✓ </span>${FBK[last(it.id)].label}</span>`:''}</h3>
+    <div class="fbbtns">${FB.map(f=>`<button class="${f.k} ${last(it.id)===f.k?'on':''}" data-act="fb" data-th="${it.id}" data-v="${f.k}" aria-pressed="${last(it.id)===f.k}"><span class="ic" aria-hidden="true">${f.ic}</span>${f.label}</button>`).join('')}</div></div>`).join('')}
   <div class="sim">
     <svg class="footlogo" viewBox="-8 -9 16 18" aria-hidden="true"><g transform="translate(-3.2,2.5)">${FOOT}</g><g transform="translate(3.2,-2.5) scale(-1,1)">${FOOT}</g></svg>
     <div class="grow"><h3 class="hd">סימולציית תנועה</h3><div class="small muted" id="walknote">${walkStatus()}</div></div>
@@ -863,13 +897,9 @@ function step5(){
     <button class="btn ghost" data-act="skipwalk">דלג על האנימציה</button>
   </div>
   ${!S.trustAsked?`<div class="trust"><span>הנימוקים של TIES היו מובנים ומספקים להחלטה?</span><button class="btn" data-act="trust" data-v="1">כן</button><button class="btn ghost" data-act="trust" data-v="0">לא</button></div>`:''}
-  ${items.map(it=>`<div class="fbitem"><h3><span>${it.title}</span>${last(it.id)?`<span class="tag keep">${FBK[last(it.id)].label}</span>`:''}</h3>
-    <div class="fbbtns">${FB.map(f=>`<button class="${f.k} ${last(it.id)===f.k?'on':''}" data-act="fb" data-th="${it.id}" data-v="${f.k}"><span class="ic" aria-hidden="true">${f.ic}</span>${f.label}</button>`).join('')}</div></div>`).join('')}
-  <div class="card">
-    <h3 class="hd">דיווחים במשימה</h3>
-    ${mine.length?`<ul class="log" style="margin-top:8px">${mine.slice().reverse().map(x=>`<li><span>${x.th==='route'?'המקטע כולו':T[x.th].title} – <b>${FBK[x.st].label}</b></span><span class="muted">${x.sec!=null?x.sec+' ש׳':''} ${x.synced?'· סונכרן':'· בתור'}</span></li>`).join('')}</ul>`:'<p class="muted small" style="margin:6px 0 0">עדיין אין דיווחים.</p>'}
-    <div class="row" style="margin-top:12px"><button class="btn" data-act="restart">משימה חדשה</button><button class="btn ghost" data-act="view" data-v="debrief">לתחקיר סוף יום</button></div>
-  </div>`;
+  ${det('log',`דיווחים במשימה (${mine.length})`,
+    mine.length?`<ul class="log">${mine.slice().reverse().map(x=>`<li><span>${x.th==='route'?'המקטע כולו':T[x.th].title} – <b>${FBK[x.st].label}</b></span><span class="muted">${x.sec!=null?x.sec+' ש׳':''} ${x.synced?'· סונכרן':'· בתור'}</span></li>`).join('')}</ul>`:'<p class="muted small" style="margin:0">עדיין אין דיווחים.</p>')}
+  <div class="row"><button class="btn" data-act="restart">משימה חדשה</button><button class="btn ghost" data-act="view" data-v="debrief">לתחקיר סוף יום</button></div>`;
 }
 
 /* ===================== DEBRIEF & METRICS ===================== */
@@ -1019,7 +1049,7 @@ function startIngest(){
   S.step=2;S.ingest=0;S.routes=computeRoutes();S.sel=bestIdx();S.focus=null;
   if(reduced){S.ingest=FEED.length;render();return}
   clearInterval(S.timer);
-  S.timer=setInterval(()=>{S.ingest++;if(S.ingest>=FEED.length){S.ingest=FEED.length;clearInterval(S.timer)}renderPanel();renderStepper();if(S.ingest===1||S.ingest===FEED.length)renderMap()},70);
+  S.timer=setInterval(()=>{S.ingest++;if(S.ingest>=FEED.length){S.ingest=FEED.length;clearInterval(S.timer);announce('הצירים מוכנים. אפשר להעביר לאישור קמ״ן.')}renderPanel();renderStepper();if(S.ingest===1||S.ingest===FEED.length)renderMap()},70);
   render();
 }
 function tick(){const el=document.getElementById('clock');if(el&&S.tPublish){const s=Math.floor((Date.now()-S.tPublish)/1000);el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}}
@@ -1038,7 +1068,7 @@ document.addEventListener('click',ev=>{
     render();return;
   }
   const mt=ev.target.closest('[data-threat]');
-  if(mt&&S.step===4){S.focus=mt.dataset.threat;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
+  if(mt&&S.step===4){S.focus=mt.dataset.threat;S.open.why=true;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
   const b=ev.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
@@ -1069,6 +1099,8 @@ document.addEventListener('click',ev=>{
   }
   render();
 });
+// remember which folded sections are open, so a re-render (e.g. moving the barrels slider) keeps them open
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('details.more'))S.open[d.dataset.k]=d.open},true);
 document.addEventListener('input',ev=>{
   const a=ev.target.dataset.act;
   // live label while dragging; full re-render on release so the drag isn't interrupted
