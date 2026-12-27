@@ -147,6 +147,8 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
 
 .reco{border-radius:var(--radius);padding:14px;background:rgba(185,201,107,.09);border:1px solid rgba(185,201,107,.45)}
+.recoalert{border-radius:var(--radius);padding:12px 14px;border:2px solid var(--amber);background:rgba(240,180,60,.12);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.recoalert p{margin:0;flex:1 1 220px}
 .reco h3{font-size:1.0625rem;color:var(--accent)}
 .reco ul{margin:8px 0 0;padding-inline-start:20px}
 .reco li{margin:3px 0}
@@ -726,6 +728,27 @@ function lvl(r){return r<.2?['low','נמוך']:r<.45?['mid','בינוני']:['hi
 function confLabel(c){return c>=.75?'ודאות גבוהה':c>=.45?'ודאות בינונית':'ודאות נמוכה'}
 function color(r){return r<.2?'var(--green)':r<.45?'var(--amber)':'var(--red)'}
 const RL=['א׳','ב׳'];
+// Applies new information and remembers when it flips the recommendation the user already had.
+// Returns true on a new flip. User choices (barrels, clearing) do not go through here.
+function withRecoWatch(source,change){
+  const watching=S.step>=3&&S.routes&&S.routes.length>1,before=watching?bestIdx():0;
+  change();refreshRoutes();
+  if(!watching)return false;
+  const after=bestIdx();
+  if(after===before)return false;
+  S.alert=S.alert&&S.alert.from===after?null:{from:before,to:after,source};
+  if(S.alert)announce(`ההמלצה השתנתה ל${rName(after)}`);
+  return !!S.alert;
+}
+function recoAlert(){
+  const a=S.alert;
+  if(!a||S.step<3||!S.routes)return '';
+  const off=S.step===5&&S.chosen!==a.to;
+  return `<div class="recoalert">
+    <p><b>⚠ ההמלצה השתנתה: ${rName(a.to)} במקום ${rName(a.from)}</b><br><span class="small">בעקבות ${a.source}. סיכון מצטבר כעת: ${S.routes.map((r,i)=>`${rName(i)} ${pct(r.risk)}`).join(' · ')}.${off?` הציר שנבחר (${rName(S.chosen)}) אינו המומלץ כעת.`:''}</span></p>
+    <button class="btn" data-act="ackreco">הבנתי</button>
+  </div>`;
+}
 const rName=i=>`חלופה ${RL[i]}`;
 const rKind=(R,i)=>R.length<2?'ציר יחיד':(R[i].time<=R[1-i].time?'ציר מהיר':'ציר עוקף');
 function shownThreatCount(){if(!S.routes)return 0;return new Set(S.routes.flatMap(r=>r.threats.map(x=>x.t.id))).size}
@@ -896,7 +919,7 @@ function renderPanel(){
   // keep keyboard focus across re-renders: remember the focused control, restore it afterwards
   const ae=document.activeElement,inPanel=ae&&panel.contains(ae)&&ae!==panel;
   const sig=inPanel?{act:ae.dataset.act,v:ae.dataset.v,th:ae.dataset.th,id:ae.id}:null;
-  panel.innerHTML=f();
+  panel.innerHTML=recoAlert()+f();
   if(sig&&(sig.act||sig.id)){
     const q=sig.id?'#'+sig.id:`[data-act="${sig.act}"]`+(sig.v!=null?`[data-v="${sig.v}"]`:'')+(sig.th?`[data-th="${sig.th}"]`:'');
     const el=sig.id?panel.querySelector(q):[...panel.querySelectorAll(q)].find(x=>/^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(x.tagName));
@@ -1154,9 +1177,12 @@ async function pull(){
   const known=new Set(P.reports.map(r=>r.id));
   const fresh=list.filter(r=>!known.has(r.id)&&r.t>(P.since||0)&&Object.hasOwn(FBK,r.st)&&(r.th==='route'||Object.hasOwn(T,r.th)));
   if(!fresh.length)return;
-  fresh.forEach(r=>{learn(r.th,r.st);P.reports.push({id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt,mission:null,demo:false,synced:true})});
+  const flipped=withRecoWatch('דיווח שטח חדש ממכשיר אחר',()=>{
+    fresh.forEach(r=>{learn(r.th,r.st);P.reports.push({id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt,mission:null,demo:false,synced:true})});
+  });
   P.reports.sort((x,y)=>x.t-y.t);
-  save();refreshRoutes();render();
+  save();render();
+  if(flipped)toast(`דיווח חדש: ההמלצה השתנתה ל${rName(S.alert.to)}`);
 }
 // Replaces the built-in scenario with the database one. Any failure keeps the built-in data.
 let scenarioDone=false;
@@ -1179,6 +1205,7 @@ async function loadScenario(){
   render();
 }
 function switchArea(id){
+  S.alert=null;
   clearInterval(S.timer);stopWalk();applyArea(id);
   Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start',
     start:areaDef().start,target:areaDef().target,barrels:4,clearing:false});
@@ -1219,7 +1246,8 @@ document.addEventListener('click',ev=>{
   }
   const mt=ev.target.closest('[data-threat]');
   if(mt&&S.step===4){S.focus=mt.dataset.threat;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
-  const b=ev.target.closest('[data-act]');if(!b)return;
+  // form controls are handled by 'input'/'change'; re-rendering on their click would replace them first
+  const b=ev.target.closest('[data-act]');if(!b||b.matches('input,select'))return;
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
     case 'mode':S.mode=v;break;
@@ -1230,21 +1258,22 @@ document.addEventListener('click',ev=>{
     case 'go3':S.step=3;break;
     case 'approve':S.step=4;S.tPublish=Date.now();S.sel=bestIdx();S.focus=null;toast('קמ״ן אישר – החלופות הופצו לטאבלט המפקד');break;
     case 'replay':startWalk();break;
-    case 'restart':clearInterval(S.timer);stopWalk();Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start'});break;
+    case 'restart':S.alert=null;clearInterval(S.timer);stopWalk();Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start'});break;
+    case 'ackreco':S.alert=null;break;
     case 'sel':S.sel=+v;S.focus=null;break;
     case 'focus':S.focus=S.focus===v?null:v;break;
     case 'choose':
       S.chosen=+v;S.sel=+v;S.decisionSec=Math.max(1,Math.round((Date.now()-S.tPublish)/1000));P.decisions.push(S.decisionSec);
       S.missionId=Date.now().toString(36);S.step=5;S.fbBase=Date.now();S.focus=null;startWalk();save();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});break;
     case 'trust':P.trust.n++;if(v==='1')P.trust.yes++;S.trustAsked=true;save();break;
-    case 'fb':{const r=addReport(b.dataset.th,v);save();toast(`${FBK[v].label} – נקלט תוך ${r.sec} ש׳ ${P.online?'ונשלח לשרת':'ונשמר בתור (מנותק)'}`);break}
+    case 'fb':{let r;const flipped=withRecoWatch('דיווח שטח ששלחת',()=>{r=addReport(b.dataset.th,v)});save();toast(`${FBK[v].label} – נקלט תוך ${r.sec} ש׳ ${P.online?'ונשלח לשרת':'ונשמר בתור (מנותק)'}`);if(flipped)toast(`שימו לב: ההמלצה השתנתה ל${rName(S.alert.to)}`);break}
     case 'net':
       P.online=!P.online;
       toast(!P.online?'מנותק – ממשיכים לעבוד מהמטמון המקומי':P.queue.length?`הקשר חודש – שולח Delta של ${P.queue.length} דיווחים`:'מחובר');
       sync();
       save();break;
-    case 'inject':for(let i=0;i<5;i++)addReport('barrel','clean',true);refreshRoutes();save();toast('5 דיווחי ״נקי״ נקלטו – משקל ״חבית כחולה״ ירד');break;
-    case 'reset':P=freshP();P.since=Date.now();save();refreshRoutes();toast('נתוני ההדגמה אופסו');break;
+    case 'inject':withRecoWatch('דיווחי הדגמה',()=>{for(let i=0;i<5;i++)addReport('barrel','clean',true)});save();toast('5 דיווחי ״נקי״ נקלטו – משקל ״חבית כחולה״ ירד');break;
+    case 'reset':S.alert=null;P=freshP();P.since=Date.now();save();refreshRoutes();toast('נתוני ההדגמה אופסו');break;
     case 'view':setView(v);return;
   }
   render();
@@ -1261,8 +1290,8 @@ document.addEventListener('change',ev=>{
     if(a==='pickstart')S.start=ev.target.value;else S.target=ev.target.value;
     render();return;
   }
-  if(a==='barrels'){S.barrels=+ev.target.value;refreshRoutes();render();const s=panel.querySelector('[data-act="barrels"]');if(s)s.focus()}
-  if(a==='clearing'){S.clearing=ev.target.checked;refreshRoutes();render()}
+  if(a==='barrels'){S.barrels=+ev.target.value;S.alert=null;refreshRoutes();render();const s=panel.querySelector('[data-act="barrels"]');if(s)s.focus()}
+  if(a==='clearing'){S.alert=null;S.clearing=ev.target.checked;refreshRoutes();render()}
 });
 const VIEW_TITLE={mission:'משימה',debrief:'תחקיר',metrics:'מדדים',a11y:'הצהרת נגישות'};
 function setView(v){
