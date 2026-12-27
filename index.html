@@ -912,11 +912,20 @@ function pathNodes(s,eids){const out=[s];let cur=s;for(const id of eids){const e
 // Sniper fire is the combined chance over every dominant window along the route: the exposure of walking a threatened
 // street. Rifle cover is deliberately not modelled (the team's call: on a street with dozens of windows the number of
 // covering rifles barely changes the danger), so the only mitigation left is engineering clearing of the jump house.
-function probOf(t,eset){
-  if(ty(t)==='barrel')return weight('blueBarrel');
+// Field reports on a threat's indicator move its probability: the odds are scaled by how far the indicator's weight
+// moved from its prior. With no reports the factor is 1, so the scenario numbers stay as tuned.
+function byReports(p,k){
+  const v=P.ind[k],v0=PRIORS[k],lr=(v.a/v.b)/(v0.a/v0.b);
+  return p*lr/(1-p+p*lr);
+}
+function baseProb(t,eset){
   if(ty(t)==='snipe'){let keep=1;windows.forEach(w=>{if(eset.has(w.edge))keep*=1-w.p});return 1-keep}
-  if(ty(t)==='door'&&S.clearing)return t.prob*.1;
   return t.prob;
+}
+function probOf(t,eset){
+  if(ty(t)==='barrel')return weight('blueBarrel');   // the barrel probability is the weight itself
+  const p=byReports(baseProb(t,eset),t.ind);
+  return ty(t)==='door'&&S.clearing?p*.1:p;
 }
 const winsOn=eset=>windows.filter(w=>eset.has(w.edge));
 
@@ -927,7 +936,10 @@ function evalRoute(eids,key){
   const clearingApplies=S.clearing&&eset.has(JUMP);
   if(clearingApplies)time+=12;
   const threats=THREATS.filter(t=>t.edges.some(id=>eset.has(id))).map(t=>{
-    const p=probOf(t,eset);return {t,p,risk:t.sev*p*t.conf};
+    const p=probOf(t,eset);
+    // moved: how far reports shifted this threat from the scenario value (barrel keeps its own explanation)
+    const moved=ty(t)==='barrel'?0:byReports(baseProb(t,eset),t.ind)-baseProb(t,eset);
+    return {t,p,moved,risk:t.sev*p*t.conf};
   }).sort((a,b)=>b.risk-a.risk);
   const risk=1-threats.reduce((k,x)=>k*(1-x.risk),1);
   const names=[...new Set(eids.map(id=>E[id].name).filter(n=>n!=='סמטת חיבור'))];
@@ -950,22 +962,25 @@ function color(r){return r<.2?'var(--green)':r<.45?'var(--amber)':'var(--red)'}
 const RL=['א׳','ב׳'];
 // Applies new information and remembers when it flips the recommendation the user already had.
 // Returns true on a new flip. User choices (clearing) do not go through here.
+// What step 4 actually shows: the recommended route's index, or -1 when the routes are too close to call.
+const verdict=()=>recommendation().close?-1:bestIdx();
+const verdictName=v=>v<0?'החלופות שקולות':rName(v);
 function withRecoWatch(source,change){
-  const watching=S.step>=3&&S.routes&&S.routes.length>1,before=watching?bestIdx():0;
+  const watching=S.step>=3&&S.routes&&S.routes.length>1,before=watching?verdict():0;
   change();refreshRoutes();
   if(!watching)return false;
-  const after=bestIdx();
+  const after=verdict();
   if(after===before)return false;
   S.alert=S.alert&&S.alert.from===after?null:{from:before,to:after,source};
-  if(S.alert)announce(`ההמלצה השתנתה ל${rName(after)}`);
+  if(S.alert)announce(`ההמלצה השתנתה: ${verdictName(after)}`);
   return !!S.alert;
 }
 function recoAlert(){
   const a=S.alert;
   if(!a||S.step<3||!S.routes)return '';
-  const off=S.step===5&&S.chosen!==a.to;
+  const off=S.step===5&&a.to>=0&&S.chosen!==a.to;
   return `<div class="recoalert">
-    <p><b>⚠ ההמלצה השתנתה: ${rName(a.to)} במקום ${rName(a.from)}</b><br><span class="small">בעקבות ${a.source}. סיכון מצטבר כעת: ${S.routes.map((r,i)=>`${rName(i)} ${pct(r.risk)}`).join(' · ')}.${off?` הציר שנבחר (${rName(S.chosen)}) אינו המומלץ כעת.`:''}</span></p>
+    <p><b>⚠ ההמלצה השתנתה: ${verdictName(a.to)} (קודם: ${verdictName(a.from)})</b><br><span class="small">בעקבות ${a.source}. סיכון מצטבר כעת: ${S.routes.map((r,i)=>`${rName(i)} ${pct(r.risk)}`).join(' · ')}.${off?` הציר שנבחר (${rName(S.chosen)}) אינו המומלץ כעת.`:''}</span></p>
     <button class="btn" data-act="ackreco">הבנתי</button>
   </div>`;
 }
@@ -1055,7 +1070,7 @@ function renderMap(){
       else if(w.p>=.08)h+=`<rect x="${w.x-5}" y="${w.y-5}" width="10" height="10" fill="${c}"/>`;
       else h+=`<rect x="${w.x-3}" y="${w.y-3}" width="6" height="6" fill="${c}"/>`});
     THREATS.forEach(t=>{
-      const st=latestStatus(t.id),risk=t.sev*(t.prob??(ty(t)==='barrel'?weight('blueBarrel'):.5))*t.conf;
+      const st=latestStatus(t.id),risk=t.sev*(ty(t)==='barrel'?weight('blueBarrel'):byReports(t.prob??.5,t.ind))*t.conf;
       const fill=st==='clean'?'#4cc38a':st==='bypass'||st==='unchecked'?'#8a9890':color(risk).replace('var(--red)','#ef5b4c').replace('var(--amber)','#f0b43c').replace('var(--green)','#4cc38a');
       if(S.focus===t.id&&!reduced)h+=`<circle class="pulse" cx="${t.x}" cy="${t.y}" r="14" fill="none" stroke="#b9c96b" stroke-width="2"/>`;
       if(S.focus===t.id)h+=`<circle cx="${t.x}" cy="${t.y}" r="18" fill="none" stroke="#b9c96b" stroke-width="2"/>`;
@@ -1348,6 +1363,7 @@ function threatCard(x,r){
       <div class="meter"><span>עדכניות</span><b>לפני ${t.fresh} דק׳</b><div class="bar" aria-hidden="true"><i style="width:${Math.max(8,100-t.fresh)}%;background:var(--muted)"></i></div></div>
     </div>
     <div class="small muted" style="margin-bottom:6px">חוזק מקור: ${t.src}</div>
+    ${Math.abs(x.moved)>=.01?`<p class="small muted">דיווחי שטח ${x.moved>0?'העלו':'הורידו'} את ההסתברות ב-${Math.round(Math.abs(x.moved)*100)} נקודות.</p>`:''}
     <b class="small">למה?</b>
     <ul class="why">${t.why.map(s=>`<li>${s.replace('{w}',w)}</li>`).join('')}</ul>
     <p class="act"><b>היערכות מומלצת:</b> ${ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act}</p>`)}
@@ -1563,7 +1579,7 @@ async function pull(){
   });
   P.reports.sort((x,y)=>x.t-y.t);
   save();render();
-  if(flipped)toast(`דיווח חדש: ההמלצה השתנתה ל${rName(S.alert.to)}`);
+  if(flipped)toast(`דיווח חדש: ההמלצה השתנתה – ${verdictName(S.alert.to)}`);
 }
 // Replaces the built-in scenario with the database one. Any failure keeps the built-in data.
 let scenarioDone=false;
@@ -1684,7 +1700,7 @@ document.addEventListener('click',ev=>{
       if(flipped&&S.undo)S.undo.alert=S.alert;
       save();buzz(flipped?[80,60,80,60,250]:70);   // one short pulse = received; a longer pattern = the recommendation changed
       toast(`${FBK[v].label} – נקלט. אפשר לבטל תוך ${UNDO_MS/1000} שניות, ואחר כך ${P.online?'יישלח לשרת':'יישמר בתור (מנותק)'}`);
-      if(flipped)toast(`שימו לב: ההמלצה השתנתה ל${rName(S.alert.to)}`);break}
+      if(flipped)toast(`שימו לב: ההמלצה השתנתה – ${verdictName(S.alert.to)}`);break}
     case 'undofb':{const th=S.undo&&S.undo.th;
       if(undoReport()){toast('הדיווח בוטל ולא יישלח');announce('הדיווח בוטל');buzz(30);
         renderPanel();const f=panel.querySelector(`[data-act="fb"][data-th="${th}"]`);if(f)f.focus();render();return}
