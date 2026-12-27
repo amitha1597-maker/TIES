@@ -94,6 +94,7 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 
 /* layout: the panel comes first in the DOM (action first on a phone); on wide screens the map stays on the right */
 .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.satbtn{min-height:44px;padding:6px 12px;font-size:.9375rem}
 .layout>.mapcard{grid-column:1;grid-row:1}
 .layout>.panel{grid-column:2;grid-row:1}
 
@@ -307,6 +308,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <div class="maphead">
           <h2 style="font-size:1rem" id="maptitle">מפת גזרה – העיר העתיקה (סכמטית)</h2>
           <span class="muted small" id="mapnote"></span>
+          <button class="btn ghost satbtn" id="satbtn" data-act="sat" aria-pressed="false" hidden></button>
         </div>
         <label class="field areasel"><span>גזרה</span><select id="areasel" data-act="area">
           <option value="schem">העיר העתיקה – מפה סכמטית</option>
@@ -321,7 +323,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           <span><i style="background:repeating-linear-gradient(90deg,var(--amber) 0 3px,transparent 3px 6px)"></i>מעבר דרך מבנה</span>
           <span>◆ חלון שולט בסיכון גבוה · ■ בינוני · ▪ נמוך · ▢ חלון מחופה</span>
         </div>
-        <p class="small muted" id="mapattr" style="margin:8px 0 0" hidden>מפה: © תורמי <span lang="en">OpenStreetMap</span> (<span lang="en">ODbL</span>). תוואי הרחובות והמבנים אמיתי – האיומים, המקורות והתרחיש מדומים.</p>
+        <p class="small muted" id="mapattr" style="margin:8px 0 0" hidden>מפה: © תורמי <span lang="en">OpenStreetMap</span> (<span lang="en">ODbL</span>)<span id="satattr" hidden> · תצלום אוויר: © <span lang="en">Esri, Maxar, Earthstar Geographics</span></span>. תוואי הרחובות והמבנים אמיתי – האיומים, המקורות והתרחיש מדומים.</p>
         <p class="small muted" style="margin:8px 0 0">המפה היא עזר חזותי. כל המידע שעליה זמין גם בטקסט בלוח המשימה, ואפשר לבחור מוצא ויעד גם בתיבות הבחירה.</p>
       </div>
     </div>
@@ -344,7 +346,8 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <li>גודל הטקסט מוגדר ביחידות יחסיות ומתאים להגדלה עד 200%. המסך מתכוונן גם לטלפון.</li>
         <li>שליטה בתנועה: אפשר לדלג על סימולציית ההליכה, וההגדרה ״הפחתת תנועה״ של מערכת ההפעלה מכובדת.</li>
         <li>הודעות מערכת נשארות על המסך 8 שניות, ואפשר לסגור אותן.</li>
-        <li>ממשק פשוט לשימוש תחת לחץ: בכל שלב מוצגים קודם התשובה והפעולה העיקרית, בכפתור גדול. הפירוט מקופל בכפתורי ״פתח/סגור״ נגישים, וקורא המסך מכריז על השלב הנוכחי (״שלב X מתוך 5״).</li>
+        <li>ממשק פשוט לשימוש תחת לחץ: בכל שלב מוצגים קודם התשובה והפעולה העיקרית, בכפתור גדול. הפירוט מקופל בכפתורי ״פתח/סגור״ נגישים, וקורא המסך מכריז על השלב הנוכחי (״שלב X מתוך 4״).</li>
+        <li>תצלום האוויר במפת חאן יונס נשלט בכפתור ״תצ״א״ עם מצב לחוץ/לא לחוץ ותווית טקסט (מופעל, כבוי, לא זמין). כשהוא מופעל המפה מוחשכת מעט כדי לשמור על ניגודיות הצירים והסימונים, ואם הוא לא נטען מוצגת הודעה וחוזרים למפת הרחובות.</li>
         <li>כפתורים גדולים: כפתורי הפעולה העיקריים בגובה 60 פיקסלים לפחות, וכפתורי משוב השטח בגובה 76 פיקסלים.</li>
         <li>בחירת הגזרה (מפה סכמטית או חאן יונס) נעשית בתיבת בחירה עם תווית, ובמפת חאן יונס הצמתים מופיעים ברשימות המוצא והיעד בשמות הרחובות.</li>
       </ul>
@@ -518,7 +521,10 @@ const FB=[
   {k:'unchecked',ic:'?', label:'לא נבדק'}
 ];
 const FBK=Object.fromEntries(FB.map(f=>[f.k,f]));
-const STEPS=['מוצא ויעד','עיבוד אד״ן','אישור קמ״ן','השוואה והחלטה','משוב שטח'];
+// The KAMAN approval step was removed (it added time without improving the decision). Internal step numbers stay
+// 1, 2, 4, 5 so the map and engine checks (step>=3, step===4, step===5) are unchanged; dispStep() gives the shown number.
+const STEPS=['מוצא ויעד','עיבוד אד״ן','השוואה והחלטה','משוב שטח'];
+const dispStep=n=>n<3?n:n-1;
 const KPI_TARGET={decisionSec:300,filter:.75,fbSec:3,trust:.85};
 const BASELINE_MIN=60;
 
@@ -664,17 +670,42 @@ function indexThreats(){swapMap(T,Object.fromEntries([...SCHEM.THREATS,...(KHAN?
 // display name of a node: a named place, a named junction (Khan Younis), or the schematic grid position
 function nodeLabel(id){return PLACES[id]?`נקודת ${PLACES[id]}`:AREA==='khan'?(KHAN.labels[id]||'צומת'):`צומת ${id.slice(1).replace('c','-')}`}
 function pickIds(){return AREA==='khan'?KHAN.pick:Object.keys(nodes)}
-// static part of the Khan Younis map (buildings, streets, jump house, street names), built once
-let khanSvg='';
+/* Satellite background (תצ״א) for Khan Younis: Esri World Imagery tiles as SVG <image>, on by default.
+   Optional network use: hidden when the (simulated) link is down, and if most tiles fail the map falls back to streets. */
+let satFailed=false,satChecked=false;
+const satOn=()=>AREA==='khan'&&!!KHAN&&!P.satOff&&P.online&&!satFailed;
+function satTiles(){
+  const D=KHAN.D,[s,w,n,e]=D.bbox,K=600/D.w,z=17,Z=2**z,lat0=(s+n)/2,kx=Math.cos(lat0*Math.PI/180)*111320,ky=110574;
+  const lx=lon=>(lon+180)/360*Z,ly=lat=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Z};
+  const xl=x=>x/Z*360-180,yl=y=>180/Math.PI*Math.atan(Math.sinh(Math.PI-2*Math.PI*y/Z));
+  let h='';
+  for(let ty=Math.floor(ly(n));ty<=Math.floor(ly(s));ty++)for(let tx=Math.floor(lx(w));tx<=Math.floor(lx(e));tx++){
+    const x0=(xl(tx)-w)*kx*K,x1=(xl(tx+1)-w)*kx*K,y0=(n-yl(ty))*ky*K,y1=(n-yl(ty+1))*ky*K;
+    h+=`<image class="sat" href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(y1-y0).toFixed(1)}" preserveAspectRatio="none"/>`;
+  }
+  return h;
+}
+// if most tiles fail (blocked server or no internet), say so and go back to the plain street map
+function watchTiles(){
+  const imgs=[...svg.querySelectorAll('image.sat')];if(!imgs.length)return;let bad=0,done=0;
+  const fin=()=>{if(++done===imgs.length&&bad>=imgs.length*.5){satFailed=true;render();
+    toast('לא ניתן לטעון תצלום אוויר – מוצגת מפת רחובות. לחצו על ״תצ״א״ כדי לנסות שוב')}};
+  imgs.forEach(i=>{i.addEventListener('load',fin,{once:true});i.addEventListener('error',()=>{bad++;fin()},{once:true})});
+}
+// static part of the Khan Younis map (buildings, streets, jump house, street names), built once per mode (plain / satellite)
+const khanSvg={};
 function khanBase(){
-  if(khanSvg)return khanSvg;
+  const sat=satOn(),key=sat?'sat':'plain';
+  if(khanSvg[key])return khanSvg[key];
   const k=KHAN,u=k.u,H=+k.view.split(' ')[3];
   let h=`<rect x="0" y="0" width="600" height="${H}" fill="#0f1513"/>`;
-  h+=`<path d="${k.D.buildings.map(p=>'M'+p.map(u).join(' ')+'Z').join('')}" fill="#18201c" stroke="#222c27" stroke-width=".6"/>`;
+  // on the photo: darken it a little so routes and markers keep their contrast, and draw buildings as faint outlines
+  if(sat)h+=satTiles()+`<rect x="0" y="0" width="600" height="${H}" fill="#000" opacity=".28"/>`;
+  h+=`<path d="${k.D.buildings.map(p=>'M'+p.map(u).join(' ')+'Z').join('')}" fill="${sat?'none':'#18201c'}" stroke="${sat?'rgba(255,255,255,.22)':'#222c27'}" stroke-width=".6"/>`;
   const st={court:'stroke="#55625b" stroke-width="2.5" stroke-dasharray="5 4"',alley:'stroke="#323e38" stroke-width="4"',
     main:'stroke="#3d4943" stroke-width="9"',building:'stroke="#f0b43c" stroke-width="3.5" stroke-dasharray="3 3"'};
   ['court','alley','main','building'].forEach(kind=>k.edges.filter(e=>e.kind===kind).forEach(e=>{
-    h+=`<polyline points="${e.pts.join(' ')}" fill="none" ${st[kind]} stroke-linecap="round" stroke-linejoin="round"/>`}));
+    h+=`<polyline points="${e.pts.join(' ')}" fill="none" ${st[kind]} ${sat&&kind!=='building'?'stroke-opacity=".5"':''} stroke-linecap="round" stroke-linejoin="round"/>`}));
   h+=`<path d="M${k.bld.p.map(u).join(' ')}Z" fill="rgba(240,180,60,.15)" stroke="#f0b43c" stroke-width="1.2"/>`;
   const c=[u(k.bld.c[0]),u(k.bld.c[1])];
   h+=`<text x="${c[0]}" y="${c[1]-24}" fill="#f0b43c" font-size="11" text-anchor="middle" paint-order="stroke" stroke="#0f1513" stroke-width="3">בית הקפיצה</text>`;
@@ -684,7 +715,7 @@ function khanBase(){
     if(m[0]>20&&m[0]<580&&m[1]>10&&m[1]<H-10&&(!longest[e.name]||e.len>longest[e.name].len))longest[e.name]=e});
   Object.values(longest).forEach(e=>{const m=e.pts[Math.floor(e.pts.length/2)];
     h+=`<text x="${m[0]}" y="${m[1]-8}" fill="#a9b8af" font-size="10" text-anchor="middle" paint-order="stroke" stroke="#0f1513" stroke-width="3">${e.name}</text>`});
-  return khanSvg=h;
+  return khanSvg[key]=h;
 }
 // drawn polyline of a route, following each street's real shape; i offsets the two alternatives apart
 function routePts(r,i){
@@ -807,6 +838,9 @@ function renderMap(){
   svg.setAttribute('viewBox',ad.view);
   document.getElementById('maptitle').textContent=ad.title;
   document.getElementById('mapattr').hidden=AREA!=='khan';
+  document.getElementById('satattr').hidden=!satOn();
+  const sb=document.getElementById('satbtn');sb.hidden=AREA!=='khan';sb.setAttribute('aria-pressed',String(satOn()));
+  sb.innerHTML=`<span aria-hidden="true">🛰</span> תצ״א: ${!P.online?'לא זמין (מנותק)':satFailed?'לא נטען – נסו שוב':satOn()?'מופעל':'כבוי'}`;
   const as=document.getElementById('areasel');as.value=AREA;as.disabled=S.step>1||!KHAN;
   let h=`<defs><g id="foot" fill="#f4f7ea" stroke="#0c110f" stroke-width=".35">${FOOT}</g></defs>`;
   if(AREA==='khan'){h+=khanBase();}else{
@@ -867,6 +901,7 @@ function renderMap(){
   h+=pin(S.start,PLACES[S.start]||'מוצא','#b9c96b');
   h+=pin(S.target,PLACES[S.target]||'יעד','#ef5b4c');
   svg.innerHTML=h;
+  if(satOn()&&!satChecked){satChecked=true;watchTiles()}   // check once per load (or per retry) that the photo arrives
   const d=S.routes&&S.routes[S.sel]?`${S.routes[S.sel].len} מ׳ · ${rName(S.sel)}`:`קו אווירי ${airDist()} מ׳`;
   document.getElementById('mapnote').textContent=d;
   svg.setAttribute('aria-label',mapLabel());
@@ -938,16 +973,17 @@ function airDist(){const a=nodes[S.start],b=nodes[S.target];return Math.round(Ma
 const panel=document.getElementById('panel');
 function lvlChip(r){const [c,t]=lvl(r);return `<span class="lvl ${c}"><span aria-hidden="true">${c==='high'?'▲':c==='mid'?'◆':'●'}</span> סיכון ${t} · ${pct(r)}</span>`}
 // screen-reader prefix for a step heading; sighted users see it in the line above the progress bar
-const sh=n=>`<span class="sr-only">שלב ${n} מתוך ${STEPS.length}: </span>`;
+const sh=n=>`<span class="sr-only">שלב ${dispStep(n)} מתוך ${STEPS.length}: </span>`;
 // a folded section for secondary detail; its open state survives re-renders via S.open
 const det=(k,title,body)=>`<details class="card more" data-k="${k}" ${S.open[k]?'open':''}><summary id="sum-${k}">${title}</summary><div class="more-in">${body}</div></details>`;
 function renderStepper(){
-  document.getElementById('stepnow').innerHTML=`שלב ${S.step} מתוך ${STEPS.length}: <b>${STEPS[S.step-1]}</b>`;
-  document.getElementById('stepper').innerHTML=STEPS.map((s,i)=>{const n=i+1,c=n<S.step?'done':n===S.step?'cur':'';
-    return `<li class="${c}" ${n===S.step?'aria-current="step"':''}><span class="n" aria-hidden="true">${n<S.step?'✓':n}</span><span class="lbl">${n<S.step?'<span class="sr-only">הושלם: </span>':''}${s}</span></li>`}).join('');
+  const cur=dispStep(S.step);
+  document.getElementById('stepnow').innerHTML=`שלב ${cur} מתוך ${STEPS.length}: <b>${STEPS[cur-1]}</b>`;
+  document.getElementById('stepper').innerHTML=STEPS.map((s,i)=>{const n=i+1,c=n<cur?'done':n===cur?'cur':'';
+    return `<li class="${c}" ${n===cur?'aria-current="step"':''}><span class="n" aria-hidden="true">${n<cur?'✓':n}</span><span class="lbl">${n<cur?'<span class="sr-only">הושלם: </span>':''}${s}</span></li>`}).join('');
 }
 function renderPanel(){
-  const f=[null,step1,step2,step3,step4,step5][S.step];
+  const f=[null,step1,step2,null,step4,step5][S.step];
   // keep keyboard focus across re-renders: remember the focused control, restore it afterwards
   const ae=document.activeElement,inPanel=ae&&panel.contains(ae)&&ae!==panel;
   const sig=inPanel?{act:ae.dataset.act,v:ae.dataset.v,th:ae.dataset.th,id:ae.id}:null;
@@ -989,7 +1025,7 @@ function step2(){
     <p class="lead" style="margin:0">${done?`${FEED.length} ידיעות נבדקו. ${cnt.keep} רלוונטיות אוחדו ל-${fused} איומים, והשאר סוננו.`:`נקלטו ${seen.length} מתוך ${FEED.length} ידיעות`}</p>
     <div class="prog" aria-hidden="true"><i style="width:${pct(seen.length/FEED.length)}"></i></div>
     ${done?`${S.routes.length?'':'<p class="msg" role="alert">לא נמצא ציר בין הנקודות שנבחרו.</p>'}
-      <button class="btn primary big" data-act="go3" ${S.routes.length?'':'disabled'}>העבר לאישור קמ״ן</button>
+      <button class="btn primary big" data-act="go3" ${S.routes.length?'':'disabled'}>הצג חלופות</button>
       <button class="btn ghost" data-act="restart">חזור</button>`:''}
   </div>
   ${det('feed','פירוט הסינון',`
@@ -1002,15 +1038,6 @@ function step2(){
       <div class="counter"><b style="color:var(--accent)">${done?fused:'…'}</b><span>איומים מאוחדים</span></div>
     </div>
     <ul class="feed" aria-label="ידיעות שנקלטו">${seen.slice().reverse().map(([txt,c])=>`<li class="${CAT_LABEL[c]?'drop':''}"><span>${txt}</span><span class="tag ${CAT_LABEL[c]?'':'keep'}">${CAT_LABEL[c]||'→ '+T[c].title.split(' ')[0]}</span></li>`).join('')}</ul>`)}`;
-}
-function step3(){
-  return `<div class="card bluf gate">
-    <h2 id="steph" tabindex="-1">${sh(3)}<span aria-hidden="true">⏳</span> ממתין לאישור קמ״ן</h2>
-    <p class="lead" style="margin:0">קמ״ן היחידה בודק את הצירים לפני שהם מגיעים אליך.</p>
-    ${S.routes.map((r,i)=>`<div class="rsum ${r.key}"><div class="grow"><b>${rName(i)} – ${rKind(S.routes,i)}</b><div class="small muted">${r.len} מ׳ · ~${fmtMin(r.time)} דק׳</div></div>${lvlChip(r.risk)}</div>`).join('')}
-    <button class="btn primary big" data-act="approve">אשר והפץ (סימולציית קמ״ן)</button>
-    <button class="btn ghost" data-act="restart">החזר לתיקון</button>
-  </div>`;
 }
 function threatCard(x,r){
   const t=x.t,w=ty(t)==='barrel'?pct(weight('blueBarrel')):'';
@@ -1245,7 +1272,7 @@ function startIngest(){
   S.step=2;S.ingest=0;S.routes=computeRoutes();S.sel=bestIdx();S.focus=null;
   if(reduced){S.ingest=FEED.length;render();return}
   clearInterval(S.timer);
-  S.timer=setInterval(()=>{S.ingest++;if(S.ingest>=FEED.length){S.ingest=FEED.length;clearInterval(S.timer);announce('הצירים מוכנים. אפשר להעביר לאישור קמ״ן.')}renderPanel();renderStepper();if(S.ingest===1||S.ingest===FEED.length)renderMap()},70);
+  S.timer=setInterval(()=>{S.ingest++;if(S.ingest>=FEED.length){S.ingest=FEED.length;clearInterval(S.timer);announce('הצירים מוכנים. אפשר להציג את החלופות.')}renderPanel();renderStepper();if(S.ingest===1||S.ingest===FEED.length)renderMap()},70);
   render();
 }
 function tick(){const el=document.getElementById('clock');if(el&&S.tPublish){const s=Math.floor((Date.now()-S.tPublish)/1000);el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}}
@@ -1273,8 +1300,12 @@ document.addEventListener('click',ev=>{
     case 'skipwalk':if(S.walk){S.walk.t0=performance.now()-S.walk.dur;drawWalk()}break;
     case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.barrels=4;S.clearing=false;toast(areaDef().scen);break;
     case 'go2':startIngest();return;
-    case 'go3':S.step=3;break;
-    case 'approve':S.step=4;S.tPublish=Date.now();S.sel=bestIdx();S.focus=null;toast('קמ״ן אישר – החלופות הופצו לטאבלט המפקד');break;
+    case 'go3':S.step=4;S.tPublish=Date.now();S.sel=bestIdx();S.focus=null;break;   // straight to the decision; the clock starts here
+    case 'sat':
+      if(!P.online){toast('תצלום אוויר דורש חיבור לרשת');break}
+      if(satFailed){satFailed=false;satChecked=false;P.satOff=false;announce('מנסה לטעון תצלום אוויר שוב')}
+      else{P.satOff=!P.satOff;announce(P.satOff?'תצלום אוויר כבוי':'תצלום אוויר מופעל')}
+      save();break;
     case 'replay':startWalk();break;
     case 'restart':clearInterval(S.timer);stopWalk();Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start'});break;
     case 'sel':S.sel=+v;S.focus=null;break;
