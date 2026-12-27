@@ -96,6 +96,7 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
 .mapcard{position:sticky;top:78px}
+.areasel{margin-bottom:10px}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #map{width:100%;height:auto;display:block;border-radius:8px;touch-action:manipulation;user-select:none}
 #map .hit{cursor:pointer}
@@ -269,9 +270,13 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
     <div class="layout">
       <div class="card mapcard">
         <div class="maphead">
-          <h2 style="font-size:1rem">מפת גזרה – העיר העתיקה (סכמטית)</h2>
+          <h2 style="font-size:1rem" id="maptitle">מפת גזרה – העיר העתיקה (סכמטית)</h2>
           <span class="muted small" id="mapnote"></span>
         </div>
+        <label class="field areasel"><span>גזרה</span><select id="areasel" data-act="area">
+          <option value="schem">העיר העתיקה – מפה סכמטית</option>
+          <option value="khan">חאן יונס – מפת רחובות אמיתית</option>
+        </select></label>
         <svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg>
         <div class="legend" aria-label="מקרא המפה" role="group">
           <span><i style="background:var(--routeA)"></i>חלופה א׳</span>
@@ -281,6 +286,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           <span><i style="background:repeating-linear-gradient(90deg,var(--amber) 0 3px,transparent 3px 6px)"></i>מעבר דרך מבנה</span>
           <span>◆ חלון שולט בסיכון גבוה · ■ בינוני · ▪ נמוך · ▢ חלון מחופה</span>
         </div>
+        <p class="small muted" id="mapattr" style="margin:8px 0 0" hidden>מפה: © תורמי <span lang="en">OpenStreetMap</span> (<span lang="en">ODbL</span>). תוואי הרחובות והמבנים אמיתי – האיומים, המקורות והתרחיש מדומים.</p>
         <p class="small muted" style="margin:8px 0 0">המפה היא עזר חזותי. כל המידע שעליה זמין גם בטקסט בלוח שלצידה, ואפשר לבחור מוצא ויעד גם בתיבות הבחירה.</p>
       </div>
       <div class="panel" id="panel"></div>
@@ -304,6 +310,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <li>גודל הטקסט מוגדר ביחידות יחסיות ומתאים להגדלה עד 200%. המסך מתכוונן גם לטלפון.</li>
         <li>שליטה בתנועה: אפשר לדלג על סימולציית ההליכה, וההגדרה ״הפחתת תנועה״ של מערכת ההפעלה מכובדת.</li>
         <li>הודעות מערכת נשארות על המסך 8 שניות, ואפשר לסגור אותן.</li>
+        <li>בחירת הגזרה (מפה סכמטית או חאן יונס) נעשית בתיבת בחירה עם תווית, ובמפת חאן יונס הצמתים מופיעים ברשימות המוצא והיעד בשמות הרחובות.</li>
       </ul>
       <h3>איך מפעילים את האפליקציה במקלדת</h3>
       <ul>
@@ -314,18 +321,18 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
       </ul>
       <h3>חלקים שאינם נגישים במלואם, וחלופות</h3>
       <ul>
-        <li>המפה הסכמטית היא תמונה בלבד לקורא מסך. כל המידע שבה (מוצא, יעד, מסלולים, איומים) מופיע בטקסט בלוח הצדדי.</li>
+        <li>המפות (הסכמטית ומפת חאן יונס) הן תמונה בלבד לקורא מסך. כל המידע שבה (מוצא, יעד, מסלולים, איומים) מופיע בטקסט בלוח הצדדי.</li>
         <li>הסימולציה של טביעות הרגליים היא חזותית. מצבה מופיע בטקסט ומוכרז בסיומה.</li>
         <li>הטקסט בתוך המפה קטן במסכים צרים. אפשר להשתמש בלוח הצדדי במקום.</li>
       </ul>
       <h3>פניות בנושא נגישות</h3>
       <p>נתקלתם בבעיית נגישות או שיש לכם הצעה? אפשר לפנות באמצעות דף ה-Issues של הפרויקט ב-<span lang="en">GitHub</span>: <a href="https://github.com/amitha1597-maker/TIES/issues" rel="noopener">github.com/amitha1597-maker/TIES/issues</a>. נשתדל לטפל בפנייה תוך 60 יום.</p>
-      <p class="small muted">הצהרה זו עודכנה לאחרונה ב-29.11.2026.</p>
+      <p class="small muted">הצהרה זו עודכנה לאחרונה ב-20.12.2026.</p>
       <div class="row"><button class="btn" data-act="view" data-v="mission">חזרה למשימה</button></div>
     </div>
   </section>
 </main>
-<footer>אב-טיפוס לימודי (MVP). הגזרה, המקורות, האיומים, היחידה והתרחיש מדומים לחלוטין ואינם מבוססים על מידע אמיתי.
+<footer>אב-טיפוס לימודי (MVP). המקורות, האיומים, היחידה והתרחיש מדומים לחלוטין ואינם מבוססים על מידע אמיתי. המפה הסכמטית מומצאת; במפת חאן יונס רק תוואי הרחובות והמבנים אמיתי (<span lang="en">OpenStreetMap</span>).
   <button class="linkbtn" data-act="view" data-v="a11y">הצהרת נגישות</button></footer>
 <button class="a11y-fab" id="a11ybtn" aria-haspopup="dialog" aria-label="פתח חלון נגישות" title="חלון נגישות">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M19 7H5v2h5v4l-2.6 7.2 1.9.7L12 15l2.7 5.9 1.9-.7L14 13V9h5z"/></svg>
@@ -363,10 +370,12 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
 </dialog>
 <div class="toast" id="toast" role="status"><span id="toasttxt"></span> <button class="linkbtn" data-act="closetoast" id="toastx" aria-label="סגור הודעה" style="color:#141a08">✕</button></div>
 
+<!-- Khan Younis street/building layout, generated from OpenStreetMap (ODbL). Without it only the schematic map is offered. -->
+<script src="data/khan-younis.js"></script>
 <script>
 /* ===================== DATA (mock, source of truth) ===================== */
 const COLS=[560,456,352,248,144,40], ROWS=[90,210,330];
-const MPX=600/520;                       // meters per map unit: Alpha→Bravo = 600 m
+let MPX=600/520;                         // meters per map unit: Alpha→Bravo = 600 m (the Khan Younis area sets its own)
 const KINDS={
   main:    {label:'רחוב ראשי',      speed:150, exp:1},   // speed in m/min, exp = exposure factor
   alley:   {label:'סמטה',           speed:100, exp:.35},
@@ -490,6 +499,165 @@ let P=freshP();
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);P=Object.assign(freshP(),o);P.ind=Object.assign(freshP().ind,o.ind||{})}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 
+/* ===================== AREAS: schematic grid + Khan Younis ===================== */
+// The engine, map and panels read the live globals (nodes, edges, E, windows, THREATS, FEED, PLACES, MPX).
+// applyArea() swaps their contents in place. T keeps the threats of every area, so a report from either area resolves.
+const ty=t=>t.type||t.id;            // threat type for the special rules; Khan Younis threats reuse the schematic types
+let AREA='schem', JUMP='h02', ADJ={};
+const AREA_KEY='ties-area-v1';
+const SCHEM={nodes:{...nodes},edges:edges.slice(),windows:windows.slice(),THREATS:THREATS.slice(),FEED:FEED.slice(),
+  PLACES:{...PLACES},MPX,jump:'h02',view:'0 0 600 420',start:'r1c0',target:'r1c5',
+  title:'מפת גזרה – העיר העתיקה (סכמטית)',label:'מפה סכמטית של הגזרה',
+  lead:'ברירת המחדל היא תרחיש ״חומת אש״: מנקודת היערכות אלפא אל מתחם בראבו.',
+  scen:'תרחיש ״חומת אש״ נטען: אלפא → בראבו, 600 מ׳'};
+const STREET_HE={'Jamal Abd al-Nasser':'רח׳ ג׳מאל עבד א-נאצר','Sharia Al-Seka':'רח׳ א-סכה','Sharia Al-Bahr':'רח׳ אל-בחר',
+  'Al Sonya St.':'רח׳ א-סוניה','Sharia Al-Quds':'רח׳ אל-קודס','Jalal St.':'רח׳ ג׳לאל','Al Sonya Sq.':'כיכר א-סוניה',
+  'Abo Hmeid RoundAbout':'כיכר אבו חמיד','Shurrab':'רח׳ שוראב','AlSeqaly':'רח׳ א-סקאלי','El Aga':'רח׳ אל-אע׳א'};
+const ROAD_KIND={trunk:'main',primary:'main',secondary:'main',tertiary:'main',residential:'alley',unclassified:'alley',
+  living_street:'alley',service:'court',pedestrian:'court',footway:'court',path:'court',steps:'court'};
+const UNNAMED={alley:'סמטאות',court:'מעברים צרים בין מבנים',main:'רחוב ראשי'};
+const KHAN=buildKhan();
+
+// Real street graph of central Khan Younis (OpenStreetMap), with mock threats placed on it.
+function buildKhan(){
+  const D=window.TIES_AREAS&&window.TIES_AREAS.khanYounis;if(!D)return null;
+  const K=600/D.w;                                   // map units per meter: the area fills the 600-unit-wide map
+  const u=v=>+(v*K).toFixed(1);
+  const roads=D.roads.filter(r=>ROAD_KIND[r.c]);
+  const key=(x,y)=>x+','+y,deg={};
+  roads.forEach(r=>{for(let i=0;i<r.p.length;i+=2){const k=key(r.p[i],r.p[i+1]),end=i===0||i===r.p.length-2;deg[k]=(deg[k]||0)+(end?2:1)}});
+  const byKey={},nd={},ed=[];
+  const node=(x,y)=>{const k=key(x,y);if(!byKey[k]){const id='k'+Object.keys(byKey).length;byKey[k]=nd[id]={id,x:u(x),y:u(y),mx:x,my:y}}return byKey[k]};
+  roads.forEach(r=>{
+    let a=node(r.p[0],r.p[1]),pts=[[r.p[0],r.p[1]]];
+    for(let i=2;i<r.p.length;i+=2){
+      const x=r.p[i],y=r.p[i+1];pts.push([x,y]);
+      if(deg[key(x,y)]<2&&i<r.p.length-2)continue;
+      const b=node(x,y);let len=0;
+      for(let j=1;j<pts.length;j++)len+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);
+      const kind=ROAD_KIND[r.c];
+      if(a!==b)ed.push({id:'e'+ed.length,a:a.id,b:b.id,kind,name:STREET_HE[r.n]||r.n||UNNAMED[kind],len:Math.round(len),pts:pts.map(([px,py])=>[u(px),u(py)])});
+      a=b;pts=[[x,y]];
+    }
+  });
+  // keep the largest connected part, so every pair of points has a route
+  const adj={};ed.forEach(e=>{(adj[e.a]=adj[e.a]||[]).push(e.b);(adj[e.b]=adj[e.b]||[]).push(e.a)});
+  let best=new Set();const seen=new Set();
+  Object.keys(nd).forEach(s=>{if(seen.has(s)||!adj[s])return;const comp=new Set([s]),q=[s];seen.add(s);
+    while(q.length){const v=q.pop();(adj[v]||[]).forEach(w=>{if(!seen.has(w)){seen.add(w);comp.add(w);q.push(w)}})}
+    if(comp.size>best.size)best=comp});
+  const nodesK={};best.forEach(id=>nodesK[id]=nd[id]);
+  const edgesK=ed.filter(e=>best.has(e.a));
+  const near=(mx,my,ok=()=>true)=>Object.values(nodesK).filter(ok).reduce((b,n)=>{const d=Math.hypot(n.mx-mx,n.my-my);return d<b.d?{n,d}:b},{n:null,d:Infinity}).n;
+  const inBox=n=>n.mx>=0&&n.my>=0&&n.mx<=D.w&&n.my<=D.h;
+  // jump house (mock): a passage through the building between two lanes of the northern alleys, on the covered route
+  const ja=near(682,223,inBox),jb=near(694,239,n=>inBox(n)&&n!==ja);
+  const cen=p=>{let x=0,y=0;const n=p.length/2-1;for(let i=0;i<p.length-2;i+=2){x+=p[i];y+=p[i+1]}return [x/n,y/n]};
+  const mid=[(ja.mx+jb.mx)/2,(ja.my+jb.my)/2];
+  const bld=D.buildings.reduce((b,p)=>{const c=cen(p),d=Math.hypot(c[0]-mid[0],c[1]-mid[1]);return d<b.d?{p,c,d}:b},{d:Infinity});
+  const jlen=Math.round(Math.hypot(ja.mx-bld.c[0],ja.my-bld.c[1])+Math.hypot(jb.mx-bld.c[0],jb.my-bld.c[1]));
+  edgesK.push({id:'kjump',a:ja.id,b:jb.id,kind:'building',name:'בית הקפיצה',len:jlen,pts:[[ja.x,ja.y],[u(bld.c[0]),u(bld.c[1])],[jb.x,jb.y]]});
+  const start=near(302,252,inBox),target=near(882,452,inBox);
+  return {D,K,u,nodes:nodesK,edges:edgesK,bld,start:start.id,target:target.id,inBox,
+    windows:[],THREATS:[],FEED:[],labels:{},pick:[],   // filled by finishKhan()
+    MPX:1/K,jump:'kjump',view:`0 0 600 ${Math.round(D.h*K)}`,PLACES:{[start.id]:'אלפא',[target.id]:'בראבו'},
+    title:'מפת גזרה – מרכז חאן יונס (תוואי רחובות אמיתי)',label:'מפת רחובות של מרכז חאן יונס',
+    lead:'ברירת המחדל: מנקודת היערכות אלפא ברח׳ אל-בחר אל מתחם בראבו בקצה רח׳ א-סוניה.'};
+}
+// Threats, windows, intel feed and junction names for Khan Younis. Runs once with the Khan Younis graph active,
+// because it uses the route engine: the threats are placed on the default fast route (A) and covered route (B).
+function finishKhan(){
+  const k=KHAN,u=k.u,mid=e=>e.pts[Math.floor(e.pts.length/2)];
+  S.start=k.start;S.target=k.target;
+  const a=dijkstra(k.start,k.target,edgeTime),aset=new Set(a);
+  const b=dijkstra(k.start,k.target,e=>edgeTime(e)+.05*e.len*KINDS[e.kind].exp+(aset.has(e.id)?3:0));
+  const mainA=a.map(id=>E[id]).filter(e=>e.kind==='main'&&e.len>=30);
+  const snipeE=mainA.slice().sort((x,y)=>y.len-x.len).slice(0,5);
+  k.windows=[];
+  snipeE.forEach((e,c)=>[0,1].forEach(s=>{const p=e.pts,i=Math.min(p.length-2,Math.floor((p.length-1)*(s?.68:.32))),
+    q=p[i],r=p[i+1],t=s?.68:.32,dx=r[0]-q[0],dy=r[1]-q[1],L=Math.hypot(dx,dy)||1,side=s?7:-7;
+    k.windows.push({id:`kw${c}${s}`,edge:e.id,x:+(q[0]+dx*t-dy/L*side).toFixed(1),y:+(q[1]+dy*t+dx/L*side).toFixed(1),p:WIN_P[c*2+s]})}));
+  const barrelE=mainA.reduce((m,e)=>{const p=mid(e),d=Math.hypot(p[0]-u(577),p[1]-u(417));return d<m.d?{e,d}:m},{d:Infinity}).e;
+  const courtB=b.map(id=>E[id]).filter(e=>e.kind==='court');
+  const obsE=courtB.slice(0,2),droneE=b.map(id=>E[id]).filter(e=>e.kind==='alley').slice(0,3);
+  const at=e=>mid(e),sm=snipeE[Math.floor(snipeE.length/2)];
+  const base={snipe:T.snipe,barrel:T.barrel,door:T.door,obs:T.obs,drone:T.drone};
+  const mk=(type,edgesL,[x,y],extra)=>({...base[type],id:'k_'+type,type,edges:edgesL.map(e=>e.id),x:Math.round(x),y:Math.round(y),...extra});
+  k.THREATS=[
+    mk('snipe',snipeE,[at(sm)[0],at(sm)[1]-14],{title:'צליפה וירי נק״ל מחלונות שולטים ברח׳ א-סוניה',
+      why:['צוואר בקבוק: רחוב ראשי ישר ורחב, מבנים רב-קומתיים משני הצדדים ומעט מחסות',
+           'תבנית היסטורית (מדומה): אירועי ירי מחלונות לאורך הציר הראשי בחודש האחרון',
+           'אנומליה בשטח: תריסים שנפתחו במהלך הלילה בקומות העליונות לאורך הציר']}),
+    mk('barrel',[barrelE],[at(barrelE)[0],at(barrelE)[1]+12],{title:'חבית כחולה בשולי הציר הראשי – חשד למטען צד'}),
+    mk('door',[E.kjump],[u(k.bld.c[0]),u(k.bld.c[1])-14],{title:'מטען פתח בבית הקפיצה',
+      why:['מודיעין מוצלב (מדומה): שני מקורות בלתי תלויים ועדכניים מצביעים על הכנת המבנה (88%, לא ודאי לחלוטין)',
+           'אנומליה בשטח: שינוי בפתחי המבנה לעומת תיעוד מלפני יומיים',
+           'צוואר בקבוק: המבנה הוא המעבר בין שתי הסמטאות הצפוניות']}),
+    mk('obs',obsE,at(obsE[0]),{title:'תצפית אויב אפשרית על המעברים הצרים',
+      why:['דיווח יחיד שלא הוצלב עם מקור נוסף','קו ראייה אפשרי מגג גבוה אל המעברים הצרים','אין אירועי עבר מתועדים בנקודה זו']}),
+    mk('drone',droneE,at(droneE[1]||droneE[0]),{title:'פעילות רחפנים מעל הסמטאות',
+      why:['שני זיהויים של רחפן מעל הסמטאות בשעה האחרונה','תבנית היסטורית: שימוש ברחפנים לאיתור כוחות בסמטאות פתוחות','סמטאות צרות וחשופות מלמעלה עם מעט קירוי']})
+  ];
+  // intel feed: the schematic items, reworded for this area and pointed at its threats
+  const RW=[['רחוב יפו','רח׳ א-סוניה'],['בצומת החצרות','בסמטאות הצפוניות'],['על החצרות','על המעברים הצרים'],['הסמטאות הדרומיות','הסמטאות'],['מדרום','מהסמטאות']];
+  k.FEED=SCHEM.FEED.map(([txt,c])=>[RW.reduce((s,[f,r])=>s.split(f).join(r),txt),base[c]?'k_'+c:c]);
+  // junctions offered in the start/target lists, named after the streets that meet there
+  const named=id=>[...new Set((ADJ[id]||[]).filter(e=>e.kind==='main'||STREET_HE[e.name]||Object.values(STREET_HE).includes(e.name)).map(e=>e.name))];
+  k.labels={};const count={};
+  k.pick=Object.values(k.nodes).filter(n=>k.inBox(n)&&((ADJ[n.id]||[]).length>=3||k.PLACES[n.id])).sort((x,y)=>x.mx-y.mx).map(n=>n.id);
+  const namedE=k.edges.filter(e=>Object.values(STREET_HE).includes(e.name));
+  const nearest=n=>namedE.reduce((b,e)=>{const d=Math.min(...e.pts.map(p=>Math.hypot(p[0]-n.x,p[1]-n.y)));return d<b.d?{e,d}:b},{d:Infinity}).e;
+  k.pick.forEach(id=>{const s=named(id);const base=s.length>=2?`צומת ${s.slice(0,2).join(' / ')}`:s.length?`${s[0]} – צומת סמטה`:`סמטאות ליד ${nearest(k.nodes[id]).name}`;
+    count[base]=(count[base]||0)+1;k.labels[id]=base+(count[base]>1||Object.values(k.labels).includes(base)?` ${count[base]}`:'')});
+  k.scen=`תרחיש חאן יונס נטען: אלפא → בראבו, ${airDist()} מ׳ בקו אווירי`;
+}
+function buildAdj(){ADJ={};edges.forEach(e=>{(ADJ[e.a]=ADJ[e.a]||[]).push(e);(ADJ[e.b]=ADJ[e.b]||[]).push(e)})}
+const swapList=(list,items)=>list.splice(0,list.length,...items);
+const swapMap=(map,items)=>{Object.keys(map).forEach(k=>delete map[k]);Object.assign(map,items)};
+function areaDef(){return AREA==='khan'?KHAN:SCHEM}
+function applyArea(id){
+  AREA=id==='khan'&&KHAN?'khan':'schem';
+  const d=areaDef();
+  swapMap(nodes,d.nodes);swapList(edges,d.edges);swapMap(E,Object.fromEntries(d.edges.map(e=>[e.id,e])));
+  swapList(windows,d.windows);swapList(THREATS,d.THREATS);swapList(FEED,d.FEED);swapMap(PLACES,d.PLACES);
+  MPX=d.MPX;JUMP=d.jump;buildAdj();
+  try{localStorage.setItem(AREA_KEY,AREA)}catch(e){}
+}
+function indexThreats(){swapMap(T,Object.fromEntries([...SCHEM.THREATS,...(KHAN?KHAN.THREATS:[])].map(t=>[t.id,t])))}
+// display name of a node: a named place, a named junction (Khan Younis), or the schematic grid position
+function nodeLabel(id){return PLACES[id]?`נקודת ${PLACES[id]}`:AREA==='khan'?(KHAN.labels[id]||'צומת'):`צומת ${id.slice(1).replace('c','-')}`}
+function pickIds(){return AREA==='khan'?KHAN.pick:Object.keys(nodes)}
+// static part of the Khan Younis map (buildings, streets, jump house, street names), built once
+let khanSvg='';
+function khanBase(){
+  if(khanSvg)return khanSvg;
+  const k=KHAN,u=k.u,H=+k.view.split(' ')[3];
+  let h=`<rect x="0" y="0" width="600" height="${H}" fill="#0f1513"/>`;
+  h+=`<path d="${k.D.buildings.map(p=>'M'+p.map(u).join(' ')+'Z').join('')}" fill="#18201c" stroke="#222c27" stroke-width=".6"/>`;
+  const st={court:'stroke="#55625b" stroke-width="2.5" stroke-dasharray="5 4"',alley:'stroke="#323e38" stroke-width="4"',
+    main:'stroke="#3d4943" stroke-width="9"',building:'stroke="#f0b43c" stroke-width="3.5" stroke-dasharray="3 3"'};
+  ['court','alley','main','building'].forEach(kind=>k.edges.filter(e=>e.kind===kind).forEach(e=>{
+    h+=`<polyline points="${e.pts.join(' ')}" fill="none" ${st[kind]} stroke-linecap="round" stroke-linejoin="round"/>`}));
+  h+=`<path d="M${k.bld.p.map(u).join(' ')}Z" fill="rgba(240,180,60,.15)" stroke="#f0b43c" stroke-width="1.2"/>`;
+  const c=[u(k.bld.c[0]),u(k.bld.c[1])];
+  h+=`<text x="${c[0]}" y="${c[1]-24}" fill="#f0b43c" font-size="11" text-anchor="middle" paint-order="stroke" stroke="#0f1513" stroke-width="3">בית הקפיצה</text>`;
+  // one label per named street, at the middle of its longest segment inside the map
+  const longest={};
+  k.edges.filter(e=>Object.values(STREET_HE).includes(e.name)).forEach(e=>{const m=e.pts[Math.floor(e.pts.length/2)];
+    if(m[0]>20&&m[0]<580&&m[1]>10&&m[1]<H-10&&(!longest[e.name]||e.len>longest[e.name].len))longest[e.name]=e});
+  Object.values(longest).forEach(e=>{const m=e.pts[Math.floor(e.pts.length/2)];
+    h+=`<text x="${m[0]}" y="${m[1]-8}" fill="#a9b8af" font-size="10" text-anchor="middle" paint-order="stroke" stroke="#0f1513" stroke-width="3">${e.name}</text>`});
+  return khanSvg=h;
+}
+// drawn polyline of a route, following each street's real shape; i offsets the two alternatives apart
+function routePts(r,i){
+  const off=(i?-1:1)*(AREA==='khan'?2.5:5),out=[];let cur=S.start;
+  r.eids.forEach(id=>{const e=E[id];let p=e.pts||[[nodes[e.a].x,nodes[e.a].y],[nodes[e.b].x,nodes[e.b].y]];
+    if(e.a!==cur)p=p.slice().reverse();cur=e.a===cur?e.b:e.a;
+    (out.length?p.slice(1):p).forEach(q=>out.push({x:q[0],y:q[1]+off}))});
+  return out;
+}
+
 /* ===================== ENGINE ===================== */
 const edgeTime=e=>e.len/KINDS[e.kind].speed;
 const weight=k=>{const v=P.ind[k];return v.a/(v.a+v.b)};
@@ -505,8 +673,7 @@ function dijkstra(s,g,cost){
     for(const k in dist)if(!done.has(k)&&dist[k]<Infinity&&(u===null||dist[k]<dist[u]))u=k;
     if(u===null||u===g)break;
     done.add(u);
-    for(const e of edges){
-      if(e.a!==u&&e.b!==u)continue;
+    for(const e of ADJ[u]||[]){
       const v=e.a===u?e.b:e.a;if(done.has(v))continue;
       const d=dist[u]+cost(e);
       if(d<dist[v]){dist[v]=d;prev[v]={u,e:e.id}}
@@ -520,13 +687,13 @@ function pathNodes(s,eids){const out=[s];let cur=s;for(const id of eids){const e
 
 // probability of a threat materialising on a given route, after mitigations
 function probOf(t,eset,barrels=S.barrels){
-  if(t.id==='barrel')return weight('blueBarrel');
-  if(t.id==='snipe'){
+  if(ty(t)==='barrel')return weight('blueBarrel');
+  if(ty(t)==='snipe'){
     const ws=windows.filter(w=>eset.has(w.edge)).sort((a,b)=>b.p-a.p);
     let keep=1;ws.forEach((w,i)=>{keep*=1-w.p*(i<barrels?COVER_FACTOR:1)});
     return 1-keep;
   }
-  if(t.id==='door'&&S.clearing)return t.prob*.1;
+  if(ty(t)==='door'&&S.clearing)return t.prob*.1;
   return t.prob;
 }
 function coveredWindows(eset){return windows.filter(w=>eset.has(w.edge)).sort((a,b)=>b.p-a.p).slice(0,S.barrels).map(w=>w.id)}
@@ -535,7 +702,7 @@ function evalRoute(eids,key){
   const eset=new Set(eids);
   let len=0,time=0,exposure=0;
   eids.forEach(id=>{const e=E[id];len+=e.len;time+=edgeTime(e);exposure+=e.len*KINDS[e.kind].exp});
-  const clearingApplies=S.clearing&&eset.has('h02');
+  const clearingApplies=S.clearing&&eset.has(JUMP);
   if(clearingApplies)time+=12;
   const threats=THREATS.filter(t=>t.edges.some(id=>eset.has(id))).map(t=>{
     const p=probOf(t,eset);return {t,p,risk:t.sev*p*t.conf};
@@ -572,9 +739,9 @@ function recommendation(){
   if(mo)lines.push(`ב${rName(1-bi)}: ${mo.t.title} – הסתברות ${pct(mo.p)}, ${confLabel(mo.t.conf)} (${mo.t.src}).`);
   if(mb)lines.push(`ב${rName(bi)} האיום המרכזי (${mb.t.title}) מבוסס על ${mb.t.src.split(' – ')[0]} וניתן לניהול – סיכון ${lvl(mb.risk)[1]}.`);
   else lines.push(`ב${rName(bi)} לא זוהו איומים רלוונטיים.`);
-  const sn=best.threats.find(x=>x.t.id==='snipe');
+  const sn=best.threats.find(x=>ty(x.t)==='snipe');
   if(sn&&S.barrels>0){const p0=probOf(sn.t,best.eset,0);lines.push(`הקצאת ${S.barrels} קנים לחיפוי ${Math.min(S.barrels,windows.filter(w=>best.eset.has(w.edge)).length)} החלונות המסוכנים מורידה את סבירות הירי מ-${pct(p0)} ל-${pct(sn.p)}.`)}
-  if(best.threats.some(x=>x.t.id==='door')&&S.clearing)lines.push('זיכוי הנדסי מקדים מנטרל את רוב סיכון המטען בבית הקפיצה, במחיר 12 דקות נוספות.');
+  if(best.threats.some(x=>ty(x.t)==='door')&&S.clearing)lines.push('זיכוי הנדסי מקדים מנטרל את רוב סיכון המטען בבית הקפיצה, במחיר 12 דקות נוספות.');
   const dt=other.time-best.time;
   lines.push(dt>=0?`${rName(bi)} גם מהירה יותר ב-${fmtMin(dt)} דק׳.`:`${rName(bi)} ארוכה ב-${fmtMin(-dt)} דק׳ – עדיף לזמן את הסיכון היחסי.`);
   return {bi,lines,close};
@@ -586,7 +753,13 @@ function latestStatus(tid){for(let i=P.reports.length-1;i>=0;i--){const r=P.repo
 // one footprint (left foot) pointing up (-y), centred on 0,0; mirrored with scale(-1,1) for the right foot
 const FOOT=`<ellipse cx="0" cy="1.6" rx="2.5" ry="4"/><circle cx="1.7" cy="-3.5" r="1.1"/><circle cx=".3" cy="-4.4" r=".9"/><circle cx="-1" cy="-4.1" r=".8"/><circle cx="-2" cy="-3.2" r=".7"/>`;
 function renderMap(){
+  const ad=areaDef();
+  svg.setAttribute('viewBox',ad.view);
+  document.getElementById('maptitle').textContent=ad.title;
+  document.getElementById('mapattr').hidden=AREA!=='khan';
+  const as=document.getElementById('areasel');as.value=AREA;as.disabled=S.step>1||!KHAN;
   let h=`<defs><g id="foot" fill="#f4f7ea" stroke="#0c110f" stroke-width=".35">${FOOT}</g></defs>`;
+  if(AREA==='khan'){h+=khanBase();}else{
   h+=`<rect x="0" y="0" width="600" height="420" fill="#0f1513"/>`;
   // building blocks
   const ys=[[16,ROWS[0]-14],[ROWS[0]+14,ROWS[1]-16],[ROWS[1]+16,ROWS[2]-14],[ROWS[2]+14,404]];
@@ -602,14 +775,15 @@ function renderMap(){
   h+=`<text x="508" y="200" fill="#a9b8af" font-size="14" text-anchor="middle">רחוב יפו</text>`;
   h+=`<text x="404" y="80" fill="#a9b8af" font-size="14" text-anchor="middle">סמטת הדקל · חצרות</text>`;
   h+=`<text x="404" y="322" fill="#a9b8af" font-size="14" text-anchor="middle">סמטת הגפן</text>`;
+  }
   // routes
   if(S.routes&&S.step>=3){
     const order=S.routes.map((r,i)=>i).sort((a,b)=>(a===S.sel)-(b===S.sel));
     order.forEach(i=>{const r=S.routes[i],on=i===S.sel||S.chosen===i;
-      const pts=r.nodes.map(n=>`${nodes[n].x},${nodes[n].y + (i?-5:5)}`).join(' ');
-      h+=`<polyline points="${pts}" fill="none" stroke="${i?'#c08cff':'#5aa9ff'}" stroke-width="${on?7:4}" stroke-opacity="${on?1:.45}" stroke-linejoin="round" stroke-linecap="round" ${on?'':'stroke-dasharray="8 6"'}/>`;
-      const mid=nodes[r.nodes[Math.floor(r.nodes.length/2)]];
-      h+=`<g><circle cx="${mid.x}" cy="${mid.y+(i?-5:5)}" r="11" fill="${i?'#c08cff':'#5aa9ff'}"/><text x="${mid.x}" y="${mid.y+(i?-5:5)+5}" font-size="15" font-weight="700" text-anchor="middle" fill="#0c110f">${RL[i]}</text></g>`;
+      const rp=routePts(r,i),pts=rp.map(p=>`${p.x},${p.y}`).join(' '),sw=AREA==='khan'?(on?5:3):(on?7:4);
+      h+=`<polyline points="${pts}" fill="none" stroke="${i?'#c08cff':'#5aa9ff'}" stroke-width="${sw}" stroke-opacity="${on?1:.45}" stroke-linejoin="round" stroke-linecap="round" ${on?'':'stroke-dasharray="8 6"'}/>`;
+      const mid=rp[Math.floor(rp.length/2)];
+      h+=`<g><circle cx="${mid.x}" cy="${mid.y}" r="11" fill="${i?'#c08cff':'#5aa9ff'}"/><text x="${mid.x}" y="${mid.y+5}" font-size="15" font-weight="700" text-anchor="middle" fill="#0c110f">${RL[i]}</text></g>`;
     });
   }
   // footprint walk layer: filled by drawWalk(), which also runs every animation frame
@@ -624,7 +798,7 @@ function renderMap(){
       else h+=`<rect x="${w.x-3}" y="${w.y-3}" width="6" height="6" fill="${c}"/>`;
       if(cov.has(w.id))h+=`<rect x="${w.x-9}" y="${w.y-9}" width="18" height="18" fill="none" stroke="#4cc38a" stroke-width="2"/>`});
     THREATS.forEach(t=>{
-      const st=latestStatus(t.id),risk=t.sev*(t.prob??(t.id==='barrel'?weight('blueBarrel'):.5))*t.conf;
+      const st=latestStatus(t.id),risk=t.sev*(t.prob??(ty(t)==='barrel'?weight('blueBarrel'):.5))*t.conf;
       const fill=st==='clean'?'#4cc38a':st==='bypass'||st==='unchecked'?'#8a9890':color(risk).replace('var(--red)','#ef5b4c').replace('var(--amber)','#f0b43c').replace('var(--green)','#4cc38a');
       if(S.focus===t.id&&!reduced)h+=`<circle class="pulse" cx="${t.x}" cy="${t.y}" r="14" fill="none" stroke="#b9c96b" stroke-width="2"/>`;
       if(S.focus===t.id)h+=`<circle cx="${t.x}" cy="${t.y}" r="18" fill="none" stroke="#b9c96b" stroke-width="2"/>`;
@@ -632,9 +806,11 @@ function renderMap(){
     });
   }
   // nodes
-  Object.values(nodes).forEach(n=>{
-    h+=`<circle cx="${n.x}" cy="${n.y}" r="4" fill="#5d6b64"/>`;
-    if(S.step===1)h+=`<circle class="hit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="20" fill="transparent" aria-hidden="true"/>`;
+  // (Khan Younis: only the junctions offered in the start/target lists, so the dense street grid stays readable)
+  const big=AREA!=='khan';
+  pickIds().forEach(id=>{const n=nodes[id];
+    h+=`<circle cx="${n.x}" cy="${n.y}" r="${big?4:2.5}" fill="#5d6b64"/>`;
+    if(S.step===1)h+=`<circle class="hit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="${big?20:9}" fill="transparent" aria-hidden="true"/>`;
   });
   // start / target pins
   const pin=(id,label,col)=>{const n=nodes[id];return `<g pointer-events="none"><circle cx="${n.x}" cy="${n.y}" r="12" fill="${col}" stroke="#0c110f" stroke-width="3"/><rect x="${n.x-30}" y="${n.y+16}" width="60" height="22" rx="11" fill="#0c110f" stroke="${col}"/><text x="${n.x}" y="${n.y+32}" font-size="14" font-weight="700" fill="${col}" text-anchor="middle">${label}</text></g>`};
@@ -648,8 +824,8 @@ function renderMap(){
 }
 // text alternative for the map: the same facts the drawing shows
 function mapLabel(){
-  const nm=id=>PLACES[id]||`צומת ${id.slice(1).replace('c','-')}`;
-  let s=`מפה סכמטית של הגזרה. מוצא: ${nm(S.start)}. יעד: ${nm(S.target)}. קו אווירי ${airDist()} מטר.`;
+  const nm=id=>PLACES[id]||nodeLabel(id);
+  let s=`${areaDef().label}. מוצא: ${nm(S.start)}. יעד: ${nm(S.target)}. קו אווירי ${airDist()} מטר.`;
   if(S.routes&&S.step>=3){
     s+=' '+S.routes.map((r,i)=>`${rName(i)}: ${r.len} מטר, כ-${fmtMin(r.time)} דקות, ${r.threats.length?'איומים: '+r.threats.map(x=>x.t.title).join(', '):'ללא איומים'}.`).join(' ');
     if(S.chosen!=null)s+=` נבחרה ${rName(S.chosen)}.`;
@@ -661,7 +837,7 @@ function mapLabel(){
 // footprints every STEP_GAP map units along the drawn route line, alternating left/right
 const STEP_GAP=20, STEP_SIDE=6, FOOT_SCALE=2.3;
 function walkSteps(r,i){
-  const pts=r.nodes.map(n=>({x:nodes[n].x,y:nodes[n].y+(i?-5:5)}));
+  const pts=routePts(r,i);
   const out=[];let carry=STEP_GAP/2,k=0;
   for(let s=0;s<pts.length-1;s++){
     const A=pts[s],B=pts[s+1],dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);
@@ -728,11 +904,11 @@ function renderPanel(){
   }
 }
 function step1(){
-  const lab=id=>PLACES[id]?`נקודת ${PLACES[id]}`:`צומת ${id.slice(1).replace('c','-')}`;
-  const opts=sel=>Object.keys(nodes).map(id=>`<option value="${id}" ${id===sel?'selected':''}>${lab(id)}</option>`).join('');
+  const lab=nodeLabel;
+  const opts=sel=>[...new Set([...pickIds(),S.start,S.target])].map(id=>`<option value="${id}" ${id===sel?'selected':''}>${lab(id)}</option>`).join('');
   return `<div class="card">
     <h2 id="steph" tabindex="-1">שלב 1 · דקירת מרחב הפעולה</h2>
-    <p class="lead">בחר נקודת מוצא ויעד בתיבות הבחירה, או סמן צומת במפה בלחיצה. ברירת המחדל היא תרחיש ״חומת אש״: מנקודת היערכות אלפא אל מתחם בראבו.</p>
+    <p class="lead">בחר נקודת מוצא ויעד בתיבות הבחירה, או סמן צומת במפה בלחיצה. ${areaDef().lead}</p>
   </div>
   <div class="card" style="display:grid;gap:12px">
     <label class="field"><span>נקודת מוצא</span><select data-act="pickstart">${opts(S.start)}</select></label>
@@ -750,7 +926,7 @@ function step1(){
     </dl>
     <div class="row">
       <button class="btn primary" data-act="go2" ${S.start===S.target?'disabled':''}>שלח לעיבוד מודיעיני</button>
-      <button class="btn ghost" data-act="scenario">טען את תרחיש ״חומת אש״</button>
+      <button class="btn ghost" data-act="scenario">${AREA==='khan'?'טען את תרחיש ברירת המחדל (אלפא → בראבו)':'טען את תרחיש ״חומת אש״'}</button>
     </div>
   </div>`;
 }
@@ -794,7 +970,7 @@ function step3(){
   </div>`;
 }
 function threatCard(x,r){
-  const t=x.t,w=t.id==='barrel'?pct(weight('blueBarrel')):'';
+  const t=x.t,w=ty(t)==='barrel'?pct(weight('blueBarrel')):'';
   return `<div class="threat ${S.focus===t.id?'focus':''}" data-act="focus" data-v="${t.id}">
     <div class="th"><h4>${t.title}</h4>${lvlChip(x.risk)}</div>
     <button class="btn ghost" style="min-height:44px;margin-top:8px" data-act="focus" data-v="${t.id}" aria-pressed="${S.focus===t.id}">סמן איום זה במפה</button>
@@ -806,12 +982,12 @@ function threatCard(x,r){
     <div class="small muted" style="margin-bottom:6px">חוזק מקור: ${t.src}</div>
     <b class="small">למה?</b>
     <ul class="why">${t.why.map(s=>`<li>${s.replace('{w}',w)}</li>`).join('')}</ul>
-    <p class="act"><b>היערכות מומלצת:</b> ${t.id==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act}</p>
+    <p class="act"><b>היערכות מומלצת:</b> ${ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act}</p>
   </div>`;
 }
 function step4(){
   const R=S.routes,rec=recommendation(),bi=rec.bi;
-  const hasSnipe=R.some(r=>r.threats.some(x=>x.t.id==='snipe')),hasDoor=R.some(r=>r.eset.has('h02'));
+  const hasSnipe=R.some(r=>r.threats.some(x=>ty(x.t)==='snipe')),hasDoor=R.some(r=>r.eset.has(JUMP));
   const main=r=>r.threats[0];
   const cell=(i,html)=>`<td class="${i===bi&&R.length>1?'best':''}">${html}</td>`;
   const sel=R[S.sel];
@@ -990,19 +1166,23 @@ async function loadScenario(){
   try{d=await api('/api/scenario')}catch(e){scenarioDone=e.message==='404';return}
   const inds=new Set(d.indicators.map(i=>i.id)),ids=new Set(d.edges.map(e=>e.id));
   const ok=d.edges.length&&d.threats.length&&d.intel.length&&
-    d.edges.every(e=>nodes[e.a]&&nodes[e.b]&&KINDS[e.kind])&&
+    d.edges.every(e=>SCHEM.nodes[e.a]&&SCHEM.nodes[e.b]&&KINDS[e.kind])&&
     d.windows.every(w=>ids.has(w.edge))&&
     d.threats.every(t=>inds.has(t.ind)&&t.edges.every(id=>ids.has(id)));
   scenarioDone=true;
   if(!ok)return;
-  const swap=(list,items)=>list.splice(0,list.length,...items);
-  const index=(map,items)=>{Object.keys(map).forEach(k=>delete map[k]);items.forEach(x=>map[x.id]=x)};
-  swap(edges,d.edges);index(E,d.edges);
-  swap(windows,d.windows);
-  swap(THREATS,d.threats);index(T,d.threats);
-  swap(FEED,d.intel);
+  // the database scenario is the schematic area; Khan Younis keeps its built-in data
+  Object.assign(SCHEM,{edges:d.edges,windows:d.windows,THREATS:d.threats,FEED:d.intel});
+  indexThreats();
   d.indicators.forEach(i=>{PRIORS[i.id]={label:i.label,a:i.a,b:i.b};if(!P.ind[i.id])P.ind[i.id]={a:i.a,b:i.b}});
-  refreshRoutes();render();
+  if(AREA==='schem'){applyArea('schem');refreshRoutes()}
+  render();
+}
+function switchArea(id){
+  clearInterval(S.timer);stopWalk();applyArea(id);
+  Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start',
+    start:areaDef().start,target:areaDef().target,barrels:4,clearing:false});
+  render();announce(`הגזרה הוחלפה: ${areaDef().title}`);
 }
 async function sync(){await loadScenario();flush();pull()}
 function learn(th,st){if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b++;else if(st==='confirmed'||st==='contact')P.ind[k].a++}}
@@ -1045,7 +1225,7 @@ document.addEventListener('click',ev=>{
     case 'mode':S.mode=v;break;
     case 'closetoast':document.getElementById('toast').classList.remove('show');break;
     case 'skipwalk':if(S.walk){S.walk.t0=performance.now()-S.walk.dur;drawWalk()}break;
-    case 'scenario':S.start='r1c0';S.target='r1c5';S.barrels=4;S.clearing=false;toast('תרחיש ״חומת אש״ נטען: אלפא → בראבו, 600 מ׳');break;
+    case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.barrels=4;S.clearing=false;toast(areaDef().scen);break;
     case 'go2':startIngest();return;
     case 'go3':S.step=3;break;
     case 'approve':S.step=4;S.tPublish=Date.now();S.sel=bestIdx();S.focus=null;toast('קמ״ן אישר – החלופות הופצו לטאבלט המפקד');break;
@@ -1076,6 +1256,7 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',ev=>{
   const a=ev.target.dataset.act;
+  if(a==='area'){switchArea(ev.target.value);return}
   if(a==='pickstart'||a==='picktarget'){
     if(a==='pickstart')S.start=ev.target.value;else S.target=ev.target.value;
     render();return;
@@ -1143,6 +1324,11 @@ function render(){
   else if(S.view==='debrief')renderDebrief();
   else if(S.view==='metrics')renderMetrics();
 }
+// areas: finish Khan Younis once (it needs the route engine), then open the area used last (schematic by default)
+if(KHAN){applyArea('khan');finishKhan()}
+indexThreats();
+let lastArea='schem';try{lastArea=localStorage.getItem(AREA_KEY)||'schem'}catch(e){}
+applyArea(lastArea);S.start=areaDef().start;S.target=areaDef().target;
 render();
 sync();
 setInterval(()=>{if(!document.hidden)sync()},20000);
