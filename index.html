@@ -7,63 +7,227 @@
 <style>
 :root{
   --bg:#0c110f; --top:#080c0b; --panel:#141b17; --panel2:#1b241f; --line:#28342e;
-  --text:#e5ece7; --muted:#93a39a; --accent:#b9c96b;
+  --text:#e5ece7; --muted:#a8b6ae; --accent:#b9c96b;
   --red:#ef5b4c; --amber:#f0b43c; --green:#4cc38a;
   --routeA:#5aa9ff; --routeB:#c08cff;
   --radius:12px;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-size:1.0625rem;line-height:1.5;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-h2,h3,h4{margin:0;line-height:1.3}
+h1,h2,h3,h4{margin:0;line-height:1.3}
+.hd{font-size:1rem;font-weight:700}
 .muted{color:var(--muted)}
-.small{font-size:13px}
+.small{font-size:0.875rem}
+
+/* accessibility: focus, skip link, screen-reader-only text */
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;inset-inline-start:8px;top:-80px;z-index:100;background:#ffd54a;color:#111;padding:10px 16px;border-radius:0 0 8px 8px;font-weight:700;text-decoration:none}
+.skip:focus{top:0}
+[tabindex="-1"]:focus{outline:none}
+select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--muted);border-radius:8px;min-height:48px;padding:6px 10px;width:100%}
+.field{display:grid;gap:4px}
+.field span{font-weight:600}
+textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--muted);border-radius:8px;padding:8px 10px;width:100%;resize:vertical;min-height:88px}
+textarea[aria-invalid="true"]{border-color:var(--red);border-width:2px}
+/* end-of-mission summary */
+.sumcard{display:grid;gap:10px}
+.sumcard.alert{border-color:var(--red);border-inline-start-width:4px}
+.sumflags{border:0;margin:0;padding:0;display:grid;gap:2px}
+.sumflags legend{padding:0;margin-bottom:4px}
+.unusual{color:var(--red)}
+.sumnote{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.linkbtn{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--accent);text-decoration:underline;font:inherit}
+.a11y-doc h3{margin:18px 0 6px;font-size:1.0625rem}
+.a11y-doc ul{margin:6px 0;padding-inline-start:22px}
+.a11y-doc li{margin:4px 0}
+.msg{margin:0;padding:8px 12px;border-radius:8px;background:rgba(240,180,60,.12);border:1px solid var(--amber)}
+
+/* accessibility window (user-adjustable display options) */
+html{font-size:calc(100% * var(--ts,1))}
+.a11y-fab{position:fixed;inset-inline-end:16px;bottom:16px;z-index:60;width:56px;height:56px;border-radius:50%;border:3px solid #111;background:#ffd54a;color:#111;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.a11y-fab svg{width:32px;height:32px;fill:currentColor}
+dialog#a11ydlg{border:2px solid var(--accent);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog#a11ydlg::backdrop{background:rgba(0,0,0,.65)}
+.a11y-in{padding:16px;display:grid;gap:14px}
+.a11y-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.a11y-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.a11y-grid button,.a11y-size button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);font-weight:600;padding:6px 8px}
+.a11y-grid button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#141a08}
+.a11y-size{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.a11y-size output{font-weight:700;min-width:4ch;text-align:center}
+@media (max-width:420px){.a11y-grid{grid-template-columns:1fr}}
+html.a-hc{--bg:#000;--top:#000;--panel:#000;--panel2:#000;--line:#fff;--text:#fff;--muted:#fff;--accent:#ffff00;--red:#ff7b7b;--amber:#ffd24a;--green:#5dffa5;--routeA:#7fc0ff;--routeB:#dcb0ff}
+html.a-hc .card,html.a-hc .btn,html.a-hc .tab,html.a-hc .net,html.a-hc .threat,html.a-hc .fbitem,html.a-hc .kpi,html.a-hc .reco,html.a-hc .gate{border-width:2px;border-color:#fff}
+html.a-hc .btn.primary{background:#ffff00;color:#000}
+html.a-hc .tag,html.a-hc .pill{border-color:#fff;color:#fff}
+html.a-hc .lvl.high{color:#ff9d9d}
+html.a-hc a,html.a-hc .linkbtn{color:#ffff00}
+html.a-links a,html.a-links .linkbtn,html.a-links .tab,html.a-links .skip{text-decoration:underline;outline:2px solid #ffd54a;outline-offset:2px}
+html.a-font body,html.a-font button,html.a-font select{font-family:Arial,Helvetica,sans-serif}
+html.a-space body{line-height:2;letter-spacing:.05em;word-spacing:.15em}
+html.a-noanim *,html.a-noanim *::before,html.a-noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 2l26 14-11 3 7 14-6 3-7-14-9 8z' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 4 2,auto!important}
+
+/* display modes for field conditions (header control, kept per device):
+   day = light, high-contrast palette for strong sunlight; night = dim red picture to keep night vision (filter set in applyA11y) */
+html.m-day{--bg:#eef1ec;--top:#dfe5dc;--panel:#ffffff;--panel2:#e8ede5;--line:#8f9c94;--text:#0b120e;--muted:#34413a;--accent:#3f5208;
+  --red:#b3261e;--amber:#8a5300;--green:#136b3d;--routeA:#0a58c2;--routeB:#7429c0}
+html.m-day .btn.primary,html.m-day .a11y-grid button[aria-pressed="true"]{color:#fff}
+html.m-day .lvl.high{color:#8f1d17}
+html.m-day .lvl.mid{color:#613a00}
+html.m-day .lvl.low{color:#0d5530}
+html.m-day .bar,html.m-day .wbar{background:#c9d1c5}
+html.m-day pre.json{background:#f6f8f4}
+html.m-day .offbar{background:#b3261e;color:#fff}
+html.m-day .card,html.m-day .btn,html.m-day .fbitem,html.m-day .fbbtns button{border-color:#6f7c74}
+html.m-day .toast{background:#0b120e;color:#fff}
+html.m-day #toastx{color:#fff!important}
+.disp{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.disp button{min-height:44px;min-width:44px;padding:4px 10px;border:0;background:transparent;font-size:.875rem;font-weight:600;display:flex;align-items:center;gap:4px}
+.disp button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.disp .ic{font-size:1rem}
 
 /* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 16px;background:var(--top);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{font-weight:800;letter-spacing:.14em;font-size:21px;color:var(--accent);direction:ltr}
-.brand small{color:var(--muted);display:block;font-size:12px;line-height:1.25}
+.logo{font-weight:800;letter-spacing:.14em;font-size:1.3125rem;color:var(--accent);direction:ltr}
+.brand small{color:var(--muted);display:block;font-size:0.8125rem;line-height:1.25}
 .tabs{display:flex;gap:4px;margin-inline-start:auto}
-.tab{min-height:42px;padding:6px 14px;border:1px solid var(--line);background:transparent;border-radius:8px}
-.tab[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);color:var(--accent)}
+.tab{min-height:44px;padding:6px 14px;border:1px solid var(--line);background:transparent;border-radius:8px}
+.tab[aria-current="page"]{background:var(--panel2);border-color:var(--accent);color:var(--accent)}
 .status{display:flex;gap:8px;align-items:center}
-.pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.net{min-height:42px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.pill{font-size:0.8125rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.net{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}
 .net.off .dot{background:var(--red)}
-.badge{background:var(--amber);color:#111;border-radius:999px;padding:0 7px;font-size:12px;font-weight:700}
-.offbar{display:none;background:#3a1714;color:#ffd2cc;text-align:center;padding:6px 16px;font-size:13px}
+.badge{background:var(--amber);color:#111;border-radius:999px;padding:0 7px;font-size:0.8125rem;font-weight:700}
+.offbar{display:none;background:#3a1714;color:#ffd2cc;text-align:center;padding:6px 16px;font-size:0.8125rem}
 body.offline .offbar{display:block}
 
 main{padding:16px;max-width:1400px;margin:0 auto}
 .view[hidden]{display:none}
 
-/* stepper */
-.stepper{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px}
-.stepper li{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:13px}
-.stepper .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-weight:700;font-size:12px}
-.stepper li.done{color:var(--text)}
-.stepper li.done .n{background:var(--green);color:#0b1a12}
-.stepper li.cur{border-color:var(--accent);color:var(--text)}
-.stepper li.cur .n{background:var(--accent);color:#141a08}
-.stepper .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* stepper: one line of text ("step 2 of 5: ...") plus a thin progress bar */
+.stepnow{margin:0 0 6px;color:var(--muted)}
+.stepnow b{color:var(--text)}
+.stepper{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 14px}
+.stepper li{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.stepper li.done{background:var(--green)}
+.stepper li.cur{background:var(--accent)}
+.stepper .n{display:none}
+.stepper .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
-/* layout */
+/* layout: the panel comes first in the DOM (action first on a phone); on wide screens the map stays on the right */
 .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.satbtn{min-height:44px;padding:6px 12px;font-size:.9375rem}
+.layout>.mapcard{grid-column:1;grid-row:1}
+.layout>.panel{grid-column:2;grid-row:1}
+
+/* simple mode: bottom line first, one big action, details folded away */
+.bluf{display:grid;gap:12px}
+.bluf h2{font-size:1.375rem}
+.btn.big{width:100%;min-height:60px;font-size:1.125rem}
+.route-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:1.25rem;font-weight:700}
+.prog{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+.rbig{padding:14px;border-radius:10px;background:var(--panel2);border-inline-start:6px solid var(--routeA);display:grid;gap:8px}
+.rbig.b{border-inline-start-color:var(--routeB)}
+.rbig .rname{font-size:1.125rem}
+.rbig:not(.rec){background:transparent;border:1px solid var(--line);border-inline-start-width:6px;border-inline-start-color:var(--routeA)}
+.rbig.b:not(.rec){border-inline-start-color:var(--routeB)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rsent{margin:0}
+.rfacts{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.fact b{font-size:1.75rem;line-height:1}
+.rbig .lvl{font-size:1rem;padding:4px 12px}
+.reco-list{margin:0;padding-inline-start:20px}
+.reco-list li{margin:4px 0}
+details.more{padding:0}
+details.more>summary{min-height:56px;display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:700;list-style:none;border-radius:var(--radius)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:'+' / '';flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--accent);font-size:1.25rem;line-height:1}
+details.more[open]>summary::before{content:'−' / ''}
+.more-in{padding:0 14px 14px;display:grid;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
 .mapcard{position:sticky;top:78px}
+.areasel{margin-bottom:10px}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #map{width:100%;height:auto;display:block;border-radius:8px;touch-action:manipulation;user-select:none}
 #map .hit{cursor:pointer}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--muted)}
+/* 3D terrain view (map3d.js, loaded on demand) */
+.mapstage{border-radius:8px}
+.mapstage{position:relative}
+#mapwrap{position:relative}
+.fullicon{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;display:grid;place-items:center;padding:0;background:rgba(12,17,15,.85);color:#f4f7ea;border:1px solid #46584e;border-radius:6px;cursor:pointer}
+.fullicon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fullicon .shrink,#mapwrap.full .fullicon .grow{display:none}
+#mapwrap.full .fullicon .shrink{display:block}
+#mapwrap.full .fullicon{top:14px;right:14px}
+#mapwrap.full{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--top);overflow:auto}
+#mapwrap.full .mapstage{flex:1;min-height:0}
+#mapwrap.full .mapstage[hidden]{display:none}
+#mapwrap.full #map{width:100%;height:100%}
+#mapwrap.full #map3d:not([hidden]){flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:minmax(160px,1fr);grid-auto-rows:auto;column-gap:6px;align-items:start}
+#mapwrap.full .stage3d{grid-column:1/-1;height:100%;min-height:0}
+@media (max-width:560px){#mapwrap.full #map3d .cam3d{grid-column:1/-1}}
+#mapwrap.full #map3d canvas{height:100%;touch-action:none}
+#mapwrap.full #map3d p.small{display:none}
+body.mapfull .mapcard{z-index:1000}
+body.mapfull{overflow:hidden}
+#map3d{position:relative;overflow:hidden;border-radius:8px}
+#map3d canvas{display:block;width:100%;height:clamp(360px,60vh,540px);touch-action:pan-y;cursor:grab}
+.labels3d{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+.labels3d span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;background:#0c110f;color:#f4f7ea;border:2px solid;border-radius:999px;padding:0 8px;font-size:0.8125rem;font-weight:700}
+.labels3d .hit{pointer-events:auto;cursor:pointer}
+.cam3d{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cam3d button{min-width:34px;min-height:34px;padding:2px 10px;font-size:.875rem}
+.cam3d button[hidden],.eye3d[hidden]{display:none}
+.stage3d{position:relative;overflow:hidden;border-radius:8px}
+.eye3d{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(12,17,15,.82);border:1px solid #46584e;border-radius:8px;padding:2px 6px 6px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.eye3d input{width:100%;min-width:0;min-height:26px;direction:rtl}
+.eye3d .cam3d{grid-column:1/-1;margin:0;flex-wrap:nowrap}
+.eye3d .cam3d{justify-content:center}
+.eye3d .cam3d button{flex:0 1 112px;min-width:0;min-height:30px;padding:0 4px;font-size:.8125rem}
+.eyenote{font-size:.8125rem;font-weight:700}
+.eyehelp[hidden]{display:none}
+.mini3d{position:absolute;top:6px;left:6px;width:90px;height:90px;background:rgba(12,17,15,.85);border:1px solid #46584e;border-radius:8px;pointer-events:none}
+.mini3d[hidden]{display:none}
+.signs3d{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+.signs3d span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;background:#24402f;color:#f4f7ea;border:1px solid #9fc7ab;border-radius:4px;padding:0 6px;font-size:.75rem;font-weight:700}
+.nav3d{position:absolute;top:6px;right:64px;max-width:min(230px,calc(100% - 166px));background:rgba(12,17,15,.9);border:1px solid #46584e;border-radius:8px;padding:4px 8px;font-size:.75rem;line-height:1.35;pointer-events:none}
+.turn3d{display:flex;align-items:center;gap:8px}
+.turn3d .dist3d,.turn3d .what3d{display:block}
+.turn3d .dist3d{font-size:1rem}
+.arrow3d{font-size:1.9rem;line-height:1;color:#b9c96b}
+.street3d{color:#a9b8af}
+.exp3d{font-weight:700}
+.legend3d i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1px solid #a9b8af;margin-inline:6px 3px}
+.inb3d{color:#f0b43c;font-weight:700}
+.nav3d[hidden],.nav3d [hidden],.tog3d[hidden]{display:none}
+.tog3d{position:absolute;top:46px;right:6px;display:flex;flex-direction:column;gap:4px}
+.tog3d button{width:52px;min-height:30px;padding:0;background:rgba(12,17,15,.85);color:#f4f7ea;border:1px solid #46584e;border-radius:6px;font:700 .75rem inherit;font-family:inherit;cursor:pointer}
+.tog3d button[aria-pressed="true"]{background:#b9c96b;color:#141a08;border-color:#b9c96b}
+.threats3d{position:absolute;z-index:3;top:6px;left:6px;bottom:6px;width:min(280px,calc(100% - 72px));direction:rtl;overflow-y:auto;background:rgba(12,17,15,.96);border:1px solid #46584e;border-radius:8px;padding:6px;font-size:.8125rem}
+.stage3d.walking .threats3d{bottom:96px}
+.threats3d[hidden]{display:none}
+.threats3d h3{font-size:.875rem;margin:0 0 6px}
+.threats3d details{border:1px solid #33433a;border-radius:6px;margin-bottom:6px;padding:0 6px}
+.threats3d summary{cursor:pointer;padding:6px 0;font-weight:700}
+.threats3d summary .d{display:block;font-weight:400;color:#a9b8af}
+.threats3d p{margin:6px 0}
+.threats3d ul{margin:4px 0;padding-inline-start:18px}
+.viewbtn{min-height:44px;padding:6px 12px}
+.viewbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:0.8125rem;color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
 .panel{display:flex;flex-direction:column;gap:14px;min-width:0}
-.panel h2{font-size:19px}
+.panel h2{font-size:1.1875rem}
 .lead{margin:4px 0 0;color:var(--muted)}
 
-.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.btn{min-height:52px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--accent);color:#141a08;border-color:var(--accent)}
 .btn.primary:disabled{opacity:.45;cursor:not-allowed}
@@ -79,22 +243,22 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 /* ingestion */
 .counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .counter{background:var(--panel2);border-radius:10px;padding:10px;text-align:center}
-.counter b{display:block;font-size:24px;line-height:1.1}
-.counter span{font-size:12px;color:var(--muted)}
+.counter b{display:block;font-size:1.5rem;line-height:1.1}
+.counter span{font-size:0.8125rem;color:var(--muted)}
 .feed{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:4px}
-.feed li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:var(--panel2);font-size:13px}
-.feed li.drop{opacity:.45;text-decoration:line-through}
-.tag{flex:none;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;display:inline-block}
+.feed li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:var(--panel2);font-size:0.8125rem}
+.feed li.drop{background:transparent;border:1px dashed var(--line)}
+.tag{flex:none;font-size:0.8125rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;display:inline-block}
 .tag.keep{border-color:var(--accent);color:var(--accent)}
 
 /* routes */
 .rsum{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel2);border-inline-start:5px solid var(--routeA)}
 .rsum.b{border-inline-start-color:var(--routeB)}
 .rsum .grow{flex:1;min-width:0}
-.lvl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.lvl{display:inline-flex;align-items:center;gap:5px;font-size:0.8125rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .lvl.low{background:rgba(76,195,138,.16);color:var(--green)}
 .lvl.mid{background:rgba(240,180,60,.16);color:var(--amber)}
-.lvl.high{background:rgba(239,91,76,.18);color:var(--red)}
+.lvl.high{background:rgba(239,91,76,.18);color:#ff8f82}
 .gate{border:1px dashed var(--amber);border-radius:var(--radius);padding:14px;background:rgba(240,180,60,.06)}
 
 .resources{display:grid;gap:10px}
@@ -104,14 +268,16 @@ main{padding:16px;max-width:1400px;margin:0 auto}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
 
 .reco{border-radius:var(--radius);padding:14px;background:rgba(185,201,107,.09);border:1px solid rgba(185,201,107,.45)}
-.reco h3{font-size:17px;color:var(--accent)}
+.recoalert{border-radius:var(--radius);padding:12px 14px;border:2px solid var(--amber);background:rgba(240,180,60,.12);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.recoalert p{margin:0;flex:1 1 220px}
+.reco h3{font-size:1.0625rem;color:var(--accent)}
 .reco ul{margin:8px 0 0;padding-inline-start:20px}
 .reco li{margin:3px 0}
 
 .table-wrap{overflow-x:auto}
-table.matrix{width:100%;border-collapse:collapse;font-size:14px;min-width:460px}
+table.matrix{width:100%;border-collapse:collapse;font-size:0.875rem;min-width:460px}
 .matrix th,.matrix td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
-.matrix thead th{font-size:13px}
+.matrix thead th{font-size:0.8125rem}
 .matrix thead th.a{color:var(--routeA)}
 .matrix thead th.b{color:var(--routeB)}
 .matrix tbody th{color:var(--muted);font-weight:500;width:30%}
@@ -124,55 +290,69 @@ table.matrix{width:100%;border-collapse:collapse;font-size:14px;min-width:460px}
 .xcard{display:flex;flex-direction:column;gap:10px}
 .threat{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2);cursor:pointer}
 .threat.focus{border-color:var(--accent)}
+.threat details.more{margin-top:8px}
+.threat details.more>summary{min-height:44px;padding:6px 10px}
+.tag.stale{border-color:var(--amber);color:var(--amber)}
 .threat .th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.threat h4{font-size:15px}
+.threat h4{font-size:0.9375rem}
 .meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.meter span{display:block;font-size:11px;color:var(--muted)}
-.meter b{font-size:14px}
+.meter span{display:block;font-size:0.8125rem;color:var(--muted)}
+.meter b{font-size:0.875rem}
 .bar{height:6px;border-radius:3px;background:#2a3530;margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
 .why{margin:0;padding-inline-start:20px}
 .why li{margin:3px 0}
-.act{margin:8px 0 0;font-size:14px}
+.act{margin:8px 0 0;font-size:0.875rem}
 .act b{color:var(--accent)}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* feedback */
 .fbitem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
-.fbitem h4{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.fbitem h3{font-size:0.875rem;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
 .fbbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.fbbtns button{min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;padding:4px;line-height:1.2}
-.fbbtns button .ic{display:block;font-size:17px}
+.fbbtns button{min-height:76px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:0.9375rem;font-weight:700;padding:6px 4px;line-height:1.2}
+.fbbtns button .ic{display:block;font-size:1.625rem;line-height:1.1;margin-bottom:2px}
 .fbbtns button.clean{border-color:rgba(76,195,138,.5)}
 .fbbtns button.confirmed,.fbbtns button.contact{border-color:rgba(239,91,76,.5)}
-.fbbtns button.on{outline:2px solid var(--accent)}
+.undo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;border:2px dashed var(--accent)}
+.undo .btn{min-height:52px;border-color:var(--accent)}
+.fbbtns button.on{outline:3px solid var(--accent);outline-offset:1px;background:var(--panel2)}
+.fbitem h3{font-size:1rem}
+.choose .btn{min-height:60px;font-size:1.0625rem}
+.sim{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.sim{flex-wrap:wrap}
+.sim .grow{flex:1;min-width:55%}
+.sim .btn{flex:1 1 auto}
+.footlogo{width:34px;height:38px;flex:none;fill:var(--accent)}
 .trust{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--panel2)}
-.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:0.8125rem}
 .log li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:var(--panel2);border-radius:8px}
 
 /* debrief + metrics */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-.kpi b{display:block;font-size:30px;line-height:1.15;margin:4px 0}
+.kpi b{display:block;font-size:1.875rem;line-height:1.15;margin:4px 0}
 .kpi .ok{color:var(--green)} .kpi .bad{color:var(--amber)}
-pre.json{direction:ltr;text-align:left;background:#0a0e0c;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
-table.ind{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+pre.json{direction:ltr;text-align:left;background:#0a0e0c;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:0.8125rem;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
+table.ind{width:100%;border-collapse:collapse;font-size:0.875rem;min-width:420px}
 .ind th,.ind td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
-.ind th{color:var(--muted);font-weight:500;font-size:13px}
+.ind th{color:var(--muted);font-weight:500;font-size:0.8125rem}
 .wbar{position:relative;height:10px;border-radius:5px;background:#2a3530;min-width:90px}
 .wbar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:5px;background:var(--accent)}
 .wbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted)}
-footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);font-size:12px;text-align:center}
+footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);font-size:0.8125rem;text-align:center}
 
 .toast{position:fixed;inset-inline:16px;bottom:16px;margin:0 auto;max-width:460px;background:#eaf0d2;color:#141a08;padding:12px 16px;border-radius:10px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:50;text-align:center}
-.toast.show{opacity:1;transform:none}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
 
 @keyframes pulse{0%{r:14;opacity:.9}100%{r:30;opacity:0}}
-.pulse{animation:pulse 1.2s ease-out infinite}
+.pulse{animation:pulse 1.2s ease-out 3}
 
 @media (max-width:900px){
+  .top{position:static}
   .layout{grid-template-columns:1fr}
+  .layout>.mapcard,.layout>.panel{grid-column:auto;grid-row:auto}
   .mapcard{position:static}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid2{grid-template-columns:1fr}
@@ -189,7 +369,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
   .counters{grid-template-columns:repeat(2,minmax(0,1fr))}
   .meters{grid-template-columns:1fr 1fr}
   .choose{grid-template-columns:1fr}
-  .kpi b{font-size:24px}
+  .kpi b{font-size:1.5rem}
 }
 @media (prefers-reduced-motion:reduce){
   .pulse{animation:none}
@@ -198,56 +378,196 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
 </style>
 </head>
 <body>
+<a class="skip" href="#main">דלג לתוכן הראשי</a>
+<div class="sr-only" id="announce" role="status" aria-live="polite" aria-atomic="true"></div>
 <header class="top">
   <div class="brand">
-    <span class="logo">TIES</span>
-    <div><b>מבצע ״חומת אש״</b><small>פלוגת החוד · מחלקה 2 · סג״מ א׳</small></div>
+    <span class="logo" lang="en" aria-hidden="true">TIES</span>
+    <div><h1 class="hd"><span lang="en">TIES</span> – מבצע ״חומת אש״</h1><small>פלוגת החוד · מחלקה 2 · סג״מ א׳</small></div>
   </div>
-  <nav class="tabs" role="tablist" aria-label="תצוגות">
-    <button class="tab" role="tab" data-view="mission" aria-selected="true">משימה</button>
-    <button class="tab" role="tab" data-view="debrief" aria-selected="false">תחקיר</button>
-    <button class="tab" role="tab" data-view="metrics" aria-selected="false">מדדים</button>
+  <nav class="tabs" aria-label="תצוגות">
+    <button class="tab" data-view="mission" aria-current="page">משימה</button>
+    <button class="tab" data-view="debrief">תחקיר</button>
+    <button class="tab" data-view="metrics">מדדים</button>
   </nav>
   <div class="status">
-    <span class="pill">🔒 תווך מוצפן (מדומה)</span>
-    <button class="net" id="net" data-act="net" aria-live="polite"></button>
+    <span class="pill"><span aria-hidden="true">🔒</span> תווך מוצפן (מדומה)</span>
+    <div class="disp" role="group" aria-label="מצב תצוגה">
+      <button data-disp="day" aria-pressed="false" title="תצוגה בהירה לשמש חזקה"><span class="ic" aria-hidden="true">☀</span>יום</button>
+      <button data-disp="dark" aria-pressed="true" title="תצוגה כהה רגילה"><span class="ic" aria-hidden="true">◐</span>רגיל</button>
+      <button data-disp="night" aria-pressed="false" title="תצוגה אדומה מעומעמת לשמירה על ראיית לילה"><span class="ic" aria-hidden="true">☾</span>לילה</button>
+    </div>
+    <button class="net" id="net" data-act="net"></button>
   </div>
 </header>
-<div class="offbar">מצב מנותק – המערכת ממשיכה לעבוד מהמטמון המקומי. דיווחים נשמרים בתור ויסונכרנו עם חידוש הקשר.</div>
+<div class="offbar" role="status">מצב מנותק – המערכת ממשיכה לעבוד מהמטמון המקומי. דיווחים נשמרים בתור ויסונכרנו עם חידוש הקשר.</div>
 
-<main>
-  <section class="view" id="view-mission">
-    <ol class="stepper" id="stepper"></ol>
+<main id="main" tabindex="-1">
+  <section class="view" id="view-mission" aria-label="משימה">
+    <p class="stepnow" id="stepnow" aria-hidden="true"></p>
+    <ol class="stepper" id="stepper" aria-label="שלבי המשימה"></ol>
     <div class="layout">
+      <div class="panel" id="panel"></div>
       <div class="card mapcard">
         <div class="maphead">
-          <h2 style="font-size:16px">מפת גזרה – העיר העתיקה (סכמטית)</h2>
+          <h2 style="font-size:1rem" id="maptitle">מפת גזרה – העיר העתיקה (סכמטית)</h2>
           <span class="muted small" id="mapnote"></span>
+          <button class="btn ghost viewbtn" id="view3d" data-act="view3d" aria-pressed="false">תלת־ממד</button>
+          <button class="btn ghost viewbtn" id="fullbtn" data-act="full">מסך מלא</button>
+          <button class="btn ghost satbtn" id="satbtn" data-act="sat" aria-pressed="false" hidden></button>
         </div>
-        <svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg>
-        <div class="legend">
+        <label class="field areasel"><span>גזרה</span><select id="areasel" data-act="area">
+          <option value="schem">העיר העתיקה – מפה סכמטית</option>
+          <option value="khan">חאן יונס – מפת רחובות אמיתית</option>
+        </select></label>
+        <div id="mapwrap">
+        <button class="fullicon" id="fullicon" data-act="full" aria-label="מסך מלא" title="מסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="grow" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/><path class="shrink" d="M10 5v5H5M14 5v5h5M10 19v-5H5M14 19v-5h5M10 10L4 4M14 10l6-6M10 14l-6 6M14 14l6 6"/></svg></button>
+        <div class="mapstage" id="mapstage"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="מפה סכמטית של הגזרה"></svg></div>
+        <div id="map3d" hidden>
+          <div class="stage3d">
+          <canvas tabindex="0" role="img" aria-label="תצוגת תלת-ממד של הגזרה"></canvas>
+          <div class="labels3d"></div>
+          <svg class="mini3d" role="img" aria-label="מפת התמצאות: מיקומך לאורך הציר" hidden></svg>
+          <div class="signs3d" aria-hidden="true"></div>
+          <div class="nav3d" hidden>
+            <div class="turn3d"><span class="arrow3d" aria-hidden="true"></span><span><b class="dist3d"></b><span class="what3d"></span></span></div>
+            <div class="street3d"></div>
+            <div class="exp3d" role="status"></div>
+            <div class="legend3d" hidden><i style="background:#59c36a"></i>לא נראה <i style="background:#f0a13c"></i>חלון 1 <i style="background:#ef5b4c"></i>2 ומעלה · רחב יותר = חשוף יותר</div>
+            <div class="inb3d" hidden>הציר עובר כאן דרך מבנה</div>
+          </div>
+          <div class="tog3d" role="group" aria-label="שכבות בתצוגה" hidden>
+            <button data-layer="threats" aria-pressed="false" title="כרטיסי איום לפי סדר ההגעה">איומים</button>
+            <button data-layer="los" aria-pressed="false" title="קווי ראייה מהחלונות">ראייה</button>
+            <button data-layer="heat" aria-pressed="false" title="צביעת הציר לפי חשיפה">חשיפה</button>
+          </div>
+          <div class="threats3d" role="region" aria-label="איומים לפי סדר ההגעה" hidden></div>
+          <div class="eye3d" role="group" aria-label="הליכה לאורך הציר" hidden>
+            <span class="eyenote"></span>
+            <input type="range" data-eye="pos" min="0" max="1000" value="0" aria-label="מיקום לאורך הציר">
+            <div class="cam3d">
+              <button class="btn ghost" data-eye="back">15 מ׳ אחורה</button>
+              <button class="btn ghost" data-eye="play">הליכה</button>
+              <button class="btn ghost" data-eye="fwd">15 מ׳ קדימה</button>
+            </div>
+          </div>
+          </div>
+          <div class="cam3d"><button class="btn ghost" data-eye="toggle" aria-pressed="false">מבט מגובה העיניים</button></div>
+          <p class="small muted eyehelp" style="margin:6px 0 0">גרירה מביטה לצדדים. תוויות האיומים מציינות כיוון ומרחק, לא קו ראייה. <b>״ראייה״ ו״חשיפה״ מחושבות לפי קווי המתאר בלבד, בלי גבהים, ורק מהחלונות שברשימה</b> (עד 150 מ׳). ״לא נראה״ אינו ״בטוח״.</p>
+          <div class="cam3d" role="group" aria-label="שליטה במצלמה">
+            <button class="btn ghost" data-cam="left" aria-label="סובב שמאלה">⟲</button>
+            <button class="btn ghost" data-cam="right" aria-label="סובב ימינה">⟳</button>
+            <button class="btn ghost" data-cam="up" aria-label="הטה למבט מלמעלה">▲</button>
+            <button class="btn ghost" data-cam="down" aria-label="הטה למבט נמוך">▼</button>
+            <button class="btn ghost" data-cam="in" aria-label="התקרב">+</button>
+            <button class="btn ghost" data-cam="out" aria-label="התרחק">−</button>
+            <button class="btn ghost" data-cam="home">איפוס</button>
+          </div>
+          <p class="small muted" style="margin:6px 0 0"><b>גובה המבנים מדומה</b> – בנתוני המפה יש רק את קווי המתאר. אין להסיק ממנו מה רואים ומה מוסתר. גרירה מסובבת, גלגלת או שתי אצבעות מקרבות.</p>
+        </div>
+        </div>
+        <div class="legend" aria-label="מקרא המפה" role="group">
           <span><i style="background:var(--routeA)"></i>חלופה א׳</span>
           <span><i style="background:var(--routeB)"></i>חלופה ב׳</span>
           <span><i style="background:#3d4943;height:8px"></i>רחוב ראשי</span>
           <span><i style="background:repeating-linear-gradient(90deg,#55625b 0 5px,transparent 5px 9px)"></i>חצר פנימית</span>
           <span><i style="background:repeating-linear-gradient(90deg,var(--amber) 0 3px,transparent 3px 6px)"></i>מעבר דרך מבנה</span>
-          <span>■ חלון שולט · ▢ מחופה</span>
+          <span>◆ חלון שולט בסיכון גבוה · ■ בינוני · ▪ נמוך</span>
         </div>
+        <p class="small muted" id="mapattr" style="margin:8px 0 0" hidden>מפה: © תורמי <span lang="en">OpenStreetMap</span> (<span lang="en">ODbL</span>)<span id="satattr" hidden> · תצלום אוויר: © <span lang="en">Esri, Maxar, Earthstar Geographics</span></span>. תוואי הרחובות והמבנים אמיתי – האיומים, המקורות והתרחיש מדומים.</p>
+        <p class="small muted" style="margin:8px 0 0">המפה היא עזר חזותי. כל המידע שעליה זמין גם בטקסט בלוח המשימה, ואפשר לבחור מוצא ויעד גם בתיבות הבחירה.</p>
       </div>
-      <div class="panel" id="panel"></div>
     </div>
   </section>
 
-  <section class="view" id="view-debrief" hidden></section>
-  <section class="view" id="view-metrics" hidden></section>
-</main>
-<footer>אב-טיפוס לימודי (MVP). הגזרה, המקורות, האיומים, היחידה והתרחיש מדומים לחלוטין ואינם מבוססים על מידע אמיתי.</footer>
-<div class="toast" id="toast" role="status"></div>
+  <section class="view" id="view-debrief" aria-label="תחקיר" hidden></section>
+  <section class="view" id="view-metrics" aria-label="מדדים" hidden></section>
 
+  <section class="view" id="view-a11y" aria-label="הצהרת נגישות" hidden>
+    <div class="card a11y-doc">
+      <h2>הצהרת נגישות</h2>
+      <p>אנו שואפים שהאפליקציה תהיה נגישה לכלל המשתמשים, כולל אנשים עם מוגבלות, בהתאם לתקן הישראלי ת״י 5568 חלק 1 (מהדורת מאי 2021), הזהה להנחיות <span lang="en">WCAG 2.0</span> בתוספת השינויים הלאומיים, ברמה AA. זהו אב-טיפוס לימודי, והבדיקה נעשתה על ידי המפתחים בלבד, ללא בדיקה של גורם מוסמך.</p>
+      <p>בפינת המסך יש כפתור צהוב, ״חלון נגישות״, שמאפשר להתאים את התצוגה: הגדלת טקסט עד 200%, ניגודיות גבוהה, היפוך צבעים, גווני אפור, הדגשת קישורים, גופן קריא, ריווח שורות ואותיות, עצירת אנימציות וסמן עכבר גדול. ההגדרות נשמרות בדפדפן.</p>
+      <h3>אילו התאמות בוצעו</h3>
+      <ul>
+        <li>ניווט מלא במקלדת, סדר טאבים הגיוני ומסגרת מיקוד בולטת בצבע צהוב.</li>
+        <li>קישור ״דלג לתוכן הראשי״ בתחילת הדף ומבנה כותרות היררכי.</li>
+        <li>תאימות לקוראי מסך: תיוג כפתורים ושדות, הכרזות על שינויי מצב ותיאור טקסטואלי למפה.</li>
+        <li>ניגודיות צבעים של 4.5:1 לפחות בטקסט. מידע אינו מועבר בצבע בלבד: רמות סיכון מסומנות גם בסמל ובטקסט.</li>
+        <li>גודל הטקסט מוגדר ביחידות יחסיות ומתאים להגדלה עד 200%. המסך מתכוונן גם לטלפון.</li>
+        <li>שליטה בתנועה: אפשר לדלג על סימולציית ההליכה, וההגדרה ״הפחתת תנועה״ של מערכת ההפעלה מכובדת.</li>
+        <li>הודעות מערכת נשארות על המסך 8 שניות, ואפשר לסגור אותן.</li>
+        <li>ממשק פשוט לשימוש תחת לחץ: בכל שלב מוצגים קודם התשובה והפעולה העיקרית, בכפתור גדול. הפירוט מקופל בכפתורי ״פתח/סגור״ נגישים, וקורא המסך מכריז על השלב הנוכחי (״שלב X מתוך 4״).</li>
+        <li>תצלום האוויר במפת חאן יונס נשלט בכפתור ״תצ״א״ עם מצב לחוץ/לא לחוץ ותווית טקסט (מופעל, כבוי, לא זמין). כשהוא מופעל המפה מוחשכת מעט כדי לשמור על ניגודיות הצירים והסימונים, ואם הוא לא נטען מוצגת הודעה וחוזרים למפת הרחובות.</li>
+        <li>מצבי תצוגה בראש המסך (״יום״, ״רגיל״, ״לילה״) עם מצב לחוץ ותווית טקסט. במצב ״יום״ כל הטקסט עומד ביחס ניגודיות של 4.5:1 לפחות. ניגודיות גבוהה מחלון הנגישות גוברת על מצב ״יום״.</li>
+        <li>אפשר לבטל דיווח שטח תוך 6 שניות בכפתור ״בטל דיווח״. אחרי הביטול המיקוד חוזר לכפתורי הדיווח, וקורא המסך מכריז על כך. רטט האישור לא מופעל כשמוגדרת ״הפחתת תנועה״.</li>
+        <li>טופס סיכום המשימה בנוי מתיבות סימון ושדה טקסט עם תוויות גלויות ומונה תווים. אם סומן ״אירוע חריג״ השדה מסומן כחובה, ושמירה בלי תיאור מציגה הודעה ומעבירה את המיקוד לשדה.</li>
+        <li>כפתורים גדולים: כפתורי הפעולה העיקריים בגובה 60 פיקסלים לפחות, וכפתורי משוב השטח בגובה 76 פיקסלים.</li>
+        <li>בחירת הגזרה (מפה סכמטית או חאן יונס) נעשית בתיבת בחירה עם תווית, ובמפת חאן יונס הצמתים מופיעים ברשימות המוצא והיעד בשמות הרחובות.</li>
+      </ul>
+      <h3>איך מפעילים את האפליקציה במקלדת</h3>
+      <ul>
+        <li><b>Tab / Shift+Tab</b> – מעבר בין רכיבים.</li>
+        <li><b>Enter או רווח</b> – הפעלת כפתור.</li>
+        <li>בשלב 1 בוחרים מוצא ויעד בתיבות הבחירה, ואין צורך בלחיצה על המפה.</li>
+      </ul>
+      <h3>חלקים שאינם נגישים במלואם, וחלופות</h3>
+      <ul>
+        <li>המפות (הסכמטית ומפת חאן יונס) הן תמונה בלבד לקורא מסך. כל המידע שבה (מוצא, יעד, מסלולים, איומים) מופיע בטקסט בלוח הצדדי.</li>
+        <li>הסימולציה של טביעות הרגליים היא חזותית. מצבה מופיע בטקסט ומוכרז בסיומה.</li>
+        <li>הטקסט בתוך המפה קטן במסכים צרים. אפשר להשתמש בלוח הצדדי במקום.</li>
+      </ul>
+      <h3>פניות בנושא נגישות</h3>
+      <p>נתקלתם בבעיית נגישות או שיש לכם הצעה? אפשר לפנות באמצעות דף ה-Issues של הפרויקט ב-<span lang="en">GitHub</span>: <a href="https://github.com/amitha1597-maker/TIES/issues" rel="noopener">github.com/amitha1597-maker/TIES/issues</a>. נשתדל לטפל בפנייה תוך 60 יום.</p>
+      <p class="small muted">הצהרה זו עודכנה לאחרונה ב-27.12.2026.</p>
+      <div class="row"><button class="btn" data-act="view" data-v="mission">חזרה למשימה</button></div>
+    </div>
+  </section>
+</main>
+<footer>אב-טיפוס לימודי (MVP). המקורות, האיומים, היחידה והתרחיש מדומים לחלוטין ואינם מבוססים על מידע אמיתי. המפה הסכמטית מומצאת; במפת חאן יונס רק תוואי הרחובות והמבנים אמיתי (<span lang="en">OpenStreetMap</span>).
+  <button class="linkbtn" data-act="view" data-v="a11y">הצהרת נגישות</button></footer>
+<button class="a11y-fab" id="a11ybtn" aria-haspopup="dialog" aria-label="פתח חלון נגישות" title="חלון נגישות">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M19 7H5v2h5v4l-2.6 7.2 1.9.7L12 15l2.7 5.9 1.9-.7L14 13V9h5z"/></svg>
+</button>
+<dialog id="a11ydlg" aria-labelledby="a11yh">
+  <div class="a11y-in">
+    <div class="a11y-head">
+      <h2 id="a11yh" style="font-size:1.25rem">חלון נגישות</h2>
+      <button class="btn" data-a="close" aria-label="סגור את חלון הנגישות">סגור ✕</button>
+    </div>
+    <div>
+      <div class="hd" id="tslbl" style="margin-bottom:6px">גודל טקסט</div>
+      <div class="a11y-size" role="group" aria-labelledby="tslbl">
+        <button data-a="tsup" aria-label="הגדל טקסט">א+ הגדל</button>
+        <output id="tsval" aria-live="polite">100%</output>
+        <button data-a="tsdown" aria-label="הקטן טקסט">א- הקטן</button>
+      </div>
+    </div>
+    <div class="a11y-grid" role="group" aria-label="התאמות תצוגה">
+      <button data-a="hc" aria-pressed="false">ניגודיות גבוהה</button>
+      <button data-a="inv" aria-pressed="false">היפוך צבעים (מצב בהיר)</button>
+      <button data-a="gray" aria-pressed="false">גווני אפור</button>
+      <button data-a="links" aria-pressed="false">הדגשת קישורים וכפתורים</button>
+      <button data-a="font" aria-pressed="false">גופן קריא</button>
+      <button data-a="space" aria-pressed="false">ריווח שורות ואותיות</button>
+      <button data-a="noanim" aria-pressed="false">עצירת אנימציות</button>
+      <button data-a="cursor" aria-pressed="false">סמן עכבר גדול</button>
+    </div>
+    <div class="row">
+      <button class="btn" data-a="reset">איפוס כל ההגדרות</button>
+      <button class="btn ghost" data-a="stmt">הצהרת נגישות</button>
+    </div>
+    <p class="small muted" style="margin:0">ההגדרות נשמרות בדפדפן זה. אפשר לסגור את החלון בלחיצה על Esc.</p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"><span id="toasttxt"></span> <button class="linkbtn" data-act="closetoast" id="toastx" aria-label="סגור הודעה" style="color:#141a08">✕</button></div>
+
+<!-- Khan Younis street/building layout, generated from OpenStreetMap (ODbL). Without it only the schematic map is offered. -->
+<script src="data/khan-younis.js"></script>
 <script>
 /* ===================== DATA (mock, source of truth) ===================== */
 const COLS=[560,456,352,248,144,40], ROWS=[90,210,330];
-const MPX=600/520;                       // meters per map unit: Alpha→Bravo = 600 m
+let MPX=600/520;                         // meters per map unit: Alpha→Bravo = 600 m (the Khan Younis area sets its own)
 const KINDS={
   main:    {label:'רחוב ראשי',      speed:150, exp:1},   // speed in m/min, exp = exposure factor
   alley:   {label:'סמטה',           speed:100, exp:.35},
@@ -278,7 +598,6 @@ for(let c=0;c<5;c++)[0,1].forEach(s=>{
   const A=nodes[`r1c${c}`],B=nodes[`r1c${c+1}`],t=s?.68:.32;
   windows.push({id:`w${c}${s}`,edge:`h1${c}`,x:A.x+(B.x-A.x)*t,y:210+(s?25:-25),p:WIN_P[c*2+s]});
 });
-const COVER_FACTOR=.15;   // a covered window keeps 15% of its risk
 
 const THREATS=[
   {id:'snipe',g:'צ',title:'צליפה וירי נק״ל מחלונות שולטים',edges:['h10','h11','h12','h13','h14'],x:430,y:182,ind:'shutters',
@@ -286,7 +605,7 @@ const THREATS=[
    why:['צוואר בקבוק טופוגרפי: רחוב ישר ורחב, עשרות חלונות שולטים משני הצדדים וכמעט ללא מחסות',
         'תבנית היסטורית: 7 אירועי ירי מחלונות בצירים רחבים בגזרה בחודש האחרון',
         'אנומליה בשטח: תריסים שנפתחו במהלך הלילה בקומות העליונות של 2 מבנים'],
-   act:'הפנה את הקנים הזמינים לחיפוי נקודתי על החלונות המסוכנים שסומנו במפה, ונוע בדילוגים בין מחסות.'},
+   act:'נוע בדילוגים בין מחסות וצמצם את זמן החשיפה מול החלונות המסוכנים שסומנו במפה, או בחר ציר שעובר מול פחות חלונות.'},
   {id:'barrel',g:'מ',title:'חבית כחולה בצד הדרך – חשד למטען צד',edges:['h12'],x:318,y:236,ind:'blueBarrel',
    sev:.9,prob:null,conf:.3,src:'זיהוי אלגוריתמי בלבד – לא אומת',fresh:15,
    why:['אנומליה בשטח: עצם חדש בצד הדרך שלא הופיע בסריקה הקודמת',
@@ -354,21 +673,213 @@ const FB=[
   {k:'unchecked',ic:'?', label:'לא נבדק'}
 ];
 const FBK=Object.fromEntries(FB.map(f=>[f.k,f]));
-const STEPS=['מוצא ויעד','עיבוד אד״ן','אישור קמ״ן','השוואה והחלטה','משוב שטח'];
+// The KAMAN approval step was removed (it added time without improving the decision). Internal step numbers stay
+// 1, 2, 4, 5 so the map and engine checks (step>=3, step===4, step===5) are unchanged; dispStep() gives the shown number.
+const STEPS=['מוצא ויעד','עיבוד אד״ן','השוואה והחלטה','משוב שטח'];
+const dispStep=n=>n<3?n:n-1;
 const KPI_TARGET={decisionSec:300,filter:.75,fbSec:3,trust:.85};
 const BASELINE_MIN=60;
 
 /* ===================== STATE ===================== */
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mqReduce=matchMedia('(prefers-reduced-motion: reduce)');
+let reduced=mqReduce.matches;   // also set by the accessibility window ("stop animations")
 const S={view:'mission',step:1,start:'r1c0',target:'r1c5',mode:'start',routes:null,sel:0,chosen:null,
-  barrels:4,clearing:false,tPublish:null,decisionSec:null,focus:null,ingest:0,fbBase:null,trustAsked:false,timer:null};
+  clearing:false,tPublish:null,decisionSec:null,focus:null,ingest:0,fbBase:null,trustAsked:false,timer:null,
+  sum:{arrived:false,deviated:false,unusual:false,note:''},sumDone:false,   // end-of-mission summary being filled in
+  open:{}};   // which folded "more details" sections are open (kept across re-renders)
 const KEY='ties-state-v1';
 function freshP(){return {online:true,queue:[],reports:[],synced:0,lastSync:null,lastDelta:null,
   ind:Object.fromEntries(Object.entries(PRIORS).map(([k,v])=>[k,{a:v.a,b:v.b}])),
-  trust:{yes:0,n:0},decisions:[],fbTimes:[]}}
+  trust:{yes:0,n:0},decisions:[],fbTimes:[],summaries:[]}}
 let P=freshP();
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);P=Object.assign(freshP(),o);P.ind=Object.assign(freshP().ind,o.ind||{})}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+
+/* ===================== AREAS: schematic grid + Khan Younis ===================== */
+// The engine, map and panels read the live globals (nodes, edges, E, windows, THREATS, FEED, PLACES, MPX).
+// applyArea() swaps their contents in place. T keeps the threats of every area, so a report from either area resolves.
+const ty=t=>t.type||t.id;            // threat type for the special rules; Khan Younis threats reuse the schematic types
+let AREA='schem', JUMP='h02', ADJ={};
+const AREA_KEY='ties-area-v2';   // v2: the default became Khan Younis, so an older stored "schem" (saved automatically) is ignored
+const SCHEM={nodes:{...nodes},edges:edges.slice(),windows:windows.slice(),THREATS:THREATS.slice(),FEED:FEED.slice(),
+  PLACES:{...PLACES},MPX,jump:'h02',view:'0 0 600 420',start:'r1c0',target:'r1c5',
+  title:'מפת גזרה – העיר העתיקה (סכמטית)',label:'מפה סכמטית של הגזרה',
+  lead:'ברירת המחדל היא תרחיש ״חומת אש״: מנקודת היערכות אלפא אל מתחם בראבו.',
+  scen:'תרחיש ״חומת אש״ נטען: אלפא → בראבו, 600 מ׳'};
+const STREET_HE={'Jamal Abd al-Nasser':'רח׳ ג׳מאל עבד א-נאצר','Sharia Al-Seka':'רח׳ א-סכה','Sharia Al-Bahr':'רח׳ אל-בחר',
+  'Al Sonya St.':'רח׳ א-סוניה','Sharia Al-Quds':'רח׳ אל-קודס','Jalal St.':'רח׳ ג׳לאל','Al Sonya Sq.':'כיכר א-סוניה',
+  'Abo Hmeid RoundAbout':'כיכר אבו חמיד','Shurrab':'רח׳ שוראב','AlSeqaly':'רח׳ א-סקאלי','El Aga':'רח׳ אל-אע׳א'};
+const ROAD_KIND={trunk:'main',primary:'main',secondary:'main',tertiary:'main',residential:'alley',unclassified:'alley',
+  living_street:'alley',service:'court',pedestrian:'court',footway:'court',path:'court',steps:'court'};
+const UNNAMED={alley:'סמטאות',court:'מעברים צרים בין מבנים',main:'רחוב ראשי'};
+const KHAN=buildKhan();
+
+// Real street graph of central Khan Younis (OpenStreetMap), with mock threats placed on it.
+function buildKhan(){
+  const D=window.TIES_AREAS&&window.TIES_AREAS.khanYounis;if(!D)return null;
+  const K=600/D.w;                                   // map units per meter: the area fills the 600-unit-wide map
+  const u=v=>+(v*K).toFixed(1);
+  const roads=D.roads.filter(r=>ROAD_KIND[r.c]);
+  const key=(x,y)=>x+','+y,deg={};
+  roads.forEach(r=>{for(let i=0;i<r.p.length;i+=2){const k=key(r.p[i],r.p[i+1]),end=i===0||i===r.p.length-2;deg[k]=(deg[k]||0)+(end?2:1)}});
+  const byKey={},nd={},ed=[];
+  const node=(x,y)=>{const k=key(x,y);if(!byKey[k]){const id='k'+Object.keys(byKey).length;byKey[k]=nd[id]={id,x:u(x),y:u(y),mx:x,my:y}}return byKey[k]};
+  roads.forEach(r=>{
+    let a=node(r.p[0],r.p[1]),pts=[[r.p[0],r.p[1]]];
+    for(let i=2;i<r.p.length;i+=2){
+      const x=r.p[i],y=r.p[i+1];pts.push([x,y]);
+      if(deg[key(x,y)]<2&&i<r.p.length-2)continue;
+      const b=node(x,y);let len=0;
+      for(let j=1;j<pts.length;j++)len+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);
+      const kind=ROAD_KIND[r.c];
+      if(a!==b)ed.push({id:'e'+ed.length,a:a.id,b:b.id,kind,name:STREET_HE[r.n]||r.n||UNNAMED[kind],len:Math.round(len),pts:pts.map(([px,py])=>[u(px),u(py)])});
+      a=b;pts=[[x,y]];
+    }
+  });
+  // keep the largest connected part, so every pair of points has a route
+  const adj={};ed.forEach(e=>{(adj[e.a]=adj[e.a]||[]).push(e.b);(adj[e.b]=adj[e.b]||[]).push(e.a)});
+  let best=new Set();const seen=new Set();
+  Object.keys(nd).forEach(s=>{if(seen.has(s)||!adj[s])return;const comp=new Set([s]),q=[s];seen.add(s);
+    while(q.length){const v=q.pop();(adj[v]||[]).forEach(w=>{if(!seen.has(w)){seen.add(w);comp.add(w);q.push(w)}})}
+    if(comp.size>best.size)best=comp});
+  const nodesK={};best.forEach(id=>nodesK[id]=nd[id]);
+  const edgesK=ed.filter(e=>best.has(e.a));
+  const near=(mx,my,ok=()=>true)=>Object.values(nodesK).filter(ok).reduce((b,n)=>{const d=Math.hypot(n.mx-mx,n.my-my);return d<b.d?{n,d}:b},{n:null,d:Infinity}).n;
+  const inBox=n=>n.mx>=0&&n.my>=0&&n.mx<=D.w&&n.my<=D.h;
+  // jump house (mock): a passage through the building between two lanes of the northern alleys, on the covered route
+  const ja=near(682,223,inBox),jb=near(694,239,n=>inBox(n)&&n!==ja);
+  const cen=p=>{let x=0,y=0;const n=p.length/2-1;for(let i=0;i<p.length-2;i+=2){x+=p[i];y+=p[i+1]}return [x/n,y/n]};
+  const mid=[(ja.mx+jb.mx)/2,(ja.my+jb.my)/2];
+  const bld=D.buildings.reduce((b,p)=>{const c=cen(p),d=Math.hypot(c[0]-mid[0],c[1]-mid[1]);return d<b.d?{p,c,d}:b},{d:Infinity});
+  const jlen=Math.round(Math.hypot(ja.mx-bld.c[0],ja.my-bld.c[1])+Math.hypot(jb.mx-bld.c[0],jb.my-bld.c[1]));
+  edgesK.push({id:'kjump',a:ja.id,b:jb.id,kind:'building',name:'בית הקפיצה',len:jlen,pts:[[ja.x,ja.y],[u(bld.c[0]),u(bld.c[1])],[jb.x,jb.y]]});
+  const start=near(302,252,inBox),target=near(882,452,inBox);
+  return {D,K,u,nodes:nodesK,edges:edgesK,bld,start:start.id,target:target.id,inBox,
+    windows:[],THREATS:[],FEED:[],labels:{},pick:[],   // filled by finishKhan()
+    MPX:1/K,jump:'kjump',view:`0 0 600 ${Math.round(D.h*K)}`,PLACES:{[start.id]:'אלפא',[target.id]:'בראבו'},
+    title:'מפת גזרה – מרכז חאן יונס (תוואי רחובות אמיתי)',label:'מפת רחובות של מרכז חאן יונס',
+    lead:'ברירת המחדל: מנקודת היערכות אלפא ברח׳ אל-בחר אל מתחם בראבו בקצה רח׳ א-סוניה.'};
+}
+// Threats, windows, intel feed and junction names for Khan Younis. Runs once with the Khan Younis graph active,
+// because it uses the route engine: the threats are placed on the default fast route (A) and covered route (B).
+function finishKhan(){
+  const k=KHAN,u=k.u,mid=e=>e.pts[Math.floor(e.pts.length/2)];
+  S.start=k.start;S.target=k.target;
+  const a=dijkstra(k.start,k.target,edgeTime),aset=new Set(a);
+  const b=dijkstra(k.start,k.target,e=>edgeTime(e)+.05*e.len*KINDS[e.kind].exp+(aset.has(e.id)?3:0));
+  const mainA=a.map(id=>E[id]).filter(e=>e.kind==='main'&&e.len>=30);
+  const snipeE=mainA.slice().sort((x,y)=>y.len-x.len).slice(0,5);
+  k.windows=[];
+  snipeE.forEach((e,c)=>[0,1].forEach(s=>{const p=e.pts,i=Math.min(p.length-2,Math.floor((p.length-1)*(s?.68:.32))),
+    q=p[i],r=p[i+1],t=s?.68:.32,dx=r[0]-q[0],dy=r[1]-q[1],L=Math.hypot(dx,dy)||1,side=s?7:-7;
+    k.windows.push({id:`kw${c}${s}`,edge:e.id,x:+(q[0]+dx*t-dy/L*side).toFixed(1),y:+(q[1]+dy*t+dx/L*side).toFixed(1),p:WIN_P[c*2+s]})}));
+  const barrelE=mainA.reduce((m,e)=>{const p=mid(e),d=Math.hypot(p[0]-u(577),p[1]-u(417));return d<m.d?{e,d}:m},{d:Infinity}).e;
+  const courtB=b.map(id=>E[id]).filter(e=>e.kind==='court');
+  const obsE=courtB.slice(0,2),droneE=b.map(id=>E[id]).filter(e=>e.kind==='alley').slice(0,3);
+  const at=e=>mid(e),sm=snipeE[Math.floor(snipeE.length/2)];
+  const base={snipe:T.snipe,barrel:T.barrel,door:T.door,obs:T.obs,drone:T.drone};
+  const mk=(type,edgesL,[x,y],extra)=>({...base[type],id:'k_'+type,type,edges:edgesL.map(e=>e.id),x:Math.round(x),y:Math.round(y),...extra});
+  k.THREATS=[
+    mk('snipe',snipeE,[at(sm)[0],at(sm)[1]-14],{title:'צליפה וירי נק״ל מחלונות שולטים ברח׳ א-סוניה',
+      why:['צוואר בקבוק: רחוב ראשי ישר ורחב, מבנים רב-קומתיים משני הצדדים ומעט מחסות',
+           'תבנית היסטורית (מדומה): אירועי ירי מחלונות לאורך הציר הראשי בחודש האחרון',
+           'אנומליה בשטח: תריסים שנפתחו במהלך הלילה בקומות העליונות לאורך הציר']}),
+    mk('barrel',[barrelE],[at(barrelE)[0],at(barrelE)[1]+12],{title:'חבית כחולה בשולי הציר הראשי – חשד למטען צד'}),
+    mk('door',[E.kjump],[u(k.bld.c[0]),u(k.bld.c[1])-14],{title:'מטען פתח בבית הקפיצה',
+      why:['מודיעין מוצלב (מדומה): שני מקורות בלתי תלויים ועדכניים מצביעים על הכנת המבנה (88%, לא ודאי לחלוטין)',
+           'אנומליה בשטח: שינוי בפתחי המבנה לעומת תיעוד מלפני יומיים',
+           'צוואר בקבוק: המבנה הוא המעבר בין שתי הסמטאות הצפוניות']}),
+    mk('obs',obsE,at(obsE[0]),{title:'תצפית אויב אפשרית על המעברים הצרים',
+      why:['דיווח יחיד שלא הוצלב עם מקור נוסף','קו ראייה אפשרי מגג גבוה אל המעברים הצרים','אין אירועי עבר מתועדים בנקודה זו']}),
+    mk('drone',droneE,at(droneE[1]||droneE[0]),{title:'פעילות רחפנים מעל הסמטאות',
+      why:['שני זיהויים של רחפן מעל הסמטאות בשעה האחרונה','תבנית היסטורית: שימוש ברחפנים לאיתור כוחות בסמטאות פתוחות','סמטאות צרות וחשופות מלמעלה עם מעט קירוי']})
+  ];
+  // intel feed: the schematic items, reworded for this area and pointed at its threats
+  const RW=[['רחוב יפו','רח׳ א-סוניה'],['בצומת החצרות','בסמטאות הצפוניות'],['על החצרות','על המעברים הצרים'],['הסמטאות הדרומיות','הסמטאות'],['מדרום','מהסמטאות']];
+  k.FEED=SCHEM.FEED.map(([txt,c])=>[RW.reduce((s,[f,r])=>s.split(f).join(r),txt),base[c]?'k_'+c:c]);
+  // junctions offered in the start/target lists, named after the streets that meet there
+  const named=id=>[...new Set((ADJ[id]||[]).filter(e=>e.kind==='main'||STREET_HE[e.name]||Object.values(STREET_HE).includes(e.name)).map(e=>e.name))];
+  k.labels={};const count={};
+  k.pick=Object.values(k.nodes).filter(n=>k.inBox(n)&&((ADJ[n.id]||[]).length>=3||k.PLACES[n.id])).sort((x,y)=>x.mx-y.mx).map(n=>n.id);
+  const namedE=k.edges.filter(e=>Object.values(STREET_HE).includes(e.name));
+  const nearest=n=>namedE.reduce((b,e)=>{const d=Math.min(...e.pts.map(p=>Math.hypot(p[0]-n.x,p[1]-n.y)));return d<b.d?{e,d}:b},{d:Infinity}).e;
+  k.pick.forEach(id=>{const s=named(id);const base=s.length>=2?`צומת ${s.slice(0,2).join(' / ')}`:s.length?`${s[0]} – צומת סמטה`:`סמטאות ליד ${nearest(k.nodes[id]).name}`;
+    count[base]=(count[base]||0)+1;k.labels[id]=base+(count[base]>1||Object.values(k.labels).includes(base)?` ${count[base]}`:'')});
+  k.scen=`תרחיש חאן יונס נטען: אלפא → בראבו, ${airDist()} מ׳ בקו אווירי`;
+}
+function buildAdj(){ADJ={};edges.forEach(e=>{(ADJ[e.a]=ADJ[e.a]||[]).push(e);(ADJ[e.b]=ADJ[e.b]||[]).push(e)})}
+const swapList=(list,items)=>list.splice(0,list.length,...items);
+const swapMap=(map,items)=>{Object.keys(map).forEach(k=>delete map[k]);Object.assign(map,items)};
+function areaDef(){return AREA==='khan'?KHAN:SCHEM}
+function applyArea(id){
+  AREA=id==='khan'&&KHAN?'khan':'schem';
+  const d=areaDef();
+  swapMap(nodes,d.nodes);swapList(edges,d.edges);swapMap(E,Object.fromEntries(d.edges.map(e=>[e.id,e])));
+  swapList(windows,d.windows);swapList(THREATS,d.THREATS);swapList(FEED,d.FEED);swapMap(PLACES,d.PLACES);
+  MPX=d.MPX;JUMP=d.jump;buildAdj();
+  try{localStorage.setItem(AREA_KEY,AREA)}catch(e){}
+}
+function indexThreats(){swapMap(T,Object.fromEntries([...SCHEM.THREATS,...(KHAN?KHAN.THREATS:[])].map(t=>[t.id,t])))}
+// display name of a node: a named place, a named junction (Khan Younis), or the schematic grid position
+function nodeLabel(id){return PLACES[id]?`נקודת ${PLACES[id]}`:AREA==='khan'?(KHAN.labels[id]||'צומת'):`צומת ${id.slice(1).replace('c','-')}`}
+function pickIds(){return AREA==='khan'?KHAN.pick:Object.keys(nodes)}
+/* Satellite background (תצ״א) for Khan Younis: Esri World Imagery tiles as SVG <image>, on by default.
+   Optional network use: hidden when the (simulated) link is down, and if most tiles fail the map falls back to streets. */
+let satFailed=false,satChecked=false;
+const satOn=()=>AREA==='khan'&&!!KHAN&&!P.satOff&&P.online&&!satFailed;
+function satTiles(){
+  const D=KHAN.D,[s,w,n,e]=D.bbox,K=600/D.w,z=17,Z=2**z,lat0=(s+n)/2,kx=Math.cos(lat0*Math.PI/180)*111320,ky=110574;
+  const lx=lon=>(lon+180)/360*Z,ly=lat=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Z};
+  const xl=x=>x/Z*360-180,yl=y=>180/Math.PI*Math.atan(Math.sinh(Math.PI-2*Math.PI*y/Z));
+  let h='';
+  for(let ty=Math.floor(ly(n));ty<=Math.floor(ly(s));ty++)for(let tx=Math.floor(lx(w));tx<=Math.floor(lx(e));tx++){
+    const x0=(xl(tx)-w)*kx*K,x1=(xl(tx+1)-w)*kx*K,y0=(n-yl(ty))*ky*K,y1=(n-yl(ty+1))*ky*K;
+    h+=`<image class="sat" href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(y1-y0).toFixed(1)}" preserveAspectRatio="none"/>`;
+  }
+  return h;
+}
+// if most tiles fail (blocked server or no internet), say so and go back to the plain street map
+function watchTiles(){
+  const imgs=[...svg.querySelectorAll('image.sat')];if(!imgs.length)return;let bad=0,done=0;
+  const fin=()=>{if(++done===imgs.length&&bad>=imgs.length*.5){satFailed=true;render();
+    toast('לא ניתן לטעון תצלום אוויר – מוצגת מפת רחובות. לחצו על ״תצ״א״ כדי לנסות שוב')}};
+  imgs.forEach(i=>{i.addEventListener('load',fin,{once:true});i.addEventListener('error',()=>{bad++;fin()},{once:true})});
+}
+// static part of the Khan Younis map (buildings, streets, jump house, street names), built once per mode (plain / satellite)
+const khanSvg={};
+function khanBase(){
+  const sat=satOn(),key=sat?'sat':'plain';
+  if(khanSvg[key])return khanSvg[key];
+  const k=KHAN,u=k.u,H=+k.view.split(' ')[3];
+  let h=`<rect x="0" y="0" width="600" height="${H}" fill="#0f1513"/>`;
+  // on the photo: darken it a little so routes and markers keep their contrast, and draw buildings as faint outlines
+  if(sat)h+=satTiles()+`<rect x="0" y="0" width="600" height="${H}" fill="#000" opacity=".28"/>`;
+  h+=`<path d="${k.D.buildings.map(p=>'M'+p.map(u).join(' ')+'Z').join('')}" fill="${sat?'none':'#18201c'}" stroke="${sat?'rgba(255,255,255,.22)':'#222c27'}" stroke-width=".6"/>`;
+  const st={court:'stroke="#55625b" stroke-width="2.5" stroke-dasharray="5 4"',alley:'stroke="#323e38" stroke-width="4"',
+    main:'stroke="#3d4943" stroke-width="9"',building:'stroke="#f0b43c" stroke-width="3.5" stroke-dasharray="3 3"'};
+  ['court','alley','main','building'].forEach(kind=>k.edges.filter(e=>e.kind===kind).forEach(e=>{
+    h+=`<polyline points="${e.pts.join(' ')}" fill="none" ${st[kind]} ${sat&&kind!=='building'?'stroke-opacity=".5"':''} stroke-linecap="round" stroke-linejoin="round"/>`}));
+  h+=`<path d="M${k.bld.p.map(u).join(' ')}Z" fill="rgba(240,180,60,.15)" stroke="#f0b43c" stroke-width="1.2"/>`;
+  const c=[u(k.bld.c[0]),u(k.bld.c[1])];
+  h+=`<text x="${c[0]}" y="${c[1]-24}" fill="#f0b43c" font-size="11" text-anchor="middle" paint-order="stroke" stroke="#0f1513" stroke-width="3">בית הקפיצה</text>`;
+  // one label per named street, at the middle of its longest segment inside the map
+  const longest={};
+  k.edges.filter(e=>Object.values(STREET_HE).includes(e.name)).forEach(e=>{const m=e.pts[Math.floor(e.pts.length/2)];
+    if(m[0]>20&&m[0]<580&&m[1]>10&&m[1]<H-10&&(!longest[e.name]||e.len>longest[e.name].len))longest[e.name]=e});
+  Object.values(longest).forEach(e=>{const m=e.pts[Math.floor(e.pts.length/2)];
+    h+=`<text x="${m[0]}" y="${m[1]-8}" fill="#a9b8af" font-size="10" text-anchor="middle" paint-order="stroke" stroke="#0f1513" stroke-width="3">${e.name}</text>`});
+  return khanSvg[key]=h;
+}
+// drawn polyline of a route, following each street's real shape; i offsets the two alternatives apart
+// the flat map draws the two alternatives a few metres apart; spread=false gives the street's own line (3D)
+const routeSpread=i=>(i?-1:1)*(AREA==='khan'?2.5:5);
+function routePts(r,i,spread=true){
+  const off=spread?routeSpread(i):0,out=[];let cur=S.start;
+  r.eids.forEach(id=>{const e=E[id];let p=e.pts||[[nodes[e.a].x,nodes[e.a].y],[nodes[e.b].x,nodes[e.b].y]];
+    if(e.a!==cur)p=p.slice().reverse();cur=e.a===cur?e.b:e.a;
+    (out.length?p.slice(1):p).forEach(q=>out.push({x:q[0],y:q[1]+off}))});
+  return out;
+}
 
 /* ===================== ENGINE ===================== */
 const edgeTime=e=>e.len/KINDS[e.kind].speed;
@@ -385,8 +896,7 @@ function dijkstra(s,g,cost){
     for(const k in dist)if(!done.has(k)&&dist[k]<Infinity&&(u===null||dist[k]<dist[u]))u=k;
     if(u===null||u===g)break;
     done.add(u);
-    for(const e of edges){
-      if(e.a!==u&&e.b!==u)continue;
+    for(const e of ADJ[u]||[]){
       const v=e.a===u?e.b:e.a;if(done.has(v))continue;
       const d=dist[u]+cost(e);
       if(d<dist[v]){dist[v]=d;prev[v]={u,e:e.id}}
@@ -398,27 +908,38 @@ function dijkstra(s,g,cost){
 }
 function pathNodes(s,eids){const out=[s];let cur=s;for(const id of eids){const e=E[id];cur=e.a===cur?e.b:e.a;out.push(cur)}return out}
 
-// probability of a threat materialising on a given route, after mitigations
-function probOf(t,eset,barrels=S.barrels){
-  if(t.id==='barrel')return weight('blueBarrel');
-  if(t.id==='snipe'){
-    const ws=windows.filter(w=>eset.has(w.edge)).sort((a,b)=>b.p-a.p);
-    let keep=1;ws.forEach((w,i)=>{keep*=1-w.p*(i<barrels?COVER_FACTOR:1)});
-    return 1-keep;
-  }
-  if(t.id==='door'&&S.clearing)return t.prob*.1;
+// probability of a threat materialising on a given route, after mitigations.
+// Sniper fire is the combined chance over every dominant window along the route: the exposure of walking a threatened
+// street. Rifle cover is deliberately not modelled (the team's call: on a street with dozens of windows the number of
+// covering rifles barely changes the danger), so the only mitigation left is engineering clearing of the jump house.
+// Field reports on a threat's indicator move its probability: the odds are scaled by how far the indicator's weight
+// moved from its prior. With no reports the factor is 1, so the scenario numbers stay as tuned.
+function byReports(p,k){
+  const v=P.ind[k],v0=PRIORS[k],lr=(v.a/v.b)/(v0.a/v0.b);
+  return p*lr/(1-p+p*lr);
+}
+function baseProb(t,eset){
+  if(ty(t)==='snipe'){let keep=1;windows.forEach(w=>{if(eset.has(w.edge))keep*=1-w.p});return 1-keep}
   return t.prob;
 }
-function coveredWindows(eset){return windows.filter(w=>eset.has(w.edge)).sort((a,b)=>b.p-a.p).slice(0,S.barrels).map(w=>w.id)}
+function probOf(t,eset){
+  if(ty(t)==='barrel')return weight('blueBarrel');   // the barrel probability is the weight itself
+  const p=byReports(baseProb(t,eset),t.ind);
+  return ty(t)==='door'&&S.clearing?p*.1:p;
+}
+const winsOn=eset=>windows.filter(w=>eset.has(w.edge));
 
 function evalRoute(eids,key){
   const eset=new Set(eids);
   let len=0,time=0,exposure=0;
   eids.forEach(id=>{const e=E[id];len+=e.len;time+=edgeTime(e);exposure+=e.len*KINDS[e.kind].exp});
-  const clearingApplies=S.clearing&&eset.has('h02');
+  const clearingApplies=S.clearing&&eset.has(JUMP);
   if(clearingApplies)time+=12;
   const threats=THREATS.filter(t=>t.edges.some(id=>eset.has(id))).map(t=>{
-    const p=probOf(t,eset);return {t,p,risk:t.sev*p*t.conf};
+    const p=probOf(t,eset);
+    // moved: how far reports shifted this threat from the scenario value (barrel keeps its own explanation)
+    const moved=ty(t)==='barrel'?0:byReports(baseProb(t,eset),t.ind)-baseProb(t,eset);
+    return {t,p,moved,risk:t.sev*p*t.conf};
   }).sort((a,b)=>b.risk-a.risk);
   const risk=1-threats.reduce((k,x)=>k*(1-x.risk),1);
   const names=[...new Set(eids.map(id=>E[id].name).filter(n=>n!=='סמטת חיבור'))];
@@ -439,6 +960,30 @@ function lvl(r){return r<.2?['low','נמוך']:r<.45?['mid','בינוני']:['hi
 function confLabel(c){return c>=.75?'ודאות גבוהה':c>=.45?'ודאות בינונית':'ודאות נמוכה'}
 function color(r){return r<.2?'var(--green)':r<.45?'var(--amber)':'var(--red)'}
 const RL=['א׳','ב׳'];
+// Applies new information and remembers when it flips the recommendation the user already had.
+// Returns true on a new flip. User choices (clearing) do not go through here.
+// What step 4 actually shows: the recommended route's index, or -1 when the routes are too close to call.
+const verdict=()=>recommendation().close?-1:bestIdx();
+const verdictName=v=>v<0?'החלופות שקולות':rName(v);
+function withRecoWatch(source,change){
+  const watching=S.step>=3&&S.routes&&S.routes.length>1,before=watching?verdict():0;
+  change();refreshRoutes();
+  if(!watching)return false;
+  const after=verdict();
+  if(after===before)return false;
+  S.alert=S.alert&&S.alert.from===after?null:{from:before,to:after,source};
+  if(S.alert)announce(`ההמלצה השתנתה: ${verdictName(after)}`);
+  return !!S.alert;
+}
+function recoAlert(){
+  const a=S.alert;
+  if(!a||S.step<3||!S.routes)return '';
+  const off=S.step===5&&a.to>=0&&S.chosen!==a.to;
+  return `<div class="recoalert">
+    <p><b>⚠ ההמלצה השתנתה: ${verdictName(a.to)} (קודם: ${verdictName(a.from)})</b><br><span class="small">בעקבות ${a.source}. סיכון מצטבר כעת: ${S.routes.map((r,i)=>`${rName(i)} ${pct(r.risk)}`).join(' · ')}.${off?` הציר שנבחר (${rName(S.chosen)}) אינו המומלץ כעת.`:''}</span></p>
+    <button class="btn" data-act="ackreco">הבנתי</button>
+  </div>`;
+}
 const rName=i=>`חלופה ${RL[i]}`;
 const rKind=(R,i)=>R.length<2?'ציר יחיד':(R[i].time<=R[1-i].time?'ציר מהיר':'ציר עוקף');
 function shownThreatCount(){if(!S.routes)return 0;return new Set(S.routes.flatMap(r=>r.threats.map(x=>x.t.id))).size}
@@ -452,19 +997,44 @@ function recommendation(){
   if(mo)lines.push(`ב${rName(1-bi)}: ${mo.t.title} – הסתברות ${pct(mo.p)}, ${confLabel(mo.t.conf)} (${mo.t.src}).`);
   if(mb)lines.push(`ב${rName(bi)} האיום המרכזי (${mb.t.title}) מבוסס על ${mb.t.src.split(' – ')[0]} וניתן לניהול – סיכון ${lvl(mb.risk)[1]}.`);
   else lines.push(`ב${rName(bi)} לא זוהו איומים רלוונטיים.`);
-  const sn=best.threats.find(x=>x.t.id==='snipe');
-  if(sn&&S.barrels>0){const p0=probOf(sn.t,best.eset,0);lines.push(`הקצאת ${S.barrels} קנים לחיפוי ${Math.min(S.barrels,windows.filter(w=>best.eset.has(w.edge)).length)} החלונות המסוכנים מורידה את סבירות הירי מ-${pct(p0)} ל-${pct(sn.p)}.`)}
-  if(best.threats.some(x=>x.t.id==='door')&&S.clearing)lines.push('זיכוי הנדסי מקדים מנטרל את רוב סיכון המטען בבית הקפיצה, במחיר 12 דקות נוספות.');
+  const sn=best.threats.find(x=>ty(x.t)==='snipe');
+  if(sn){const ws=winsOn(best.eset),hi=ws.filter(w=>w.p>=.2).length;lines.push(`ב${rName(bi)} הכוח חשוף ל-${ws.length} חלונות שולטים${hi?`, מהם ${hi} בסיכון גבוה`:''} – סבירות מצטברת לירי ${pct(sn.p)}. תנועה בדילוגים בין מחסות.`)}
+  if(best.threats.some(x=>ty(x.t)==='door')&&S.clearing)lines.push('זיכוי הנדסי מקדים מנטרל את רוב סיכון המטען בבית הקפיצה, במחיר 12 דקות נוספות.');
   const dt=other.time-best.time;
   lines.push(dt>=0?`${rName(bi)} גם מהירה יותר ב-${fmtMin(dt)} דק׳.`:`${rName(bi)} ארוכה ב-${fmtMin(-dt)} דק׳ – עדיף לזמן את הסיכון היחסי.`);
   return {bi,lines,close};
 }
+// one plain sentence per route, for the decision cards: which way, how long, the main threat and what handles it
+function routeSentence(R,i){
+  const r=R[i],m=r.threats[0],via=r.names.slice(0,2);
+  let s=`דרך ${via.length>1?`${via[0]} ו${via[1]}`:via[0]}, כ-${fmtMin(r.time)} דק׳ תנועה`;
+  if(!m)return s+', ללא איומים מזוהים.';
+  s+=`. האיום המרכזי: ${m.t.title} (${pct(m.p)})`;
+  const k=ty(m.t);
+  if(k==='snipe')s+=` – הכוח חשוף ל-${winsOn(r.eset).length} חלונות שולטים לאורך הציר`;
+  else if(k==='door'&&S.clearing&&r.clearingApplies)s+=', שמנוטרל ברובו בזיכוי הנדסי מקדים';
+  else if(k==='door')s+=' – מומלץ זיכוי הנדסי או ציר אחר';
+  return s+'.';
+}
 
 /* ===================== MAP ===================== */
 const svg=document.getElementById('map');
+let view3d=false;   // 3D terrain view; map3d.js is fetched the first time it is opened
 function latestStatus(tid){for(let i=P.reports.length-1;i>=0;i--){const r=P.reports[i];if(r.th===tid&&!r.demo)return r.st}return null}
+// one footprint (left foot) pointing up (-y), centred on 0,0; mirrored with scale(-1,1) for the right foot
+const FOOT=`<ellipse cx="0" cy="1.6" rx="2.5" ry="4"/><circle cx="1.7" cy="-3.5" r="1.1"/><circle cx=".3" cy="-4.4" r=".9"/><circle cx="-1" cy="-4.1" r=".8"/><circle cx="-2" cy="-3.2" r=".7"/>`;
 function renderMap(){
-  let h=`<rect x="0" y="0" width="600" height="420" fill="#0f1513"/>`;
+  const ad=areaDef();
+  svg.setAttribute('viewBox',ad.view);
+  document.getElementById('maptitle').textContent=ad.title;
+  document.getElementById('mapattr').hidden=AREA!=='khan';
+  document.getElementById('satattr').hidden=!satOn();
+  const sb=document.getElementById('satbtn');sb.hidden=AREA!=='khan';sb.setAttribute('aria-pressed',String(satOn()));
+  sb.innerHTML=`<span aria-hidden="true">🛰</span> תצ״א: ${!P.online?'לא זמין (מנותק)':satFailed?'לא נטען – נסו שוב':satOn()?'מופעל':'כבוי'}`;
+  const as=document.getElementById('areasel');as.value=AREA;as.disabled=S.step>1||!KHAN;
+  let h=`<defs><g id="foot" fill="#f4f7ea" stroke="#0c110f" stroke-width=".35">${FOOT}</g></defs>`;
+  if(AREA==='khan'){h+=khanBase();}else{
+  h+=`<rect x="0" y="0" width="600" height="420" fill="#0f1513"/>`;
   // building blocks
   const ys=[[16,ROWS[0]-14],[ROWS[0]+14,ROWS[1]-16],[ROWS[1]+16,ROWS[2]-14],[ROWS[2]+14,404]];
   ys.forEach(([y1,y2])=>{for(let c=0;c<5;c++){const x1=COLS[c+1]+12,x2=COLS[c]-12;h+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="4" fill="#18201c" stroke="#222c27"/>`}});
@@ -474,94 +1044,298 @@ function renderMap(){
     h+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" ${st} stroke-linecap="round"/>`});
   // jump house & compound
   h+=`<rect x="270" y="68" width="60" height="44" rx="4" fill="rgba(240,180,60,.08)" stroke="#f0b43c" stroke-width="1.5"/>`;
-  h+=`<text x="300" y="40" fill="#f0b43c" font-size="12" text-anchor="middle">בית הקפיצה</text>`;
+  h+=`<text x="300" y="40" fill="#f0b43c" font-size="15" text-anchor="middle">בית הקפיצה</text>`;
   h+=`<rect x="14" y="184" width="52" height="52" rx="5" fill="rgba(239,91,76,.08)" stroke="#ef5b4c" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-  h+=`<text x="508" y="200" fill="#7f8f86" font-size="11" text-anchor="middle">רחוב יפו</text>`;
-  h+=`<text x="404" y="80" fill="#7f8f86" font-size="11" text-anchor="middle">סמטת הדקל · חצרות</text>`;
-  h+=`<text x="404" y="322" fill="#7f8f86" font-size="11" text-anchor="middle">סמטת הגפן</text>`;
+  h+=`<text x="508" y="200" fill="#a9b8af" font-size="14" text-anchor="middle">רחוב יפו</text>`;
+  h+=`<text x="404" y="80" fill="#a9b8af" font-size="14" text-anchor="middle">סמטת הדקל · חצרות</text>`;
+  h+=`<text x="404" y="322" fill="#a9b8af" font-size="14" text-anchor="middle">סמטת הגפן</text>`;
+  }
   // routes
   if(S.routes&&S.step>=3){
     const order=S.routes.map((r,i)=>i).sort((a,b)=>(a===S.sel)-(b===S.sel));
     order.forEach(i=>{const r=S.routes[i],on=i===S.sel||S.chosen===i;
-      const pts=r.nodes.map(n=>`${nodes[n].x},${nodes[n].y + (i?-5:5)}`).join(' ');
-      h+=`<polyline points="${pts}" fill="none" stroke="${i?'#c08cff':'#5aa9ff'}" stroke-width="${on?7:4}" stroke-opacity="${on?1:.45}" stroke-linejoin="round" stroke-linecap="round" ${on?'':'stroke-dasharray="8 6"'}/>`;
-      const mid=nodes[r.nodes[Math.floor(r.nodes.length/2)]];
-      h+=`<g><circle cx="${mid.x}" cy="${mid.y+(i?-5:5)}" r="11" fill="${i?'#c08cff':'#5aa9ff'}"/><text x="${mid.x}" y="${mid.y+(i?-5:5)+4}" font-size="12" font-weight="700" text-anchor="middle" fill="#0c110f">${RL[i]}</text></g>`;
+      const rp=routePts(r,i),pts=rp.map(p=>`${p.x},${p.y}`).join(' '),sw=AREA==='khan'?(on?5:3):(on?7:4);
+      h+=`<polyline points="${pts}" fill="none" stroke="${i?'#c08cff':'#5aa9ff'}" stroke-width="${sw}" stroke-opacity="${on?1:.45}" stroke-linejoin="round" stroke-linecap="round" ${on?'':'stroke-dasharray="8 6"'}/>`;
+      const mid=rp[Math.floor(rp.length/2)];
+      h+=`<g><circle cx="${mid.x}" cy="${mid.y}" r="11" fill="${i?'#c08cff':'#5aa9ff'}"/><text x="${mid.x}" y="${mid.y+5}" font-size="15" font-weight="700" text-anchor="middle" fill="#0c110f">${RL[i]}</text></g>`;
     });
   }
+  // footprint walk layer: filled by drawWalk(), which also runs every animation frame
+  h+=`<g id="walk" pointer-events="none"></g>`;
   // windows + threats
   if(S.step>=2){
-    const cov=S.routes&&S.routes[S.sel]?new Set(coveredWindows(S.routes[S.sel].eset)):new Set();
-    windows.forEach(w=>{const c=w.p>=.2?'#ef5b4c':w.p>=.08?'#f0b43c':'#6d7b74';
-      h+=`<rect x="${w.x-5}" y="${w.y-5}" width="10" height="10" fill="${c}"/>`;
-      if(cov.has(w.id))h+=`<rect x="${w.x-9}" y="${w.y-9}" width="18" height="18" fill="none" stroke="#4cc38a" stroke-width="2"/>`});
+    windows.forEach(w=>{const c=w.p>=.2?'#ef5b4c':w.p>=.08?'#f0b43c':'#8a9890';
+      // shape encodes the level too, so it never depends on colour alone: diamond = high, square = medium, small square = low
+      if(w.p>=.2)h+=`<rect x="${w.x-6}" y="${w.y-6}" width="12" height="12" fill="${c}" transform="rotate(45 ${w.x} ${w.y})"/>`;
+      else if(w.p>=.08)h+=`<rect x="${w.x-5}" y="${w.y-5}" width="10" height="10" fill="${c}"/>`;
+      else h+=`<rect x="${w.x-3}" y="${w.y-3}" width="6" height="6" fill="${c}"/>`});
     THREATS.forEach(t=>{
-      const st=latestStatus(t.id),risk=t.sev*(t.prob??(t.id==='barrel'?weight('blueBarrel'):.5))*t.conf;
-      const fill=st==='clean'?'#4cc38a':st==='bypass'||st==='unchecked'?'#6d7b74':color(risk).replace('var(--red)','#ef5b4c').replace('var(--amber)','#f0b43c').replace('var(--green)','#4cc38a');
+      const st=latestStatus(t.id),risk=t.sev*(ty(t)==='barrel'?weight('blueBarrel'):byReports(t.prob??.5,t.ind))*t.conf;
+      const fill=st==='clean'?'#4cc38a':st==='bypass'||st==='unchecked'?'#8a9890':color(risk).replace('var(--red)','#ef5b4c').replace('var(--amber)','#f0b43c').replace('var(--green)','#4cc38a');
       if(S.focus===t.id&&!reduced)h+=`<circle class="pulse" cx="${t.x}" cy="${t.y}" r="14" fill="none" stroke="#b9c96b" stroke-width="2"/>`;
       if(S.focus===t.id)h+=`<circle cx="${t.x}" cy="${t.y}" r="18" fill="none" stroke="#b9c96b" stroke-width="2"/>`;
-      h+=`<g class="hit" data-threat="${t.id}"><circle cx="${t.x}" cy="${t.y}" r="13" fill="${fill}" stroke="#0c110f" stroke-width="2"/><text x="${t.x}" y="${t.y+5}" font-size="14" font-weight="800" text-anchor="middle" fill="#0c110f">${st==='clean'?'✓':t.g}</text></g>`;
+      h+=`<g class="hit" data-threat="${t.id}"><circle cx="${t.x}" cy="${t.y}" r="13" fill="${fill}" stroke="#0c110f" stroke-width="2"/><text x="${t.x}" y="${t.y+6}" font-size="16" font-weight="800" text-anchor="middle" fill="#0c110f">${st==='clean'?'✓':t.g}</text></g>`;
     });
   }
   // nodes
-  Object.values(nodes).forEach(n=>{
-    h+=`<circle cx="${n.x}" cy="${n.y}" r="4" fill="#5d6b64"/>`;
-    if(S.step===1)h+=`<circle class="hit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="20" fill="transparent"/>`;
+  // (Khan Younis: only the junctions offered in the start/target lists, so the dense street grid stays readable)
+  const big=AREA!=='khan';
+  pickIds().forEach(id=>{const n=nodes[id];
+    h+=`<circle cx="${n.x}" cy="${n.y}" r="${big?4:2.5}" fill="#5d6b64"/>`;
+    if(S.step===1)h+=`<circle class="hit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="${big?20:9}" fill="transparent" aria-hidden="true"/>`;
   });
   // start / target pins
-  const pin=(id,label,col)=>{const n=nodes[id];return `<g pointer-events="none"><circle cx="${n.x}" cy="${n.y}" r="12" fill="${col}" stroke="#0c110f" stroke-width="3"/><rect x="${n.x-26}" y="${n.y+16}" width="52" height="18" rx="9" fill="#0c110f" stroke="${col}"/><text x="${n.x}" y="${n.y+29}" font-size="11" font-weight="700" fill="${col}" text-anchor="middle">${label}</text></g>`};
+  const pin=(id,label,col)=>{const n=nodes[id];return `<g pointer-events="none"><circle cx="${n.x}" cy="${n.y}" r="12" fill="${col}" stroke="#0c110f" stroke-width="3"/><rect x="${n.x-30}" y="${n.y+16}" width="60" height="22" rx="11" fill="#0c110f" stroke="${col}"/><text x="${n.x}" y="${n.y+32}" font-size="14" font-weight="700" fill="${col}" text-anchor="middle">${label}</text></g>`};
   h+=pin(S.start,PLACES[S.start]||'מוצא','#b9c96b');
   h+=pin(S.target,PLACES[S.target]||'יעד','#ef5b4c');
+  // the walking figure sits above everything else; also filled by drawWalk()
+  h+=`<g id="walker" pointer-events="none"></g>`;
   svg.innerHTML=h;
+  render3d();
+  if(satOn()&&!satChecked){satChecked=true;watchTiles()}   // check once per load (or per retry) that the photo arrives
   const d=S.routes&&S.routes[S.sel]?`${S.routes[S.sel].len} מ׳ · ${rName(S.sel)}`:`קו אווירי ${airDist()} מ׳`;
   document.getElementById('mapnote').textContent=d;
+  svg.setAttribute('aria-label',mapLabel());
+  drawWalk();
 }
+/* ===================== FULL SCREEN ===================== */
+// the class fills the window; real full screen is added where the browser allows it (not on iPhone)
+function setFull(on){
+  const w=document.getElementById('mapwrap');
+  w.classList.toggle('full',on);document.body.classList.toggle('mapfull',on);
+  const icon=document.getElementById('fullicon'),name=on?'יציאה ממסך מלא':'מסך מלא';
+  icon.setAttribute('aria-label',name);icon.title=name;
+  document.getElementById('fullbtn').textContent=name;
+  if(on){if(w.requestFullscreen)w.requestFullscreen().catch(()=>{})}
+  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+// leaving with Esc or the browser's own control
+function leaveFull(){if(document.getElementById('mapwrap').classList.contains('full')){setFull(false);renderMap()}}
+document.addEventListener('fullscreenchange',()=>{
+  const w=document.getElementById('mapwrap');
+  w.style.filter=document.fullscreenElement===w?document.documentElement.style.filter:'';
+  if(!document.fullscreenElement)leaveFull();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')leaveFull()});
+
+/* ===================== 3D VIEW ===================== */
+// the same map as data for map3d.js: footprints, streets, routes and markers, in map units
+function scene3d(){
+  const khan=AREA==='khan',pairs=v=>{const out=[];for(let i=0;i<v.length;i+=2)out.push([v[i],v[i+1]]);return out};
+  let buildings=[],depth=420;
+  if(khan){
+    depth=+KHAN.view.split(' ')[3];
+    buildings=KHAN.D.buildings.map(b=>pairs(b.map(KHAN.u)));
+  }else{
+    const ys=[[16,ROWS[0]-14],[ROWS[0]+14,ROWS[1]-16],[ROWS[1]+16,ROWS[2]-14],[ROWS[2]+14,404]];
+    ys.forEach(([y1,y2])=>{for(let c=0;c<5;c++){const x1=COLS[c+1]+12,x2=COLS[c]-12;buildings.push([[x1,y1],[x2,y1],[x2,y2],[x1,y2]])}});
+  }
+  const streets=edges.map(e=>({pts:e.pts||[[nodes[e.a].x,nodes[e.a].y],[nodes[e.b].x,nodes[e.b].y]],
+    w:e.kind==='main'?(khan?8:16):khan?3:6,color:e.kind==='building'?'#8a6a2c':e.kind==='main'?'#4a5a52':'#333f39',name:e.name}));
+  // street signs: the middle of every segment with a real name
+  const plain=['סמטת חיבור',...Object.values(UNNAMED)];
+  const signs=streets.filter(s=>!plain.includes(s.name)).map(s=>{
+    const i=Math.max(1,Math.floor(s.pts.length/2)),a=s.pts[i-1],b=s.pts[i];
+    return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,name:s.name,len:s.pts.reduce((t,p,j)=>j?t+Math.hypot(p[0]-s.pts[j-1][0],p[1]-s.pts[j-1][1]):0,0)};
+  });
+  const shown=S.routes&&S.step>=3?S.routes:[];
+  const routes=shown.map((r,i)=>({pts:routePts(r,i,false).map(p=>[p.x,p.y]),color:i?'#c08cff':'#5aa9ff',on:i===S.sel||S.chosen===i,
+    cards:routeCards(r)}));
+  const pin=(id,label,color)=>({x:nodes[id].x,y:nodes[id].y,label,color});
+  const markers=[pin(S.start,PLACES[S.start]||'מוצא','#b9c96b'),pin(S.target,PLACES[S.target]||'יעד','#ef5b4c')];
+  if(S.step>=2)THREATS.forEach(t=>markers.push({x:t.x,y:t.y,label:t.g,color:'#f0b43c',threat:t.id}));
+  return {key:AREA,width:600,depth,mpu:MPX,buildings,streets,signs,routes,markers,windows:shown.length?windows.map(w=>({id:w.id,x:w.x,y:w.y})):[],label:mapLabel()};
+}
+// the route's threats in the order the force reaches them; from/to are fractions of the route's length
+function routeCards(r){
+  const total=r.eids.reduce((s,id)=>s+E[id].len,0)||1;
+  return r.threats.map(x=>{
+    const t=x.t;let cum=0,from=1,to=0;
+    r.eids.forEach(id=>{const next=cum+E[id].len;if(t.edges.includes(id)){from=Math.min(from,cum/total);to=Math.max(to,next/total)}cum=next});
+    const why=t.why.map(s=>`<li>${s.replace('{w}',ty(t)==='barrel'?pct(weight('blueBarrel')):'')}</li>`).join('');
+    const act=ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act;
+    return {id:t.id,g:t.g,title:t.title,from,to,body:`${lvlChip(x.risk)}
+      <p>הסתברות <b>${pct(x.p)}</b> · ${confLabel(t.conf)} · לפני ${t.fresh} דק׳<br><span class="muted">${t.src}</span></p>
+      <b>למה?</b><ul class="why">${why}</ul><p class="act"><b>היערכות מומלצת:</b> ${act}</p>`};
+  }).sort((a,b)=>a.from-b.from);
+}
+let loading3d=false;
+function render3d(){
+  const box=document.getElementById('map3d'),flat=document.getElementById('mapstage');
+  document.getElementById('view3d').setAttribute('aria-pressed',String(view3d));
+  const ready=view3d&&!!window.TIES3D;
+  box.hidden=!ready;flat.hidden=ready;
+  const fail=msg=>{view3d=false;box.hidden=true;flat.hidden=false;document.getElementById('view3d').setAttribute('aria-pressed','false');toast(msg)};
+  if(ready){if(!TIES3D.show(box,scene3d()))fail('המכשיר לא תומך בתלת־ממד – נשארים במפה')}
+  else if(view3d&&!loading3d){
+    loading3d=true;
+    const js=document.createElement('script');js.src='map3d.js';
+    js.onload=()=>{loading3d=false;renderMap()};
+    js.onerror=()=>{loading3d=false;js.remove();fail('התלת־ממד לא נטען – נשארים במפה')};
+    document.head.appendChild(js);
+  }
+}
+
+// text alternative for the map: the same facts the drawing shows
+function mapLabel(){
+  const nm=id=>PLACES[id]||nodeLabel(id);
+  let s=`${areaDef().label}. מוצא: ${nm(S.start)}. יעד: ${nm(S.target)}. קו אווירי ${airDist()} מטר.`;
+  if(S.routes&&S.step>=3){
+    s+=' '+S.routes.map((r,i)=>`${rName(i)}: ${r.len} מטר, כ-${fmtMin(r.time)} דקות, ${r.threats.length?'איומים: '+r.threats.map(x=>x.t.title).join(', '):'ללא איומים'}.`).join(' ');
+    if(S.chosen!=null)s+=` נבחרה ${rName(S.chosen)}.`;
+  }
+  return s;
+}
+
+/* ===================== WALK SIMULATION ===================== */
+// footprints every STEP_GAP map units along the drawn route line, alternating left/right
+const STEP_GAP=20, STEP_SIDE=6, FOOT_SCALE=2.3;
+function walkSteps(r,i){
+  const pts=routePts(r,i);
+  const out=[];let carry=STEP_GAP/2,k=0;
+  for(let s=0;s<pts.length-1;s++){
+    const A=pts[s],B=pts[s+1],dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);
+    const ux=dx/len,uy=dy/len,a=Math.atan2(dy,dx)*180/Math.PI+90;
+    let d=carry;
+    for(;d<=len;d+=STEP_GAP){
+      const side=k%2?-1:1;  // 1 = left foot (offset to the walker's left), -1 = right foot
+      out.push({x:A.x+ux*d+uy*STEP_SIDE*side,y:A.y+uy*d-ux*STEP_SIDE*side,a,side});
+      k++;
+    }
+    carry=d-len;  // distance into the next segment where the next step lands
+  }
+  return out;
+}
+const walkScale=()=>(AREA==='khan'?.75:1)*Math.min(1.7,Math.max(1,460/(svg.clientWidth||460)));
+function walkProgress(){if(!S.walk)return 0;if(reduced)return 1;return Math.min(1,(performance.now()-S.walk.t0)/S.walk.dur)}
+function walkStatus(){const p=walkProgress();return p>=1?'הכוח הגיע ליעד':`בתנועה… ${Math.round(p*100)}%`}
+// position at fraction p of the route, and the part of the route already walked
+function walkedPath(pts,p){
+  const seg=pts.slice(1).map((B,k)=>Math.hypot(B.x-pts[k].x,B.y-pts[k].y));
+  let left=p*seg.reduce((a,b)=>a+b,0);
+  const done=[pts[0]];
+  for(let k=0;k<seg.length;k++){
+    if(left<seg[k]){const A=pts[k],B=pts[k+1],f=left/seg[k];done.push({x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f});break}
+    left-=seg[k];done.push(pts[k+1]);
+  }
+  return {done,at:done[done.length-1]};
+}
+const near=(a,b,d)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
+// effects around the walker while moving: sight lines from nearby windows and pulsing threats
+function walkEffects(r,at){
+  const k=walkScale();
+  let under='',over='';
+  windows.forEach(w=>{
+    if(!r.eset.has(w.edge)||w.p<.08||!near(w,at,70*k))return;
+    const c='#ef5b4c';
+    under+=`<polygon points="${w.x},${w.y} ${at.x-14*k},${at.y} ${at.x+14*k},${at.y}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".6"/>`;
+  });
+  const t=(performance.now()%900)/900;
+  r.threats.forEach(x=>{if(near(x.t,at,60*k))over+=`<circle cx="${x.t.x}" cy="${x.t.y}" r="${(14+t*16*k).toFixed(1)}" fill="none" stroke="#ef5b4c" stroke-width="3" opacity="${(1-t).toFixed(2)}"/>`});
+  return {under,over};
+}
+function walkerFigure(at,moving){
+  const k=walkScale(),bob=moving?Math.abs(Math.sin(performance.now()/110))*3:0;
+  return `<g transform="translate(${at.x.toFixed(1)},${at.y.toFixed(1)}) scale(${(1.35*k).toFixed(2)})">`+
+    `<ellipse cy="1.5" rx="9" ry="4" fill="#000" opacity=".45"/>`+
+    `<g transform="translate(0,${(-bob).toFixed(1)})" fill="#b9c96b" stroke="#0c110f" stroke-width="2">`+
+    `<path d="M-7 0 L-5 -16 Q0 -20 5 -16 L7 0 L2 0 L0 -7 L-2 0 Z"/><circle cx="0" cy="-24" r="6"/></g></g>`;
+}
+function drawWalk(){
+  const g=document.getElementById('walk'),fig=document.getElementById('walker');if(!g||!fig)return;
+  if(!S.walk||S.step!==5){g.innerHTML='';fig.innerHTML='';window.TIES3D&&TIES3D.walker(null);return}
+  const steps=S.walk.steps,p=walkProgress(),n=Math.max(1,Math.ceil(p*steps.length));
+  const r=S.routes[S.chosen],{done,at}=walkedPath(routePts(r,S.chosen),p),moving=p<1;
+  const fx=moving?walkEffects(r,at):{under:'',over:''};
+  let h=`<polyline points="${done.map(q=>`${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}" fill="none" stroke="#f4f7ea" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+fx.under;
+  const fk=AREA==='khan'?.65:1;
+  for(let k=0;k<n;k++){
+    const s=steps[k],op=Math.max(.3,1-(n-1-k)*.08);
+    h+=`<use href="#foot" transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) rotate(${s.a.toFixed(0)}) scale(${(s.side*FOOT_SCALE*fk).toFixed(2)},${(FOOT_SCALE*fk).toFixed(2)})" opacity="${op.toFixed(2)}"/>`;
+  }
+  g.innerHTML=h;
+  fig.innerHTML=fx.over+walkerFigure(at,moving);
+  if(view3d&&window.TIES3D)TIES3D.walker(at&&{x:at.x,y:at.y-routeSpread(S.chosen)});
+  const st=walkStatus(),note=document.getElementById('walknote');
+  if(note&&note.textContent!==st)note.textContent=st;
+  const mn=document.getElementById('mapnote'),mt=`${S.routes[S.chosen].len} מ׳ · ${rName(S.chosen)} · ${st}`;
+  if(mn.textContent!==mt)mn.textContent=mt;
+  // announce once, on arrival (not every frame, which would flood a screen reader)
+  if(p>=1&&!S.walk.said){S.walk.said=true;announce('סימולציית התנועה הסתיימה. הכוח הגיע ליעד.')}
+}
+function announce(msg){const a=document.getElementById('announce');a.textContent='';setTimeout(()=>{a.textContent=msg},50)}
+function startWalk(){
+  const r=S.routes[S.chosen];
+  cancelAnimationFrame(S.raf);
+  // one second per minute of estimated movement, clamped to 4–12 s
+  S.walk={t0:performance.now(),dur:Math.min(12,Math.max(4,r.time))*1000,steps:walkSteps(r,S.chosen),said:false};
+  if(reduced)return;
+  const loop=()=>{drawWalk();if(walkProgress()<1)S.raf=requestAnimationFrame(loop)};
+  S.raf=requestAnimationFrame(loop);
+}
+function stopWalk(){cancelAnimationFrame(S.raf);S.walk=null}
 function airDist(){const a=nodes[S.start],b=nodes[S.target];return Math.round(Math.hypot(a.x-b.x,a.y-b.y)*MPX)}
 
 /* ===================== PANEL ===================== */
 const panel=document.getElementById('panel');
-function lvlChip(r){const [c,t]=lvl(r);return `<span class="lvl ${c}">${c==='high'?'▲':c==='mid'?'◆':'●'} סיכון ${t} · ${pct(r)}</span>`}
+function lvlChip(r){const [c,t]=lvl(r);return `<span class="lvl ${c}"><span aria-hidden="true">${c==='high'?'▲':c==='mid'?'◆':'●'}</span> סיכון ${t} · ${pct(r)}</span>`}
+// screen-reader prefix for a step heading; sighted users see it in the line above the progress bar
+const sh=n=>`<span class="sr-only">שלב ${dispStep(n)} מתוך ${STEPS.length}: </span>`;
+// a folded section for secondary detail; its open state survives re-renders via S.open
+const det=(k,title,body)=>`<details class="card more" data-k="${k}" ${S.open[k]?'open':''}><summary id="sum-${k}">${title}</summary><div class="more-in">${body}</div></details>`;
 function renderStepper(){
-  document.getElementById('stepper').innerHTML=STEPS.map((s,i)=>{const n=i+1,c=n<S.step?'done':n===S.step?'cur':'';
-    return `<li class="${c}" ${n===S.step?'aria-current="step"':''}><span class="n">${n<S.step?'✓':n}</span><span class="lbl">${s}</span></li>`}).join('');
+  const cur=dispStep(S.step);
+  document.getElementById('stepnow').innerHTML=`שלב ${cur} מתוך ${STEPS.length}: <b>${STEPS[cur-1]}</b>`;
+  document.getElementById('stepper').innerHTML=STEPS.map((s,i)=>{const n=i+1,c=n<cur?'done':n===cur?'cur':'';
+    return `<li class="${c}" ${n===cur?'aria-current="step"':''}><span class="n" aria-hidden="true">${n<cur?'✓':n}</span><span class="lbl">${n<cur?'<span class="sr-only">הושלם: </span>':''}${s}</span></li>`}).join('');
 }
 function renderPanel(){
-  const f=[null,step1,step2,step3,step4,step5][S.step];
-  panel.innerHTML=f();
+  const f=[null,step1,step2,null,step4,step5][S.step];
+  // keep keyboard focus across re-renders: remember the focused control, restore it afterwards
+  const ae=document.activeElement,inPanel=ae&&panel.contains(ae)&&ae!==panel;
+  const sig=inPanel?{act:ae.dataset.act,v:ae.dataset.v,th:ae.dataset.th,id:ae.id}:null;
+  panel.innerHTML=recoAlert()+f();
+  if(sig&&(sig.act||sig.id)){
+    const q=sig.id?'#'+sig.id:`[data-act="${sig.act}"]`+(sig.v!=null?`[data-v="${sig.v}"]`:'')+(sig.th?`[data-th="${sig.th}"]`:'');
+    const el=sig.id?panel.querySelector(q):[...panel.querySelectorAll(q)].find(x=>/^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(x.tagName));
+    if(el&&!el.disabled)el.focus({preventScroll:true});
+  }
 }
 function step1(){
-  const lab=id=>PLACES[id]?`נקודת ${PLACES[id]}`:`צומת ${id.slice(1).replace('c','-')}`;
-  return `<div class="card">
-    <h2>שלב 1 · דקירת מרחב הפעולה</h2>
-    <p class="lead">בחר מה לסמן ולחץ על צומת במפה. ברירת המחדל היא תרחיש ״חומת אש״: מנקודת היערכות אלפא אל מתחם בראבו.</p>
+  const lab=nodeLabel;
+  const opts=sel=>[...new Set([...pickIds(),S.start,S.target])].map(id=>`<option value="${id}" ${id===sel?'selected':''}>${lab(id)}</option>`).join('');
+  const same=S.start===S.target;
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(1)}לאן נעים?</h2>
+    <div class="route-line"><span>${lab(S.start)}</span><span aria-hidden="true">←</span><span class="sr-only">אל</span><span>${lab(S.target)}</span></div>
+    <p class="lead" style="margin:0">${airDist()} מ׳ בקו אווירי · מחלקת חי״ר, כוח מצומצם</p>
+    ${same?'<p class="msg" role="alert">נקודת המוצא והיעד זהות. יש לבחור יעד אחר כדי להמשיך.</p>':''}
+    <button class="btn primary big" data-act="go2" ${same?'disabled':''}>חשב צירים</button>
   </div>
-  <div class="card" style="display:grid;gap:12px">
-    <div class="seg" role="group" aria-label="מה לסמן">
-      <button data-act="mode" data-v="start" aria-pressed="${S.mode==='start'}">📍 נקודת מוצא</button>
-      <button data-act="mode" data-v="target" aria-pressed="${S.mode==='target'}">🎯 יעד</button>
-    </div>
-    <dl class="kv">
-      <dt>מוצא</dt><dd>${lab(S.start)}</dd>
-      <dt>יעד</dt><dd>${lab(S.target)}</dd>
-      <dt>מרחק אווירי</dt><dd>${airDist()} מ׳</dd>
-      <dt>הכוח</dt><dd>מחלקת חי״ר, כוח מצומצם</dd>
-    </dl>
-    <div class="row">
-      <button class="btn primary" data-act="go2" ${S.start===S.target?'disabled':''}>שלח לעיבוד מודיעיני ←</button>
-      <button class="btn ghost" data-act="scenario">טען את תרחיש ״חומת אש״</button>
-    </div>
-  </div>`;
+  ${det('pts','שינוי מוצא או יעד',`
+    <label class="field"><span>נקודת מוצא</span><select data-act="pickstart">${opts(S.start)}</select></label>
+    <label class="field"><span>יעד</span><select data-act="picktarget">${opts(S.target)}</select></label>
+    <div><div class="small muted" id="modelbl" style="margin-bottom:4px">או לחיצה על צומת במפה מסמנת:</div>
+    <div class="seg" role="group" aria-labelledby="modelbl">
+      <button data-act="mode" data-v="start" aria-pressed="${S.mode==='start'}">נקודת מוצא</button>
+      <button data-act="mode" data-v="target" aria-pressed="${S.mode==='target'}">יעד</button>
+    </div></div>
+    <button class="btn ghost" data-act="scenario">${AREA==='khan'?'חזרה לנקודות ברירת המחדל (אלפא ← בראבו)':'חזרה לתרחיש ״חומת אש״ (אלפא ← בראבו)'}</button>`)}`;
 }
 function step2(){
   const seen=FEED.slice(0,S.ingest);
   const cnt={n:0,o:0,x:0,keep:0};seen.forEach(([,c])=>{if(CAT_LABEL[c])cnt[c]++;else cnt.keep++});
   const done=S.ingest>=FEED.length;
   const fused=done?new Set(FEED.filter(([,c])=>!CAT_LABEL[c]).map(([,c])=>c)).size:0;
-  return `<div class="card">
-    <h2>שלב 2 · איסוף, עיבוד וניתוח (אד״ן)</h2>
-    <p class="lead">המערכת קולטת ידיעות טריות, מסננת רעש, ידיעות מחוץ לתא השטח וידיעות שפג תוקפן, ומאחדת את השאר לאיומים.</p>
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(2)}${done?'הצירים מוכנים':'מעבד מודיעין…'}</h2>
+    <p class="lead" style="margin:0">${done?`${FEED.length} ידיעות נבדקו. ${cnt.keep} רלוונטיות אוחדו ל-${fused} איומים, והשאר סוננו.`:`נקלטו ${seen.length} מתוך ${FEED.length} ידיעות`}</p>
+    <div class="prog" aria-hidden="true"><i style="width:${pct(seen.length/FEED.length)}"></i></div>
+    ${done?`${S.routes.length?'':'<p class="msg" role="alert">לא נמצא ציר בין הנקודות שנבחרו.</p>'}
+      <button class="btn primary big" data-act="go3" ${S.routes.length?'':'disabled'}>הצג חלופות</button>
+      <button class="btn ghost" data-act="restart">חזור</button>`:''}
   </div>
-  <div class="card" style="display:grid;gap:12px">
+  ${det('feed','פירוט הסינון',`
     <div class="counters">
       <div class="counter"><b>${seen.length}</b><span>ידיעות נקלטו</span></div>
       <div class="counter"><b>${cnt.n}</b><span>רעש / כפולות</span></div>
@@ -570,94 +1344,120 @@ function step2(){
       <div class="counter"><b style="color:var(--accent)">${cnt.keep}</b><span>רלוונטיות</span></div>
       <div class="counter"><b style="color:var(--accent)">${done?fused:'…'}</b><span>איומים מאוחדים</span></div>
     </div>
-    <ul class="feed" aria-live="polite">${seen.slice().reverse().map(([txt,c])=>`<li class="${CAT_LABEL[c]?'drop':''}"><span>${txt}</span><span class="tag ${CAT_LABEL[c]?'':'keep'}">${CAT_LABEL[c]||'→ '+T[c].title.split(' ')[0]}</span></li>`).join('')}</ul>
-    ${done?`<p class="small muted" style="margin:0">מנוע המסלולים הפיק ${S.routes.length} חלופות ציר. ${S.routes.length?'הן מועברות לאישור קמ״ן לפני הפצה למפקד.':''}</p>
-      <div class="row"><button class="btn primary" data-act="go3" ${S.routes.length?'':'disabled'}>העבר לאישור קמ״ן ←</button><button class="btn ghost" data-act="restart">חזור</button></div>`:''}
-  </div>`;
+    <ul class="feed" aria-label="ידיעות שנקלטו">${seen.slice().reverse().map(([txt,c])=>`<li class="${CAT_LABEL[c]?'drop':''}"><span>${txt}</span><span class="tag ${CAT_LABEL[c]?'':'keep'}">${CAT_LABEL[c]||'→ '+T[c].title.split(' ')[0]}</span></li>`).join('')}</ul>`)}`;
 }
-function step3(){
-  return `<div class="card">
-    <h2>שלב 3 · Gate מבצעי – אישור קמ״ן</h2>
-    <p class="lead">Human-in-the-Loop: החלופות והערכת הסיכונים נבדקות על ידי קמ״ן היחידה לפני שהן מגיעות לטאבלט של המפקד.</p>
-  </div>
-  <div class="gate" style="display:grid;gap:10px">
-    <div class="row" style="justify-content:space-between"><b>⏳ ממתין לאישור קמ״ן</b><span class="small muted">${shownThreatCount()} איומים על הצירים · ${FEED.length} ידיעות נבדקו</span></div>
-    ${S.routes.map((r,i)=>`<div class="rsum ${r.key}"><div class="grow"><b>${rName(i)} – ${rKind(S.routes,i)}</b><div class="small muted">${r.names.join(' · ')} · ${r.len} מ׳ · ~${fmtMin(r.time)} דק׳</div></div>${lvlChip(r.risk)}</div>`).join('')}
-    <div class="row">
-      <button class="btn primary" data-act="approve">✓ אשר והפץ לכוח (סימולציית קמ״ן)</button>
-      <button class="btn ghost" data-act="restart">החזר לתיקון</button>
-    </div>
-  </div>`;
-}
+// information older than this (minutes) is tagged as stale
+const STALE_MIN=30;
+const isStale=t=>t.fresh>STALE_MIN;
+const staleTag=t=>isStale(t)?`<span class="tag stale">מידע ישן · לפני ${t.fresh} דק׳</span>`:'';
 function threatCard(x,r){
-  const t=x.t,w=t.id==='barrel'?pct(weight('blueBarrel')):'';
+  const t=x.t,w=ty(t)==='barrel'?pct(weight('blueBarrel')):'';
   return `<div class="threat ${S.focus===t.id?'focus':''}" data-act="focus" data-v="${t.id}">
     <div class="th"><h4>${t.title}</h4>${lvlChip(x.risk)}</div>
+    ${staleTag(t)}
+    ${det('t-'+t.id,'למה? ופרטים נוספים',`
+    <button class="btn ghost" style="min-height:44px;margin-top:8px" data-act="focus" data-v="${t.id}" aria-pressed="${S.focus===t.id}">סמן איום זה במפה</button>
     <div class="meters">
-      <div class="meter"><span>הסתברות</span><b>${pct(x.p)}</b><div class="bar"><i style="width:${pct(x.p)};background:${color(x.p)}"></i></div></div>
-      <div class="meter"><span>אמינות המקור</span><b>${confLabel(t.conf).replace('ודאות ','')}</b><div class="bar"><i style="width:${pct(t.conf)};background:var(--accent)"></i></div></div>
-      <div class="meter"><span>עדכניות</span><b>לפני ${t.fresh} דק׳</b><div class="bar"><i style="width:${Math.max(8,100-t.fresh)}%;background:var(--muted)"></i></div></div>
+      <div class="meter"><span>הסתברות</span><b>${pct(x.p)}</b><div class="bar" aria-hidden="true"><i style="width:${pct(x.p)};background:${color(x.p)}"></i></div></div>
+      <div class="meter"><span>אמינות המקור</span><b>${confLabel(t.conf).replace('ודאות ','')}</b><div class="bar" aria-hidden="true"><i style="width:${pct(t.conf)};background:var(--accent)"></i></div></div>
+      <div class="meter"><span>עדכניות</span><b>לפני ${t.fresh} דק׳</b><div class="bar" aria-hidden="true"><i style="width:${Math.max(8,100-t.fresh)}%;background:var(--muted)"></i></div></div>
     </div>
     <div class="small muted" style="margin-bottom:6px">חוזק מקור: ${t.src}</div>
+    ${Math.abs(x.moved)>=.01?`<p class="small muted">דיווחי שטח ${x.moved>0?'העלו':'הורידו'} את ההסתברות ב-${Math.round(Math.abs(x.moved)*100)} נקודות.</p>`:''}
     <b class="small">למה?</b>
     <ul class="why">${t.why.map(s=>`<li>${s.replace('{w}',w)}</li>`).join('')}</ul>
-    <p class="act"><b>היערכות מומלצת:</b> ${t.id==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act}</p>
+    <p class="act"><b>היערכות מומלצת:</b> ${ty(t)==='door'&&S.clearing&&r.clearingApplies?'זיכוי הנדסי מקדים נכלל בתכנון (+12 דק׳).':t.act}</p>`)}
   </div>`;
 }
 function step4(){
   const R=S.routes,rec=recommendation(),bi=rec.bi;
-  const hasSnipe=R.some(r=>r.threats.some(x=>x.t.id==='snipe')),hasDoor=R.some(r=>r.eset.has('h02'));
+  const hasSnipe=R.some(r=>r.threats.some(x=>ty(x.t)==='snipe')),hasDoor=R.some(r=>r.eset.has(JUMP));
   const main=r=>r.threats[0];
   const cell=(i,html)=>`<td class="${i===bi&&R.length>1?'best':''}">${html}</td>`;
-  const sel=R[S.sel];
-  return `<div class="card">
-    <h2>שלב 4 · השוואת חלופות והחלטה</h2>
-    <p class="lead">שעון ההחלטה רץ מרגע ההפצה: <b id="clock">0:00</b> (יעד: פחות מ-5 דקות)</p>
+  const sel=R[S.sel],best=R[bi],oi=1-bi;
+  const title=R.length<2?'ציר יחיד':rec.close?'החלופות שקולות':`מומלץ: ${rName(bi)}`;
+  // one card per route, the recommended one first: name, big facts, one sentence, and its own choose button
+  const card=i=>{const r=R[i],isRec=i===bi&&R.length>1&&!rec.close;
+    return `<div class="rbig ${r.key} ${isRec?'rec':''}" role="group" aria-labelledby="rn-${i}">
+      <div class="rhead"><b class="rname" id="rn-${i}">${rName(i)} – ${rKind(R,i)}</b>${isRec?'<span class="tag keep">מומלץ</span>':''}</div>
+      <div class="rfacts"><span class="fact"><b>${fmtMin(r.time)}</b> דק׳</span><span class="fact"><b>${r.len}</b> מ׳</span>${lvlChip(r.risk)}</div>
+      <p class="rsent">${routeSentence(R,i)}</p>
+      <button class="btn big ${isRec||R.length<2?'primary':''}" data-act="choose" data-v="${i}">בחר ב${rName(i)}</button>
+    </div>`};
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(4)}${title}</h2>
+    ${card(bi)}${R.length>1?card(oi):''}
+    <p class="small muted" style="margin:0">שעון החלטה: <b id="clock">0:00</b> (יעד: עד 5 דקות)</p>
   </div>
-  ${(hasSnipe||hasDoor)?`<div class="card resources">
-    <b>משאבים ומיטיגציה</b>
-    ${hasSnipe?`<label class="slider"><span>קנים זמינים לחיפוי</span><input type="range" min="0" max="8" value="${S.barrels}" data-act="barrels" aria-label="קנים זמינים לחיפוי"><b style="min-width:2ch">${S.barrels}</b></label>`:''}
+  ${hasDoor?`<div class="card resources">
+    <h3 class="hd">משאב שמשנה את ההמלצה</h3>
     ${hasDoor?`<label class="check"><input type="checkbox" data-act="clearing" ${S.clearing?'checked':''}> זיכוי הנדסי מקדים לבית הקפיצה (+12 דק׳)</label>`:''}
   </div>`:''}
-  <div class="reco" aria-live="polite">
-    <h3>${R.length>1?(rec.close?'⚖ החלופות שקולות – ':'✅ המלצת TIES: ')+rName(bi)+' ('+rKind(R,bi)+')':'ציר יחיד'}</h3>
-    <ul>${rec.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
-  </div>
-  <div class="card table-wrap">
-    <table class="matrix">
-      <thead><tr><th>פרמטר</th>${R.map((r,i)=>`<th class="${r.key}">${rName(i)}<br><span class="muted small">${r.names.join(' · ')}</span></th>`).join('')}</tr></thead>
+  ${det('rec','למה TIES ממליצה כך',`<ul class="reco-list">${rec.lines.map(l=>`<li>${l}</li>`).join('')}</ul>`)}
+  ${det('cmp','השוואה מלאה בין החלופות',`<div class="table-wrap">
+    <table class="matrix"><caption class="sr-only">השוואת החלופות לפי פרמטר</caption>
+      <thead><tr><th scope="col">פרמטר</th>${R.map((r,i)=>`<th scope="col" class="${r.key}">${rName(i)}<br><span class="muted small">${r.names.join(' · ')}</span></th>`).join('')}</tr></thead>
       <tbody>
-        <tr><th>זמן תנועה משוער</th>${R.map((r,i)=>cell(i,`${fmtMin(r.time)} דק׳ · ${r.len} מ׳`)).join('')}</tr>
-        <tr><th>איום מרכזי</th>${R.map((r,i)=>cell(i,main(r)?`${main(r).t.title} (${pct(main(r).p)})`:'לא זוהה')).join('')}</tr>
-        <tr><th>חוזק ואמינות המקור</th>${R.map((r,i)=>cell(i,main(r)?`${main(r).t.src}`:'—')).join('')}</tr>
-        <tr><th>סיכון מצטבר</th>${R.map((r,i)=>cell(i,lvlChip(r.risk))).join('')}</tr>
-        <tr><th>המלצת TIES</th>${R.map((r,i)=>cell(i,R.length<2?'—':i===bi?'✅ מומלץ':'❌ לא מומלץ')).join('')}</tr>
+        <tr><th scope="row">זמן תנועה משוער</th>${R.map((r,i)=>cell(i,`${fmtMin(r.time)} דק׳ · ${r.len} מ׳`)).join('')}</tr>
+        <tr><th scope="row">איום מרכזי</th>${R.map((r,i)=>cell(i,main(r)?`${main(r).t.title} (${pct(main(r).p)})`:'לא זוהה')).join('')}</tr>
+        <tr><th scope="row">חוזק ואמינות המקור</th>${R.map((r,i)=>cell(i,main(r)?`${main(r).t.src}`:'—')).join('')}</tr>
+        <tr><th scope="row">סיכון מצטבר</th>${R.map((r,i)=>cell(i,lvlChip(r.risk))).join('')}</tr>
+        <tr><th scope="row">המלצת TIES</th>${R.map((r,i)=>cell(i,R.length<2?'—':i===bi?'מומלץ':'לא מומלץ')).join('')}</tr>
       </tbody>
     </table>
-  </div>
-  <div class="card xcard">
-    <b>כרטיסיית הסברתיות</b>
-    ${R.length>1?`<div class="rtabs">${R.map((r,i)=>`<button class="${r.key}" data-act="sel" data-v="${i}" aria-pressed="${i===S.sel}">${rName(i)}</button>`).join('')}</div>`:''}
+  </div>`)}
+  ${det('why','למה? פירוט האיומים בכל ציר'+(sel.threats.some(x=>isStale(x.t))?' <span class="tag stale">יש מידע ישן</span>':''),`<div class="xcard">
+    ${R.length>1?`<div class="rtabs" role="group" aria-label="הצג איומים של">${R.map((r,i)=>`<button class="${r.key}" data-act="sel" data-v="${i}" aria-pressed="${i===S.sel}">${rName(i)}</button>`).join('')}</div>`:''}
     ${sel.threats.length?sel.threats.map(x=>threatCard(x,sel)).join(''):'<p class="muted">לא זוהו איומים על ציר זה.</p>'}
-  </div>
-  <div class="choose">${R.map((r,i)=>`<button class="btn ${i===bi?'primary':''}" data-act="choose" data-v="${i}">בחר ב${rName(i)}</button>`).join('')}</div>`;
+  </div>`)}`;
 }
 function step5(){
   const r=S.routes[S.chosen];
   const items=[...r.threats.map(x=>({id:x.t.id,title:x.t.title})),{id:'route',title:'המקטע כולו – '+r.names.join(' · ')}];
   const mine=P.reports.filter(x=>x.mission===S.missionId);
   const last=id=>{for(let i=mine.length-1;i>=0;i--)if(mine[i].th===id)return mine[i].st;return null};
-  return `<div class="card">
-    <h2>שלב 5 · משוב שטח בלחיצה אחת</h2>
-    <p class="lead">${rName(S.chosen)} נבחרה תוך ${S.decisionSec} שניות. בסיום כל מקטע – לחיצה אחת מעדכנת את תמונת המצב.</p>
+  return `<div class="card bluf">
+    <h2 id="steph" tabindex="-1">${sh(5)}דווח מהשטח</h2>
+    <p class="lead" style="margin:0">בסיום המקטע – לחיצה אחת לכל איום. ${rName(S.chosen)} נבחרה תוך ${S.decisionSec} שניות.</p>
   </div>
-  ${!S.trustAsked?`<div class="trust"><span>הנימוקים של TIES היו מובנים ומספקים להחלטה?</span><button class="btn" data-act="trust" data-v="1">כן</button><button class="btn ghost" data-act="trust" data-v="0">לא</button></div>`:''}
-  ${items.map(it=>`<div class="fbitem"><h4><span>${it.title}</span>${last(it.id)?`<span class="tag keep">${FBK[last(it.id)].label}</span>`:''}</h4>
-    <div class="fbbtns">${FB.map(f=>`<button class="${f.k} ${last(it.id)===f.k?'on':''}" data-act="fb" data-th="${it.id}" data-v="${f.k}"><span class="ic">${f.ic}</span>${f.label}</button>`).join('')}</div></div>`).join('')}
-  <div class="card">
-    <b>דיווחים במשימה</b>
-    ${mine.length?`<ul class="log" style="margin-top:8px">${mine.slice().reverse().map(x=>`<li><span>${x.th==='route'?'המקטע כולו':T[x.th].title} – <b>${FBK[x.st].label}</b></span><span class="muted">${x.sec!=null?x.sec+' ש׳':''} ${x.synced?'· סונכרן':'· בתור'}</span></li>`).join('')}</ul>`:'<p class="muted small" style="margin:6px 0 0">עדיין אין דיווחים.</p>'}
-    <div class="row" style="margin-top:12px"><button class="btn" data-act="restart">משימה חדשה</button><button class="btn ghost" data-act="view" data-v="debrief">לתחקיר סוף יום ←</button></div>
+  ${items.map(it=>`<div class="fbitem" role="group" aria-labelledby="fbh-${it.id}"><h3><span id="fbh-${it.id}">${it.title}</span>${last(it.id)?`<span class="tag keep"><span aria-hidden="true">✓ </span>${FBK[last(it.id)].label}</span>`:''}</h3>
+    ${S.undo&&S.undo.th===it.id&&Date.now()<S.undo.until?`<div class="undo"><span>נקלט: <b>${FBK[S.undo.st].label}</b></span><button class="btn" data-act="undofb"><span aria-hidden="true">↶ </span>בטל דיווח</button></div>`:''}
+    <div class="fbbtns">${FB.map(f=>`<button class="${f.k} ${last(it.id)===f.k?'on':''}" data-act="fb" data-th="${it.id}" data-v="${f.k}" aria-pressed="${last(it.id)===f.k}"><span class="ic" aria-hidden="true">${f.ic}</span>${f.label}</button>`).join('')}</div></div>`).join('')}
+  <div class="sim">
+    <svg class="footlogo" viewBox="-8 -9 16 18" aria-hidden="true"><g transform="translate(-3.2,2.5)">${FOOT}</g><g transform="translate(3.2,-2.5) scale(-1,1)">${FOOT}</g></svg>
+    <div class="grow"><h3 class="hd">סימולציית תנועה</h3><div class="small muted" id="walknote">${walkStatus()}</div></div>
+    <button class="btn" data-act="replay">הפעל שוב</button>
+    <button class="btn ghost" data-act="skipwalk">דלג על האנימציה</button>
+  </div>
+  ${summaryCard()}
+  ${det('log',`דיווחים במשימה (${mine.length})`,
+    mine.length?`<ul class="log">${mine.slice().reverse().map(x=>`<li><span>${x.th==='route'?'המקטע כולו':T[x.th].title} – <b>${FBK[x.st].label}</b></span><span class="muted">${x.sec!=null?x.sec+' ש׳':''} ${x.synced?'· סונכרן':'· בתור'}</span></li>`).join('')}</ul>`:'<p class="muted small" style="margin:0">עדיין אין דיווחים.</p>')}
+  <div class="row"><button class="btn" data-act="restart">משימה חדשה</button><button class="btn ghost" data-act="view" data-v="debrief">לתחקיר סוף יום</button></div>`;
+}
+/* End-of-mission summary: the commander ticks what happened, can flag an unusual event (then a description is required)
+   and add free text. Kept in P.summaries (this device) and shown in the debrief view. */
+const SUM_MAX=500;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const freshSum=()=>({arrived:false,deviated:false,unusual:false,note:''});
+function sumHTML(x){
+  const flags=[x.arrived?'הגענו ליעד':'לא סומן שהגענו ליעד',x.deviated?'סטינו מהציר':null].filter(Boolean);
+  return `<div class="small">${x.unusual?'<b class="unusual"><span aria-hidden="true">⚠ </span>אירוע חריג</b> · ':''}${flags.join(' · ')}</div>
+    ${x.note?`<p class="sumnote">${esc(x.note)}</p>`:''}`;
+}
+function summaryCard(){
+  if(S.sumDone){const x=(P.summaries||[]).find(s=>s.mission===S.missionId);
+    return `<div class="card sumcard"><h3 class="hd"><span aria-hidden="true">✓ </span>סיכום המשימה נשמר</h3>${x?sumHTML(x):''}</div>`}
+  const f=S.sum,cb=(k,label)=>`<label class="check"><input type="checkbox" id="sum-${k}" data-act="sumflag" data-k="${k}" ${f[k]?'checked':''}> ${label}</label>`;
+  return `<div class="card sumcard ${f.unusual?'alert':''}" role="group" aria-labelledby="sumh">
+    <h3 class="hd" id="sumh">סיכום משימה</h3>
+    ${!S.trustAsked?`<div class="trust"><span id="trustq">הנימוקים של <span lang="en">TIES</span> היו מובנים ומספקים להחלטה?</span><button class="btn" data-act="trust" data-v="1" aria-describedby="trustq">כן</button><button class="btn ghost" data-act="trust" data-v="0" aria-describedby="trustq">לא</button></div>`:''}
+    <fieldset class="sumflags"><legend class="small muted">סמן מה קרה:</legend>
+      ${cb('arrived','הגענו ליעד')}${cb('deviated','סטינו מהציר המתוכנן')}${cb('unusual','<b>אירוע חריג</b>')}
+    </fieldset>
+    <label class="field"><span>${f.unusual?'תיאור האירוע החריג (חובה)':'הערות חופשיות (לא חובה)'}</span>
+      <textarea id="sumnote" data-act="sumnote" rows="3" maxlength="${SUM_MAX}" ${f.unusual?'required aria-required="true"':''} aria-describedby="sumcount">${esc(f.note)}</textarea></label>
+    <div class="small muted" id="sumcount">${f.note.length}/${SUM_MAX}</div>
+    <button class="btn primary big" data-act="sumsend">שמור סיכום משימה</button>
   </div>`;
 }
 
@@ -666,29 +1466,35 @@ function renderDebrief(){
   const rows=Object.entries(PRIORS).map(([k,v])=>{
     const cur=P.ind[k],w0=v.a/(v.a+v.b),w1=cur.a/(cur.a+cur.b),n=cur.a+cur.b-v.a-v.b;
     const d=w1-w0;
-    return `<tr><td>${v.label}</td><td>${n}</td><td style="direction:ltr;text-align:right">Beta(${cur.a}, ${cur.b})</td>
-      <td><div class="wbar" title="קו אפור = משקל התחלתי"><i style="width:${pct(w1)}"></i><s style="inset-inline-start:${pct(w0)}"></s></div></td>
+    return `<tr><td>${v.label}</td><td>${n}</td><td lang="en" style="direction:ltr;text-align:right">Beta(${cur.a}, ${cur.b})</td>
+      <td><div class="wbar" aria-hidden="true"><i style="width:${pct(w1)}"></i><s style="inset-inline-start:${pct(w0)}"></s></div></td>
       <td><b>${pct(w1)}</b> ${Math.abs(d)>=.005?`<span style="color:${d<0?'var(--green)':'var(--red)'}">${d<0?'▼':'▲'} ${pct(Math.abs(d))}</span>`:''}</td></tr>`}).join('');
   const reps=P.reports.slice().reverse().slice(0,30);
   document.getElementById('view-debrief').innerHTML=`
   <div class="card" style="margin-bottom:16px">
-    <h2 style="font-size:19px">מצב תחקיר – לולאת משוב שטח (Ground-Truth Loop)</h2>
+    <h2 style="font-size:1.1875rem">מצב תחקיר – לולאת משוב שטח (<span lang="en">Ground-Truth Loop</span>)</h2>
     <p class="lead">דיווחי השטח נאספים ומעדכנים את משקל כל סוג אינדיקציה בעדכון בייסיאני: דיווח ״אומת חשד״ או ״נתקלנו״ מחזק את האינדיקציה, ״ציר נקי״ מחליש אותה. כך נשברות קורלציות מוטעות – למשל חבית כחולה שסומנה שוב ושוב כלא-מטען. בגרסת ה-MVP העדכון רץ בדפדפן ולא על מכשיר קצה ייעודי. הדיווחים נשמרים בשרת ומשותפים לכל המכשירים; דיווחי ההדגמה נשארים במכשיר זה.</p>
   </div>
   <div class="grid2">
     <div class="card table-wrap">
-      <b>משקלי אינדיקציות</b>
-      <table class="ind" style="margin-top:8px"><thead><tr><th>אינדיקציה</th><th>דיווחים</th><th>התפלגות</th><th>משקל</th><th>שינוי</th></tr></thead><tbody>${rows}</tbody></table>
+      <h3 class="hd">משקלי אינדיקציות</h3>
+      <table class="ind" style="margin-top:8px"><caption class="sr-only">משקלי האינדיקציות לאחר עדכון מדיווחי השטח</caption><thead><tr><th scope="col">אינדיקציה</th><th scope="col">דיווחים</th><th scope="col">התפלגות</th><th scope="col">משקל</th><th scope="col">שינוי</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="row" style="margin-top:12px">
         <button class="btn" data-act="inject">הזרק 5 דיווחי ״נקי״ על חבית כחולה (הדגמה)</button>
         <button class="btn ghost" data-act="reset">איפוס נתוני הדגמה</button>
       </div>
     </div>
     <div class="card">
-      <b>דיווחי שטח (${P.reports.length})</b>
-      ${reps.length?`<ul class="log" style="margin-top:8px">${reps.map(x=>`<li><span>${x.th==='route'?'מקטע':T[x.th].title} – <b>${FBK[x.st].label}</b>${x.demo?' <span class="muted">(הדגמה)</span>':''}</span><span class="muted">${new Date(x.t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'<p class="muted small">עדיין אין דיווחים. בצע משימה ודווח בשלב 5.</p>'}
+      <h3 class="hd">דיווחי שטח (${P.reports.length})</h3>
+      ${reps.length?`<ul class="log" style="margin-top:8px">${reps.map(x=>`<li><span>${x.th==='route'?'מקטע':T[x.th].title} – <b>${FBK[x.st].label}</b>${x.demo?' <span class="muted">(הדגמה)</span>':''}</span><span class="muted">${new Date(x.t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'<p class="muted small">עדיין אין דיווחים. בצע משימה ודווח בשלב 4.</p>'}
     </div>
-  </div>`;
+  </div>
+  ${(()=>{const sums=(P.summaries||[]).slice().reverse(),nu=sums.filter(x=>x.unusual).length;
+    return `<div class="card" style="margin-top:16px">
+    <h3 class="hd">סיכומי משימה (${sums.length})${nu?` · <span class="unusual"><span aria-hidden="true">⚠ </span>${nu===1?'אירוע חריג אחד':`${nu} אירועים חריגים`}</span>`:''}</h3>
+    ${sums.length?`<ul class="log" style="margin-top:8px">${sums.map(x=>`<li style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(x.route)}</b><span class="muted">${new Date(x.t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>${sumHTML(x)}</li>`).join('')}</ul>`
+      :'<p class="muted small">עדיין אין סיכומי משימה. הם נכתבים בסוף שלב 4.</p>'}
+  </div>`})()}`;
 }
 function renderMetrics(){
   const filt=1-(shownThreatCount()||4)/FEED.length;
@@ -699,6 +1505,7 @@ function renderMetrics(){
   const fullBytes=new Blob([JSON.stringify({nodes,edges,windows,THREATS,FEED})]).size;
   const D=P.lastDelta;
   document.getElementById('view-metrics').innerHTML=`
+  <h2 class="sr-only">מדדי הצלחה</h2>
   <div class="kpis">
     ${k('זמן קבלת החלטה',lastDec==null?'—':`${Math.floor(lastDec/60)}:${String(lastDec%60).padStart(2,'0')}`,lastDec==null?null:lastDec<KPI_TARGET.decisionSec,`יעד: פחות מ-5 דק׳ (בסיס: ${BASELINE_MIN} דק׳)`)}
     ${k('הפחתת התראות',pct(filt),filt>=KPI_TARGET.filter,`${FEED.length} ידיעות → ${shownThreatCount()||4} איומים מוצגים · יעד 75%`)}
@@ -707,9 +1514,9 @@ function renderMetrics(){
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="card">
-      <b>Offline-First ו-Delta Sync</b>
+      <h3 class="hd"><span lang="en">Offline-First</span> ו-<span lang="en">Delta Sync</span></h3>
       <dl class="kv" style="margin-top:8px">
-        <dt>מצב</dt><dd>${P.online?'🟢 מחובר':'🔴 מנותק – עבודה מהמטמון'}</dd>
+        <dt>מצב</dt><dd>${P.online?'מחובר':'מנותק – עבודה מהמטמון'}</dd>
         <dt>בתור לסנכרון</dt><dd>${P.queue.length} דיווחים</dd>
         <dt>סונכרנו עד כה</dt><dd>${P.synced} דיווחים</dd>
         <dt>סנכרון אחרון</dt><dd>${P.lastSync?new Date(P.lastSync).toLocaleTimeString('he-IL'):'—'}</dd>
@@ -719,8 +1526,8 @@ function renderMetrics(){
       <p class="small muted">מתג החיבור בסרגל העליון מדמה אובדן קשר. במצב מנותק (או כשהשרת לא זמין) הדיווחים נשמרים מקומית ונשלחים כ-Delta Payload כשהקשר חוזר.</p>
     </div>
     <div class="card">
-      <b>Delta Payload אחרון</b>
-      ${D?`<pre class="json">${D.json.replace(/</g,'&lt;')}</pre>`:'<p class="muted small">עדיין לא נשלח סנכרון.</p>'}
+      <h3 class="hd"><span lang="en">Delta Payload</span> אחרון</h3>
+      ${D?`<pre class="json" lang="en" tabindex="0" aria-label="Delta Payload">${D.json.replace(/</g,'&lt;')}</pre>`:'<p class="muted small">עדיין לא נשלח סנכרון.</p>'}
     </div>
   </div>`;
 }
@@ -728,7 +1535,10 @@ function renderMetrics(){
 /* ===================== ACTIONS ===================== */
 function compact(r){return {id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt}}
 /* ===================== SERVER SYNC ===================== */
-const API='https://backend-production-29625d67.up.railway.app';
+// The live site uses the production backend. Everything else (dev site, localhost, file://) uses dev.
+const API=['ties-production.up.railway.app','amitha1597-maker.github.io'].includes(location.hostname)
+  ?'https://backend-production-29625d67.up.railway.app'
+  :'https://backend-dev-dff7d216.up.railway.app';
 let flushing=false;
 async function api(path,opts){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
@@ -739,7 +1549,8 @@ async function api(path,opts){
 async function flush(){
   if(flushing||!P.online||!P.queue.length)return;
   flushing=true;
-  const list=P.queue.slice(0,100);
+  const now=Date.now(),list=P.queue.filter(r=>!(r.holdUntil>now)).slice(0,100);   // reports still in their undo window wait
+  if(!list.length){flushing=false;return}
   const touched=[...new Set(list.map(r=>r.th==='route'?null:T[r.th].ind).filter(Boolean))];
   const payload={v:1,unit:'pluga-hachod/m2',since:P.lastSync,sent:Date.now(),reports:list.map(compact),
     weights:Object.fromEntries(touched.map(k=>[k,P.ind[k]]))};
@@ -763,33 +1574,84 @@ async function pull(){
   const known=new Set(P.reports.map(r=>r.id));
   const fresh=list.filter(r=>!known.has(r.id)&&r.t>(P.since||0)&&Object.hasOwn(FBK,r.st)&&(r.th==='route'||Object.hasOwn(T,r.th)));
   if(!fresh.length)return;
-  fresh.forEach(r=>{learn(r.th,r.st);P.reports.push({id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt,mission:null,demo:false,synced:true})});
+  const flipped=withRecoWatch('דיווח שטח חדש ממכשיר אחר',()=>{
+    fresh.forEach(r=>{learn(r.th,r.st);P.reports.push({id:r.id,t:r.t,th:r.th,st:r.st,rt:r.rt,mission:null,demo:false,synced:true})});
+  });
   P.reports.sort((x,y)=>x.t-y.t);
-  save();refreshRoutes();render();
+  save();render();
+  if(flipped)toast(`דיווח חדש: ההמלצה השתנתה – ${verdictName(S.alert.to)}`);
 }
-function sync(){flush();pull()}
+// Replaces the built-in scenario with the database one. Any failure keeps the built-in data.
+let scenarioDone=false;
+async function loadScenario(){
+  if(scenarioDone||!P.online)return;
+  let d;
+  try{d=await api('/api/scenario')}catch(e){scenarioDone=e.message==='404';return}
+  const inds=new Set(d.indicators.map(i=>i.id)),ids=new Set(d.edges.map(e=>e.id));
+  const ok=d.edges.length&&d.threats.length&&d.intel.length&&
+    d.edges.every(e=>SCHEM.nodes[e.a]&&SCHEM.nodes[e.b]&&KINDS[e.kind])&&
+    d.windows.every(w=>ids.has(w.edge))&&
+    d.threats.every(t=>inds.has(t.ind)&&t.edges.every(id=>ids.has(id)));
+  scenarioDone=true;
+  if(!ok)return;
+  // the database scenario is the schematic area; Khan Younis keeps its built-in data
+  Object.assign(SCHEM,{edges:d.edges,windows:d.windows,THREATS:d.threats,FEED:d.intel});
+  indexThreats();
+  d.indicators.forEach(i=>{PRIORS[i.id]={label:i.label,a:i.a,b:i.b};if(!P.ind[i.id])P.ind[i.id]={a:i.a,b:i.b}});
+  if(AREA==='schem'){applyArea('schem');refreshRoutes()}
+  render();
+}
+function switchArea(id){
+  S.alert=null;
+  clearInterval(S.timer);stopWalk();applyArea(id);
+  Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start',
+    start:areaDef().start,target:areaDef().target,clearing:false});
+  render();announce(`הגזרה הוחלפה: ${areaDef().title}`);
+}
+async function sync(){await loadScenario();flush();pull()}
 function learn(th,st){if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b++;else if(st==='confirmed'||st==='contact')P.ind[k].a++}}
+function unlearn(th,st){if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b--;else if(st==='confirmed'||st==='contact')P.ind[k].a--}}
+// A field report can be undone for UNDO_MS (a mis-tap under stress). It is queued at once, so it survives a closed page,
+// but flush() holds it back until the window ends; after a reload the window has passed and it is sent.
+const UNDO_MS=6000;
+let undoT=null;
 function addReport(th,st,demo){
   const now=Date.now();
   const r={id:now.toString(36)+Math.random().toString(36).slice(2,5),t:now,th,st,rt:demo?null:S.routes[S.chosen].key,mission:demo?null:S.missionId,demo:!!demo,synced:!!demo};
-  if(!demo){r.sec=+((now-(S.fbBase||now))/1000).toFixed(1);S.fbBase=now;P.fbTimes.push(r.sec)}
+  if(!demo){r.sec=+((now-(S.fbBase||now))/1000).toFixed(1);S.fbBase=now;P.fbTimes.push(r.sec);r.holdUntil=now+UNDO_MS}
   learn(th,st);
   P.reports.push(r);
-  if(!demo){P.queue.push(r);flush()}
+  if(!demo){
+    P.queue.push({...r});
+    S.undo={id:r.id,th,st,until:r.holdUntil,alert:null};
+    clearTimeout(undoT);undoT=setTimeout(()=>{S.undo=null;flush();if(S.step===5)renderPanel()},UNDO_MS+50);
+  }
   return r;
 }
+function undoReport(){
+  const u=S.undo;if(!u||Date.now()>u.until)return false;
+  const i=P.reports.findIndex(r=>r.id===u.id);if(i<0)return false;
+  const r=P.reports[i];
+  unlearn(r.th,r.st);P.reports.splice(i,1);P.queue=P.queue.filter(q=>q.id!==u.id);
+  const k=P.fbTimes.lastIndexOf(r.sec);if(k>=0)P.fbTimes.splice(k,1);
+  if(S.alert&&S.alert===u.alert)S.alert=null;   // the recommendation change came from this report: drop it too
+  clearTimeout(undoT);S.undo=null;refreshRoutes();save();
+  return true;
+}
+// short vibration as a "received" signal that needs no look at the screen (phones that support it; skipped under reduced motion)
+function buzz(p){try{if(!reduced&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 function startIngest(){
   S.step=2;S.ingest=0;S.routes=computeRoutes();S.sel=bestIdx();S.focus=null;
   if(reduced){S.ingest=FEED.length;render();return}
   clearInterval(S.timer);
-  S.timer=setInterval(()=>{S.ingest++;if(S.ingest>=FEED.length){S.ingest=FEED.length;clearInterval(S.timer)}renderPanel();renderStepper();if(S.ingest===1||S.ingest===FEED.length)renderMap()},70);
+  S.timer=setInterval(()=>{S.ingest++;if(S.ingest>=FEED.length){S.ingest=FEED.length;clearInterval(S.timer);announce('הצירים מוכנים. אפשר להציג את החלופות.')}renderPanel();renderStepper();if(S.ingest===1||S.ingest===FEED.length)renderMap()},70);
   render();
 }
 function tick(){const el=document.getElementById('clock');if(el&&S.tPublish){const s=Math.floor((Date.now()-S.tPublish)/1000);el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}}
 setInterval(tick,1000);
 
 let toastT;
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400)}
+function toast(msg){const el=document.getElementById('toast');document.getElementById('toasttxt').textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),8000)}
 
 document.addEventListener('click',ev=>{
   const tabBtn=ev.target.closest('.tab');
@@ -801,63 +1663,163 @@ document.addEventListener('click',ev=>{
     render();return;
   }
   const mt=ev.target.closest('[data-threat]');
-  if(mt&&S.step===4){S.focus=mt.dataset.threat;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
-  const b=ev.target.closest('[data-act]');if(!b)return;
+  if(mt&&S.step===4){S.focus=mt.dataset.threat;S.open.why=true;S.open['t-'+S.focus]=true;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
+  // form controls are handled by 'input'/'change'; re-rendering on their click would replace them first
+  const b=ev.target.closest('[data-act]');if(!b||b.matches('input,textarea,select')||ev.target.closest('summary'))return;
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
     case 'mode':S.mode=v;break;
-    case 'scenario':S.start='r1c0';S.target='r1c5';S.barrels=4;S.clearing=false;toast('תרחיש ״חומת אש״ נטען: אלפא → בראבו, 600 מ׳');break;
+    case 'view3d':view3d=!view3d;break;
+    case 'full':setFull(!document.getElementById('mapwrap').classList.contains('full'));break;
+    case 'closetoast':document.getElementById('toast').classList.remove('show');break;
+    case 'skipwalk':if(S.walk){S.walk.t0=performance.now()-S.walk.dur;drawWalk()}break;
+    case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.clearing=false;toast(areaDef().scen);break;
     case 'go2':startIngest();return;
-    case 'go3':S.step=3;break;
-    case 'approve':S.step=4;S.tPublish=Date.now();S.sel=bestIdx();S.focus=null;toast('קמ״ן אישר – החלופות הופצו לטאבלט המפקד');break;
-    case 'restart':clearInterval(S.timer);Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start'});break;
+    case 'go3':S.step=4;S.tPublish=Date.now();S.sel=bestIdx();S.focus=null;break;   // straight to the decision; the clock starts here
+    case 'sat':
+      if(!P.online){toast('תצלום אוויר דורש חיבור לרשת');break}
+      if(satFailed){satFailed=false;satChecked=false;P.satOff=false;announce('מנסה לטעון תצלום אוויר שוב')}
+      else{P.satOff=!P.satOff;announce(P.satOff?'תצלום אוויר כבוי':'תצלום אוויר מופעל')}
+      save();break;
+    case 'replay':startWalk();break;
+    case 'restart':S.alert=null;clearInterval(S.timer);stopWalk();Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start'});break;
+    case 'ackreco':S.alert=null;break;
     case 'sel':S.sel=+v;S.focus=null;break;
     case 'focus':S.focus=S.focus===v?null:v;break;
     case 'choose':
       S.chosen=+v;S.sel=+v;S.decisionSec=Math.max(1,Math.round((Date.now()-S.tPublish)/1000));P.decisions.push(S.decisionSec);
-      S.missionId=Date.now().toString(36);S.step=5;S.fbBase=Date.now();S.focus=null;save();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});break;
+      S.missionId=Date.now().toString(36);S.step=5;S.fbBase=Date.now();S.focus=null;S.sum=freshSum();S.sumDone=false;startWalk();save();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});break;
     case 'trust':P.trust.n++;if(v==='1')P.trust.yes++;S.trustAsked=true;save();break;
-    case 'fb':{const r=addReport(b.dataset.th,v);save();toast(`${FBK[v].label} – נקלט תוך ${r.sec} ש׳ ${P.online?'ונשלח לשרת':'ונשמר בתור (מנותק)'}`);break}
+    case 'sumsend':{
+      const f=S.sum,note=f.note.trim();
+      if(f.unusual&&!note){toast('סימנת אירוע חריג – כתוב בקצרה מה קרה');const t=document.getElementById('sumnote');if(t){t.setAttribute('aria-invalid','true');t.focus()}return}
+      P.summaries.push({mission:S.missionId,t:Date.now(),area:AREA,route:rName(S.chosen),arrived:f.arrived,deviated:f.deviated,unusual:f.unusual,note});
+      if(P.summaries.length>50)P.summaries.shift();
+      S.sumDone=true;save();announce(f.unusual?'סיכום המשימה נשמר, כולל אירוע חריג':'סיכום המשימה נשמר');break}
+    case 'fb':{let r;const flipped=withRecoWatch('דיווח שטח ששלחת',()=>{r=addReport(b.dataset.th,v)});
+      if(flipped&&S.undo)S.undo.alert=S.alert;
+      save();buzz(flipped?[80,60,80,60,250]:70);   // one short pulse = received; a longer pattern = the recommendation changed
+      toast(`${FBK[v].label} – נקלט. אפשר לבטל תוך ${UNDO_MS/1000} שניות, ואחר כך ${P.online?'יישלח לשרת':'יישמר בתור (מנותק)'}`);
+      if(flipped)toast(`שימו לב: ההמלצה השתנתה – ${verdictName(S.alert.to)}`);break}
+    case 'undofb':{const th=S.undo&&S.undo.th;
+      if(undoReport()){toast('הדיווח בוטל ולא יישלח');announce('הדיווח בוטל');buzz(30);
+        renderPanel();const f=panel.querySelector(`[data-act="fb"][data-th="${th}"]`);if(f)f.focus();render();return}
+      toast('חלון הביטול הסתיים – הדיווח כבר נקלט');break}
     case 'net':
       P.online=!P.online;
       toast(!P.online?'מנותק – ממשיכים לעבוד מהמטמון המקומי':P.queue.length?`הקשר חודש – שולח Delta של ${P.queue.length} דיווחים`:'מחובר');
       sync();
       save();break;
-    case 'inject':for(let i=0;i<5;i++)addReport('barrel','clean',true);refreshRoutes();save();toast('5 דיווחי ״נקי״ נקלטו – משקל ״חבית כחולה״ ירד');break;
-    case 'reset':P=freshP();P.since=Date.now();save();refreshRoutes();toast('נתוני ההדגמה אופסו');break;
+    case 'inject':withRecoWatch('דיווחי הדגמה',()=>{for(let i=0;i<5;i++)addReport('barrel','clean',true)});save();toast('5 דיווחי ״נקי״ נקלטו – משקל ״חבית כחולה״ ירד');break;
+    case 'reset':S.alert=null;P=freshP();P.since=Date.now();save();refreshRoutes();toast('נתוני ההדגמה אופסו');break;
     case 'view':setView(v);return;
   }
   render();
 });
+// remember which folded sections are open, so a re-render (e.g. ticking clearing) keeps them open
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('details.more'))S.open[d.dataset.k]=d.open},true);
 document.addEventListener('input',ev=>{
   const a=ev.target.dataset.act;
-  // live label while dragging; full re-render on release so the drag isn't interrupted
-  if(a==='barrels'){S.barrels=+ev.target.value;const out=ev.target.nextElementSibling;if(out)out.textContent=S.barrels}
+  // mission summary free text: keep it in state without re-rendering, so typing is never interrupted
+  if(a==='sumnote'){S.sum.note=ev.target.value.slice(0,SUM_MAX);const c=document.getElementById('sumcount');if(c)c.textContent=`${S.sum.note.length}/${SUM_MAX}`}
 });
 document.addEventListener('change',ev=>{
   const a=ev.target.dataset.act;
-  if(a==='barrels'){S.barrels=+ev.target.value;refreshRoutes();render();const s=panel.querySelector('[data-act="barrels"]');if(s)s.focus()}
-  if(a==='clearing'){S.clearing=ev.target.checked;refreshRoutes();render()}
+  if(a==='area'){switchArea(ev.target.value);return}
+  if(a==='pickstart'||a==='picktarget'){
+    if(a==='pickstart')S.start=ev.target.value;else S.target=ev.target.value;
+    render();return;
+  }
+  if(a==='sumflag'){S.sum[ev.target.dataset.k]=ev.target.checked;renderPanel();return}
+  if(a==='clearing'){S.alert=null;S.clearing=ev.target.checked;refreshRoutes();render()}
 });
+const VIEW_TITLE={mission:'משימה',debrief:'תחקיר',metrics:'מדדים',a11y:'הצהרת נגישות'};
 function setView(v){
   S.view=v;
-  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===v));
+  document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.view===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!=='view-'+v);
+  document.title=`${VIEW_TITLE[v]} – TIES – הסברתיות מודיעין טקטית`;
   render();
+  // move keyboard / screen-reader focus to the new view's heading
+  const h=(v==='mission'&&document.getElementById('steph'))||document.querySelector('#view-'+v+' h2');
+  if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:false})}
 }
 function renderTop(){
   const n=document.getElementById('net');
   n.className='net'+(P.online?'':' off');
-  n.innerHTML=`<span class="dot"></span>${P.online?'מחובר':'מנותק'}${P.queue.length?` <span class="badge" title="בתור לסנכרון">${P.queue.length}</span>`:''}`;
-  n.setAttribute('aria-label',(P.online?'מחובר':'מנותק')+' – לחץ להחלפה');
+  n.innerHTML=`<span class="dot" aria-hidden="true"></span>${P.online?'מחובר':'מנותק'}${P.queue.length?` <span class="badge" >${P.queue.length}</span>`:''}`;
+  n.setAttribute('aria-label',(P.online?'מצב רשת: מחובר. לחץ כדי לדמות ניתוק.':'מצב רשת: מנותק. לחץ כדי לחדש את הקשר.')+(P.queue.length?' '+P.queue.length+' דיווחים בתור לסנכרון.':''));
   document.body.classList.toggle('offline',!P.online);
 }
+/* ===================== ACCESSIBILITY WINDOW ===================== */
+const A11Y_KEY='ties-a11y-v1',TS=[1,1.15,1.3,1.5,1.75,2];
+const A0={ts:0,hc:false,inv:false,gray:false,links:false,font:false,space:false,noanim:false,cursor:false};
+const A_CLASS={hc:'a-hc',links:'a-links',font:'a-font',space:'a-space',noanim:'a-noanim',cursor:'a-cursor'};
+let A={...A0};
+try{const r=localStorage.getItem(A11Y_KEY);if(r)A=Object.assign({...A0},JSON.parse(r))}catch(e){}
+// display mode (day / dark / night), a device setting like the accessibility options
+const DISP_KEY='ties-disp-v1',DISP_NAME={day:'יום',dark:'רגיל',night:'לילה'};
+let DISP='dark';try{DISP=localStorage.getItem(DISP_KEY)||'dark'}catch(e){}
+if(!DISP_NAME[DISP])DISP='dark';
+// night: everything (map and satellite photo included) as a dim red picture
+const NIGHT_FILTER='grayscale(1) sepia(1) saturate(7) hue-rotate(-38deg) brightness(.62)';
+function applyA11y(){
+  const root=document.documentElement;
+  root.style.setProperty('--ts',TS[A.ts]||1);
+  Object.entries(A_CLASS).forEach(([k,c])=>root.classList.toggle(c,!!A[k]));
+  root.classList.toggle('m-day',DISP==='day'&&!A.hc);   // high contrast from the accessibility window wins over day mode
+  root.classList.toggle('m-night',DISP==='night');
+  document.querySelectorAll('.disp [data-disp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.disp===DISP)));
+  root.style.filter=[A.inv?'invert(1) hue-rotate(180deg)':'',A.gray?'grayscale(1)':'',DISP==='night'?NIGHT_FILTER:''].filter(Boolean).join(' ');
+  try{localStorage.setItem(DISP_KEY,DISP)}catch(e){}
+  reduced=mqReduce.matches||A.noanim;
+  document.querySelectorAll('#a11ydlg [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(!!A[b.dataset.a])));
+  document.getElementById('tsval').textContent=Math.round((TS[A.ts]||1)*100)+'%';
+  try{localStorage.setItem(A11Y_KEY,JSON.stringify(A))}catch(e){}
+}
+const a11yDlg=document.getElementById('a11ydlg');
+document.getElementById('a11ybtn').addEventListener('click',()=>a11yDlg.showModal());
+a11yDlg.addEventListener('click',ev=>{
+  if(ev.target===a11yDlg){a11yDlg.close();return}   // click on the backdrop
+  const b=ev.target.closest('[data-a]');if(!b)return;
+  const k=b.dataset.a;
+  if(k==='close'){a11yDlg.close();return}
+  if(k==='stmt'){a11yDlg.close();setView('a11y');return}
+  if(k==='tsup')A.ts=Math.min(TS.length-1,A.ts+1);
+  else if(k==='tsdown')A.ts=Math.max(0,A.ts-1);
+  else if(k==='reset')A={...A0};
+  else A[k]=!A[k];
+  applyA11y();
+});
+applyA11y();
+document.querySelector('.disp').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-disp]');if(!b||b.dataset.disp===DISP)return;
+  DISP=b.dataset.disp;applyA11y();announce(`מצב תצוגה: ${DISP_NAME[DISP]}`);
+});
+
+/* Order of panel and map on the page (and for screen readers / keyboard): the action comes first while planning,
+   but in the field-report step the map (the walk along the chosen route) comes first and the report follows it.
+   On wide screens the grid keeps the map on the right either way. */
+function placeMap(){
+  const lay=document.querySelector('.layout'),mc=lay.querySelector('.mapcard'),mapFirst=S.step===5;
+  if(mapFirst!==(lay.firstElementChild===mc))lay.insertBefore(mapFirst?mc:panel,mapFirst?panel:mc);
+  lay.classList.toggle('mapfirst',mapFirst);
+}
+let lastStep=S.step;
 function render(){
   renderTop();
-  if(S.view==='mission'){renderStepper();renderPanel();renderMap();tick()}
+  if(S.view==='mission'){renderStepper();placeMap();renderPanel();renderMap();tick();
+    // a step change replaces the whole panel: announce it and move focus to the new step's heading
+    if(S.step!==lastStep){lastStep=S.step;const h=document.getElementById('steph');
+      if(h){h.focus({preventScroll:true});announce(h.textContent)}}}
   else if(S.view==='debrief')renderDebrief();
-  else renderMetrics();
+  else if(S.view==='metrics')renderMetrics();
 }
+// areas: finish Khan Younis once (it needs the route engine), then open the area used last (Khan Younis by default)
+if(KHAN){applyArea('khan');finishKhan()}
+indexThreats();
+let lastArea='khan';try{lastArea=localStorage.getItem(AREA_KEY)||'khan'}catch(e){}
+applyArea(lastArea);S.start=areaDef().start;S.target=areaDef().target;
 render();
 sync();
 setInterval(()=>{if(!document.hidden)sync()},20000);
