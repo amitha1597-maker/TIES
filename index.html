@@ -71,6 +71,25 @@ html.a-space body{line-height:2;letter-spacing:.05em;word-spacing:.15em}
 html.a-noanim *,html.a-noanim *::before,html.a-noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 2l26 14-11 3 7 14-6 3-7-14-9 8z' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 4 2,auto!important}
 
+/* display modes for field conditions (header control, kept per device):
+   day = light, high-contrast palette for strong sunlight; night = dim red picture to keep night vision (filter set in applyA11y) */
+html.m-day{--bg:#eef1ec;--top:#dfe5dc;--panel:#ffffff;--panel2:#e8ede5;--line:#8f9c94;--text:#0b120e;--muted:#34413a;--accent:#3f5208;
+  --red:#b3261e;--amber:#8a5300;--green:#136b3d;--routeA:#0a58c2;--routeB:#7429c0}
+html.m-day .btn.primary,html.m-day .a11y-grid button[aria-pressed="true"]{color:#fff}
+html.m-day .lvl.high{color:#8f1d17}
+html.m-day .lvl.mid{color:#613a00}
+html.m-day .lvl.low{color:#0d5530}
+html.m-day .bar,html.m-day .wbar{background:#c9d1c5}
+html.m-day pre.json{background:#f6f8f4}
+html.m-day .offbar{background:#b3261e;color:#fff}
+html.m-day .card,html.m-day .btn,html.m-day .fbitem,html.m-day .fbbtns button{border-color:#6f7c74}
+html.m-day .toast{background:#0b120e;color:#fff}
+html.m-day #toastx{color:#fff!important}
+.disp{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.disp button{min-height:44px;min-width:44px;padding:4px 10px;border:0;background:transparent;font-size:.875rem;font-weight:600;display:flex;align-items:center;gap:4px}
+.disp button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.disp .ic{font-size:1rem}
+
 /* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 16px;background:var(--top);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -228,6 +247,8 @@ table.matrix{width:100%;border-collapse:collapse;font-size:0.875rem;min-width:46
 .fbbtns button .ic{display:block;font-size:1.625rem;line-height:1.1;margin-bottom:2px}
 .fbbtns button.clean{border-color:rgba(76,195,138,.5)}
 .fbbtns button.confirmed,.fbbtns button.contact{border-color:rgba(239,91,76,.5)}
+.undo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;border:2px dashed var(--accent)}
+.undo .btn{min-height:52px;border-color:var(--accent)}
 .fbbtns button.on{outline:3px solid var(--accent);outline-offset:1px;background:var(--panel2)}
 .fbitem h3{font-size:1rem}
 .choose .btn{min-height:60px;font-size:1.0625rem}
@@ -304,6 +325,11 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
   </nav>
   <div class="status">
     <span class="pill"><span aria-hidden="true">🔒</span> תווך מוצפן (מדומה)</span>
+    <div class="disp" role="group" aria-label="מצב תצוגה">
+      <button data-disp="day" aria-pressed="false" title="תצוגה בהירה לשמש חזקה"><span class="ic" aria-hidden="true">☀</span>יום</button>
+      <button data-disp="dark" aria-pressed="true" title="תצוגה כהה רגילה"><span class="ic" aria-hidden="true">◐</span>רגיל</button>
+      <button data-disp="night" aria-pressed="false" title="תצוגה אדומה מעומעמת לשמירה על ראיית לילה"><span class="ic" aria-hidden="true">☾</span>לילה</button>
+    </div>
     <button class="net" id="net" data-act="net"></button>
   </div>
 </header>
@@ -359,6 +385,8 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <li>הודעות מערכת נשארות על המסך 8 שניות, ואפשר לסגור אותן.</li>
         <li>ממשק פשוט לשימוש תחת לחץ: בכל שלב מוצגים קודם התשובה והפעולה העיקרית, בכפתור גדול. הפירוט מקופל בכפתורי ״פתח/סגור״ נגישים, וקורא המסך מכריז על השלב הנוכחי (״שלב X מתוך 4״).</li>
         <li>תצלום האוויר במפת חאן יונס נשלט בכפתור ״תצ״א״ עם מצב לחוץ/לא לחוץ ותווית טקסט (מופעל, כבוי, לא זמין). כשהוא מופעל המפה מוחשכת מעט כדי לשמור על ניגודיות הצירים והסימונים, ואם הוא לא נטען מוצגת הודעה וחוזרים למפת הרחובות.</li>
+        <li>מצבי תצוגה בראש המסך (״יום״, ״רגיל״, ״לילה״) עם מצב לחוץ ותווית טקסט. במצב ״יום״ כל הטקסט עומד ביחס ניגודיות של 4.5:1 לפחות. ניגודיות גבוהה מחלון הנגישות גוברת על מצב ״יום״.</li>
+        <li>אפשר לבטל דיווח שטח תוך 6 שניות בכפתור ״בטל דיווח״. אחרי הביטול המיקוד חוזר לכפתורי הדיווח, וקורא המסך מכריז על כך. רטט האישור לא מופעל כשמוגדרת ״הפחתת תנועה״.</li>
         <li>טופס סיכום המשימה בנוי מתיבות סימון ושדה טקסט עם תוויות גלויות ומונה תווים. אם סומן ״אירוע חריג״ השדה מסומן כחובה, ושמירה בלי תיאור מציגה הודעה ומעבירה את המיקוד לשדה.</li>
         <li>כפתורים גדולים: כפתורי הפעולה העיקריים בגובה 60 פיקסלים לפחות, וכפתורי משוב השטח בגובה 76 פיקסלים.</li>
         <li>בחירת הגזרה (מפה סכמטית או חאן יונס) נעשית בתיבת בחירה עם תווית, ובמפת חאן יונס הצמתים מופיעים ברשימות המוצא והיעד בשמות הרחובות.</li>
@@ -1135,6 +1163,7 @@ function step5(){
     <p class="lead" style="margin:0">בסיום המקטע – לחיצה אחת לכל איום. ${rName(S.chosen)} נבחרה תוך ${S.decisionSec} שניות.</p>
   </div>
   ${items.map(it=>`<div class="fbitem" role="group" aria-labelledby="fbh-${it.id}"><h3><span id="fbh-${it.id}">${it.title}</span>${last(it.id)?`<span class="tag keep"><span aria-hidden="true">✓ </span>${FBK[last(it.id)].label}</span>`:''}</h3>
+    ${S.undo&&S.undo.th===it.id&&Date.now()<S.undo.until?`<div class="undo"><span>נקלט: <b>${FBK[S.undo.st].label}</b></span><button class="btn" data-act="undofb"><span aria-hidden="true">↶ </span>בטל דיווח</button></div>`:''}
     <div class="fbbtns">${FB.map(f=>`<button class="${f.k} ${last(it.id)===f.k?'on':''}" data-act="fb" data-th="${it.id}" data-v="${f.k}" aria-pressed="${last(it.id)===f.k}"><span class="ic" aria-hidden="true">${f.ic}</span>${f.label}</button>`).join('')}</div></div>`).join('')}
   <div class="sim">
     <svg class="footlogo" viewBox="-8 -9 16 18" aria-hidden="true"><g transform="translate(-3.2,2.5)">${FOOT}</g><g transform="translate(3.2,-2.5) scale(-1,1)">${FOOT}</g></svg>
@@ -1262,7 +1291,8 @@ async function api(path,opts){
 async function flush(){
   if(flushing||!P.online||!P.queue.length)return;
   flushing=true;
-  const list=P.queue.slice(0,100);
+  const now=Date.now(),list=P.queue.filter(r=>!(r.holdUntil>now)).slice(0,100);   // reports still in their undo window wait
+  if(!list.length){flushing=false;return}
   const touched=[...new Set(list.map(r=>r.th==='route'?null:T[r.th].ind).filter(Boolean))];
   const payload={v:1,unit:'pluga-hachod/m2',since:P.lastSync,sent:Date.now(),reports:list.map(compact),
     weights:Object.fromEntries(touched.map(k=>[k,P.ind[k]]))};
@@ -1322,15 +1352,36 @@ function switchArea(id){
 }
 async function sync(){await loadScenario();flush();pull()}
 function learn(th,st){if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b++;else if(st==='confirmed'||st==='contact')P.ind[k].a++}}
+function unlearn(th,st){if(th!=='route'){const k=T[th].ind;if(st==='clean')P.ind[k].b--;else if(st==='confirmed'||st==='contact')P.ind[k].a--}}
+// A field report can be undone for UNDO_MS (a mis-tap under stress). It is queued at once, so it survives a closed page,
+// but flush() holds it back until the window ends; after a reload the window has passed and it is sent.
+const UNDO_MS=6000;
+let undoT=null;
 function addReport(th,st,demo){
   const now=Date.now();
   const r={id:now.toString(36)+Math.random().toString(36).slice(2,5),t:now,th,st,rt:demo?null:S.routes[S.chosen].key,mission:demo?null:S.missionId,demo:!!demo,synced:!!demo};
-  if(!demo){r.sec=+((now-(S.fbBase||now))/1000).toFixed(1);S.fbBase=now;P.fbTimes.push(r.sec)}
+  if(!demo){r.sec=+((now-(S.fbBase||now))/1000).toFixed(1);S.fbBase=now;P.fbTimes.push(r.sec);r.holdUntil=now+UNDO_MS}
   learn(th,st);
   P.reports.push(r);
-  if(!demo){P.queue.push(r);flush()}
+  if(!demo){
+    P.queue.push({...r});
+    S.undo={id:r.id,th,st,until:r.holdUntil,alert:null};
+    clearTimeout(undoT);undoT=setTimeout(()=>{S.undo=null;flush();if(S.step===5)renderPanel()},UNDO_MS+50);
+  }
   return r;
 }
+function undoReport(){
+  const u=S.undo;if(!u||Date.now()>u.until)return false;
+  const i=P.reports.findIndex(r=>r.id===u.id);if(i<0)return false;
+  const r=P.reports[i];
+  unlearn(r.th,r.st);P.reports.splice(i,1);P.queue=P.queue.filter(q=>q.id!==u.id);
+  const k=P.fbTimes.lastIndexOf(r.sec);if(k>=0)P.fbTimes.splice(k,1);
+  if(S.alert&&S.alert===u.alert)S.alert=null;   // the recommendation change came from this report: drop it too
+  clearTimeout(undoT);S.undo=null;refreshRoutes();save();
+  return true;
+}
+// short vibration as a "received" signal that needs no look at the screen (phones that support it; skipped under reduced motion)
+function buzz(p){try{if(!reduced&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 function startIngest(){
   S.step=2;S.ingest=0;S.routes=computeRoutes();S.sel=bestIdx();S.focus=null;
   if(reduced){S.ingest=FEED.length;render();return}
@@ -1385,7 +1436,15 @@ document.addEventListener('click',ev=>{
       P.summaries.push({mission:S.missionId,t:Date.now(),area:AREA,route:rName(S.chosen),arrived:f.arrived,deviated:f.deviated,unusual:f.unusual,note});
       if(P.summaries.length>50)P.summaries.shift();
       S.sumDone=true;save();announce(f.unusual?'סיכום המשימה נשמר, כולל אירוע חריג':'סיכום המשימה נשמר');break}
-    case 'fb':{let r;const flipped=withRecoWatch('דיווח שטח ששלחת',()=>{r=addReport(b.dataset.th,v)});save();toast(`${FBK[v].label} – נקלט תוך ${r.sec} ש׳ ${P.online?'ונשלח לשרת':'ונשמר בתור (מנותק)'}`);if(flipped)toast(`שימו לב: ההמלצה השתנתה ל${rName(S.alert.to)}`);break}
+    case 'fb':{let r;const flipped=withRecoWatch('דיווח שטח ששלחת',()=>{r=addReport(b.dataset.th,v)});
+      if(flipped&&S.undo)S.undo.alert=S.alert;
+      save();buzz(flipped?[80,60,80,60,250]:70);   // one short pulse = received; a longer pattern = the recommendation changed
+      toast(`${FBK[v].label} – נקלט. אפשר לבטל תוך ${UNDO_MS/1000} שניות, ואחר כך ${P.online?'יישלח לשרת':'יישמר בתור (מנותק)'}`);
+      if(flipped)toast(`שימו לב: ההמלצה השתנתה ל${rName(S.alert.to)}`);break}
+    case 'undofb':{const th=S.undo&&S.undo.th;
+      if(undoReport()){toast('הדיווח בוטל ולא יישלח');announce('הדיווח בוטל');buzz(30);
+        renderPanel();const f=panel.querySelector(`[data-act="fb"][data-th="${th}"]`);if(f)f.focus();render();return}
+      toast('חלון הביטול הסתיים – הדיווח כבר נקלט');break}
     case 'net':
       P.online=!P.online;
       toast(!P.online?'מנותק – ממשיכים לעבוד מהמטמון המקומי':P.queue.length?`הקשר חודש – שולח Delta של ${P.queue.length} דיווחים`:'מחובר');
@@ -1438,11 +1497,21 @@ const A0={ts:0,hc:false,inv:false,gray:false,links:false,font:false,space:false,
 const A_CLASS={hc:'a-hc',links:'a-links',font:'a-font',space:'a-space',noanim:'a-noanim',cursor:'a-cursor'};
 let A={...A0};
 try{const r=localStorage.getItem(A11Y_KEY);if(r)A=Object.assign({...A0},JSON.parse(r))}catch(e){}
+// display mode (day / dark / night), a device setting like the accessibility options
+const DISP_KEY='ties-disp-v1',DISP_NAME={day:'יום',dark:'רגיל',night:'לילה'};
+let DISP='dark';try{DISP=localStorage.getItem(DISP_KEY)||'dark'}catch(e){}
+if(!DISP_NAME[DISP])DISP='dark';
+// night: everything (map and satellite photo included) as a dim red picture
+const NIGHT_FILTER='grayscale(1) sepia(1) saturate(7) hue-rotate(-38deg) brightness(.62)';
 function applyA11y(){
   const root=document.documentElement;
   root.style.setProperty('--ts',TS[A.ts]||1);
   Object.entries(A_CLASS).forEach(([k,c])=>root.classList.toggle(c,!!A[k]));
-  root.style.filter=[A.inv?'invert(1) hue-rotate(180deg)':'',A.gray?'grayscale(1)':''].filter(Boolean).join(' ');
+  root.classList.toggle('m-day',DISP==='day'&&!A.hc);   // high contrast from the accessibility window wins over day mode
+  root.classList.toggle('m-night',DISP==='night');
+  document.querySelectorAll('.disp [data-disp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.disp===DISP)));
+  root.style.filter=[A.inv?'invert(1) hue-rotate(180deg)':'',A.gray?'grayscale(1)':'',DISP==='night'?NIGHT_FILTER:''].filter(Boolean).join(' ');
+  try{localStorage.setItem(DISP_KEY,DISP)}catch(e){}
   reduced=mqReduce.matches||A.noanim;
   document.querySelectorAll('#a11ydlg [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(!!A[b.dataset.a])));
   document.getElementById('tsval').textContent=Math.round((TS[A.ts]||1)*100)+'%';
@@ -1463,6 +1532,10 @@ a11yDlg.addEventListener('click',ev=>{
   applyA11y();
 });
 applyA11y();
+document.querySelector('.disp').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-disp]');if(!b||b.dataset.disp===DISP)return;
+  DISP=b.dataset.disp;applyA11y();announce(`מצב תצוגה: ${DISP_NAME[DISP]}`);
+});
 
 let lastStep=S.step;
 function render(){
