@@ -30,6 +30,15 @@ h1,h2,h3,h4{margin:0;line-height:1.3}
 select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--muted);border-radius:8px;min-height:48px;padding:6px 10px;width:100%}
 .field{display:grid;gap:4px}
 .field span{font-weight:600}
+textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--muted);border-radius:8px;padding:8px 10px;width:100%;resize:vertical;min-height:88px}
+textarea[aria-invalid="true"]{border-color:var(--red);border-width:2px}
+/* end-of-mission summary */
+.sumcard{display:grid;gap:10px}
+.sumcard.alert{border-color:var(--red);border-inline-start-width:4px}
+.sumflags{border:0;margin:0;padding:0;display:grid;gap:2px}
+.sumflags legend{padding:0;margin-bottom:4px}
+.unusual{color:var(--red)}
+.sumnote{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .linkbtn{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--accent);text-decoration:underline;font:inherit}
 .a11y-doc h3{margin:18px 0 6px;font-size:1.0625rem}
 .a11y-doc ul{margin:6px 0;padding-inline-start:22px}
@@ -321,7 +330,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
           <span><i style="background:#3d4943;height:8px"></i>רחוב ראשי</span>
           <span><i style="background:repeating-linear-gradient(90deg,#55625b 0 5px,transparent 5px 9px)"></i>חצר פנימית</span>
           <span><i style="background:repeating-linear-gradient(90deg,var(--amber) 0 3px,transparent 3px 6px)"></i>מעבר דרך מבנה</span>
-          <span>◆ חלון שולט בסיכון גבוה · ■ בינוני · ▪ נמוך · ▢ חלון מחופה</span>
+          <span>◆ חלון שולט בסיכון גבוה · ■ בינוני · ▪ נמוך</span>
         </div>
         <p class="small muted" id="mapattr" style="margin:8px 0 0" hidden>מפה: © תורמי <span lang="en">OpenStreetMap</span> (<span lang="en">ODbL</span>)<span id="satattr" hidden> · תצלום אוויר: © <span lang="en">Esri, Maxar, Earthstar Geographics</span></span>. תוואי הרחובות והמבנים אמיתי – האיומים, המקורות והתרחיש מדומים.</p>
         <p class="small muted" style="margin:8px 0 0">המפה היא עזר חזותי. כל המידע שעליה זמין גם בטקסט בלוח המשימה, ואפשר לבחור מוצא ויעד גם בתיבות הבחירה.</p>
@@ -348,6 +357,7 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
         <li>הודעות מערכת נשארות על המסך 8 שניות, ואפשר לסגור אותן.</li>
         <li>ממשק פשוט לשימוש תחת לחץ: בכל שלב מוצגים קודם התשובה והפעולה העיקרית, בכפתור גדול. הפירוט מקופל בכפתורי ״פתח/סגור״ נגישים, וקורא המסך מכריז על השלב הנוכחי (״שלב X מתוך 4״).</li>
         <li>תצלום האוויר במפת חאן יונס נשלט בכפתור ״תצ״א״ עם מצב לחוץ/לא לחוץ ותווית טקסט (מופעל, כבוי, לא זמין). כשהוא מופעל המפה מוחשכת מעט כדי לשמור על ניגודיות הצירים והסימונים, ואם הוא לא נטען מוצגת הודעה וחוזרים למפת הרחובות.</li>
+        <li>טופס סיכום המשימה בנוי מתיבות סימון ושדה טקסט עם תוויות גלויות ומונה תווים. אם סומן ״אירוע חריג״ השדה מסומן כחובה, ושמירה בלי תיאור מציגה הודעה ומעבירה את המיקוד לשדה.</li>
         <li>כפתורים גדולים: כפתורי הפעולה העיקריים בגובה 60 פיקסלים לפחות, וכפתורי משוב השטח בגובה 76 פיקסלים.</li>
         <li>בחירת הגזרה (מפה סכמטית או חאן יונס) נעשית בתיבת בחירה עם תווית, ובמפת חאן יונס הצמתים מופיעים ברשימות המוצא והיעד בשמות הרחובות.</li>
       </ul>
@@ -355,7 +365,6 @@ footer{max-width:1400px;margin:10px auto 30px;padding:0 16px;color:var(--muted);
       <ul>
         <li><b>Tab / Shift+Tab</b> – מעבר בין רכיבים.</li>
         <li><b>Enter או רווח</b> – הפעלת כפתור.</li>
-        <li><b>חיצים ימינה ושמאלה</b> – שינוי כמות הקנים בסרגל.</li>
         <li>בשלב 1 בוחרים מוצא ויעד בתיבות הבחירה, ואין צורך בלחיצה על המפה.</li>
       </ul>
       <h3>חלקים שאינם נגישים במלואם, וחלופות</h3>
@@ -445,7 +454,6 @@ for(let c=0;c<5;c++)[0,1].forEach(s=>{
   const A=nodes[`r1c${c}`],B=nodes[`r1c${c+1}`],t=s?.68:.32;
   windows.push({id:`w${c}${s}`,edge:`h1${c}`,x:A.x+(B.x-A.x)*t,y:210+(s?25:-25),p:WIN_P[c*2+s]});
 });
-const COVER_FACTOR=.15;   // a covered window keeps 15% of its risk
 
 const THREATS=[
   {id:'snipe',g:'צ',title:'צליפה וירי נק״ל מחלונות שולטים',edges:['h10','h11','h12','h13','h14'],x:430,y:182,ind:'shutters',
@@ -453,7 +461,7 @@ const THREATS=[
    why:['צוואר בקבוק טופוגרפי: רחוב ישר ורחב, עשרות חלונות שולטים משני הצדדים וכמעט ללא מחסות',
         'תבנית היסטורית: 7 אירועי ירי מחלונות בצירים רחבים בגזרה בחודש האחרון',
         'אנומליה בשטח: תריסים שנפתחו במהלך הלילה בקומות העליונות של 2 מבנים'],
-   act:'הפנה את הקנים הזמינים לחיפוי נקודתי על החלונות המסוכנים שסומנו במפה, ונוע בדילוגים בין מחסות.'},
+   act:'נוע בדילוגים בין מחסות וצמצם את זמן החשיפה מול החלונות המסוכנים שסומנו במפה, או בחר ציר שעובר מול פחות חלונות.'},
   {id:'barrel',g:'מ',title:'חבית כחולה בצד הדרך – חשד למטען צד',edges:['h12'],x:318,y:236,ind:'blueBarrel',
    sev:.9,prob:null,conf:.3,src:'זיהוי אלגוריתמי בלבד – לא אומת',fresh:15,
    why:['אנומליה בשטח: עצם חדש בצד הדרך שלא הופיע בסריקה הקודמת',
@@ -532,12 +540,13 @@ const BASELINE_MIN=60;
 const mqReduce=matchMedia('(prefers-reduced-motion: reduce)');
 let reduced=mqReduce.matches;   // also set by the accessibility window ("stop animations")
 const S={view:'mission',step:1,start:'r1c0',target:'r1c5',mode:'start',routes:null,sel:0,chosen:null,
-  barrels:4,clearing:false,tPublish:null,decisionSec:null,focus:null,ingest:0,fbBase:null,trustAsked:false,timer:null,
+  clearing:false,tPublish:null,decisionSec:null,focus:null,ingest:0,fbBase:null,trustAsked:false,timer:null,
+  sum:{arrived:false,deviated:false,unusual:false,note:''},sumDone:false,   // end-of-mission summary being filled in
   open:{}};   // which folded "more details" sections are open (kept across re-renders)
 const KEY='ties-state-v1';
 function freshP(){return {online:true,queue:[],reports:[],synced:0,lastSync:null,lastDelta:null,
   ind:Object.fromEntries(Object.entries(PRIORS).map(([k,v])=>[k,{a:v.a,b:v.b}])),
-  trust:{yes:0,n:0},decisions:[],fbTimes:[]}}
+  trust:{yes:0,n:0},decisions:[],fbTimes:[],summaries:[]}}
 let P=freshP();
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);P=Object.assign(freshP(),o);P.ind=Object.assign(freshP().ind,o.ind||{})}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
@@ -753,18 +762,17 @@ function dijkstra(s,g,cost){
 }
 function pathNodes(s,eids){const out=[s];let cur=s;for(const id of eids){const e=E[id];cur=e.a===cur?e.b:e.a;out.push(cur)}return out}
 
-// probability of a threat materialising on a given route, after mitigations
-function probOf(t,eset,barrels=S.barrels){
+// probability of a threat materialising on a given route, after mitigations.
+// Sniper fire is the combined chance over every dominant window along the route: the exposure of walking a threatened
+// street. Rifle cover is deliberately not modelled (the team's call: on a street with dozens of windows the number of
+// covering rifles barely changes the danger), so the only mitigation left is engineering clearing of the jump house.
+function probOf(t,eset){
   if(ty(t)==='barrel')return weight('blueBarrel');
-  if(ty(t)==='snipe'){
-    const ws=windows.filter(w=>eset.has(w.edge)).sort((a,b)=>b.p-a.p);
-    let keep=1;ws.forEach((w,i)=>{keep*=1-w.p*(i<barrels?COVER_FACTOR:1)});
-    return 1-keep;
-  }
+  if(ty(t)==='snipe'){let keep=1;windows.forEach(w=>{if(eset.has(w.edge))keep*=1-w.p});return 1-keep}
   if(ty(t)==='door'&&S.clearing)return t.prob*.1;
   return t.prob;
 }
-function coveredWindows(eset){return windows.filter(w=>eset.has(w.edge)).sort((a,b)=>b.p-a.p).slice(0,S.barrels).map(w=>w.id)}
+const winsOn=eset=>windows.filter(w=>eset.has(w.edge));
 
 function evalRoute(eids,key){
   const eset=new Set(eids);
@@ -808,7 +816,7 @@ function recommendation(){
   if(mb)lines.push(`ב${rName(bi)} האיום המרכזי (${mb.t.title}) מבוסס על ${mb.t.src.split(' – ')[0]} וניתן לניהול – סיכון ${lvl(mb.risk)[1]}.`);
   else lines.push(`ב${rName(bi)} לא זוהו איומים רלוונטיים.`);
   const sn=best.threats.find(x=>ty(x.t)==='snipe');
-  if(sn&&S.barrels>0){const p0=probOf(sn.t,best.eset,0);lines.push(`הקצאת ${S.barrels} קנים לחיפוי ${Math.min(S.barrels,windows.filter(w=>best.eset.has(w.edge)).length)} החלונות המסוכנים מורידה את סבירות הירי מ-${pct(p0)} ל-${pct(sn.p)}.`)}
+  if(sn){const ws=winsOn(best.eset),hi=ws.filter(w=>w.p>=.2).length;lines.push(`ב${rName(bi)} הכוח חשוף ל-${ws.length} חלונות שולטים${hi?`, מהם ${hi} בסיכון גבוה`:''} – סבירות מצטברת לירי ${pct(sn.p)}. תנועה בדילוגים בין מחסות.`)}
   if(best.threats.some(x=>ty(x.t)==='door')&&S.clearing)lines.push('זיכוי הנדסי מקדים מנטרל את רוב סיכון המטען בבית הקפיצה, במחיר 12 דקות נוספות.');
   const dt=other.time-best.time;
   lines.push(dt>=0?`${rName(bi)} גם מהירה יותר ב-${fmtMin(dt)} דק׳.`:`${rName(bi)} ארוכה ב-${fmtMin(-dt)} דק׳ – עדיף לזמן את הסיכון היחסי.`);
@@ -821,8 +829,7 @@ function routeSentence(R,i){
   if(!m)return s+', ללא איומים מזוהים.';
   s+=`. האיום המרכזי: ${m.t.title} (${pct(m.p)})`;
   const k=ty(m.t);
-  if(k==='snipe'&&S.barrels>0)s+=`, ו-${S.barrels} קנים מחפים על החלונות המסוכנים`;
-  else if(k==='snipe')s+=', ללא חיפוי קנים';
+  if(k==='snipe')s+=` – הכוח חשוף ל-${winsOn(r.eset).length} חלונות שולטים לאורך הציר`;
   else if(k==='door'&&S.clearing&&r.clearingApplies)s+=', שמנוטרל ברובו בזיכוי הנדסי מקדים';
   else if(k==='door')s+=' – מומלץ זיכוי הנדסי או ציר אחר';
   return s+'.';
@@ -874,13 +881,11 @@ function renderMap(){
   h+=`<g id="walk" pointer-events="none"></g>`;
   // windows + threats
   if(S.step>=2){
-    const cov=S.routes&&S.routes[S.sel]?new Set(coveredWindows(S.routes[S.sel].eset)):new Set();
     windows.forEach(w=>{const c=w.p>=.2?'#ef5b4c':w.p>=.08?'#f0b43c':'#8a9890';
       // shape encodes the level too, so it never depends on colour alone: diamond = high, square = medium, small square = low
       if(w.p>=.2)h+=`<rect x="${w.x-6}" y="${w.y-6}" width="12" height="12" fill="${c}" transform="rotate(45 ${w.x} ${w.y})"/>`;
       else if(w.p>=.08)h+=`<rect x="${w.x-5}" y="${w.y-5}" width="10" height="10" fill="${c}"/>`;
-      else h+=`<rect x="${w.x-3}" y="${w.y-3}" width="6" height="6" fill="${c}"/>`;
-      if(cov.has(w.id))h+=`<rect x="${w.x-9}" y="${w.y-9}" width="18" height="18" fill="none" stroke="#4cc38a" stroke-width="2"/>`});
+      else h+=`<rect x="${w.x-3}" y="${w.y-3}" width="6" height="6" fill="${c}"/>`});
     THREATS.forEach(t=>{
       const st=latestStatus(t.id),risk=t.sev*(t.prob??(ty(t)==='barrel'?weight('blueBarrel'):.5))*t.conf;
       const fill=st==='clean'?'#4cc38a':st==='bypass'||st==='unchecked'?'#8a9890':color(risk).replace('var(--red)','#ef5b4c').replace('var(--amber)','#f0b43c').replace('var(--green)','#4cc38a');
@@ -1075,9 +1080,8 @@ function step4(){
     ${card(bi)}${R.length>1?card(oi):''}
     <p class="small muted" style="margin:0">שעון החלטה: <b id="clock">0:00</b> (יעד: עד 5 דקות)</p>
   </div>
-  ${(hasSnipe||hasDoor)?`<div class="card resources">
-    <h3 class="hd">משאבים שמשנים את ההמלצה</h3>
-    ${hasSnipe?`<label class="slider"><span>קנים זמינים לחיפוי</span><input type="range" min="0" max="8" value="${S.barrels}" data-act="barrels" aria-label="קנים זמינים לחיפוי" aria-valuetext="${S.barrels} קנים"><b style="min-width:2ch" aria-hidden="true">${S.barrels}</b></label>`:''}
+  ${hasDoor?`<div class="card resources">
+    <h3 class="hd">משאב שמשנה את ההמלצה</h3>
     ${hasDoor?`<label class="check"><input type="checkbox" data-act="clearing" ${S.clearing?'checked':''}> זיכוי הנדסי מקדים לבית הקפיצה (+12 דק׳)</label>`:''}
   </div>`:''}
   ${det('rec','למה TIES ממליצה כך',`<ul class="reco-list">${rec.lines.map(l=>`<li>${l}</li>`).join('')}</ul>`)}
@@ -1115,10 +1119,36 @@ function step5(){
     <button class="btn" data-act="replay">הפעל שוב</button>
     <button class="btn ghost" data-act="skipwalk">דלג על האנימציה</button>
   </div>
-  ${!S.trustAsked?`<div class="trust"><span>הנימוקים של TIES היו מובנים ומספקים להחלטה?</span><button class="btn" data-act="trust" data-v="1">כן</button><button class="btn ghost" data-act="trust" data-v="0">לא</button></div>`:''}
+  ${summaryCard()}
   ${det('log',`דיווחים במשימה (${mine.length})`,
     mine.length?`<ul class="log">${mine.slice().reverse().map(x=>`<li><span>${x.th==='route'?'המקטע כולו':T[x.th].title} – <b>${FBK[x.st].label}</b></span><span class="muted">${x.sec!=null?x.sec+' ש׳':''} ${x.synced?'· סונכרן':'· בתור'}</span></li>`).join('')}</ul>`:'<p class="muted small" style="margin:0">עדיין אין דיווחים.</p>')}
   <div class="row"><button class="btn" data-act="restart">משימה חדשה</button><button class="btn ghost" data-act="view" data-v="debrief">לתחקיר סוף יום</button></div>`;
+}
+/* End-of-mission summary: the commander ticks what happened, can flag an unusual event (then a description is required)
+   and add free text. Kept in P.summaries (this device) and shown in the debrief view. */
+const SUM_MAX=500;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const freshSum=()=>({arrived:false,deviated:false,unusual:false,note:''});
+function sumHTML(x){
+  const flags=[x.arrived?'הגענו ליעד':'לא סומן שהגענו ליעד',x.deviated?'סטינו מהציר':null].filter(Boolean);
+  return `<div class="small">${x.unusual?'<b class="unusual"><span aria-hidden="true">⚠ </span>אירוע חריג</b> · ':''}${flags.join(' · ')}</div>
+    ${x.note?`<p class="sumnote">${esc(x.note)}</p>`:''}`;
+}
+function summaryCard(){
+  if(S.sumDone){const x=(P.summaries||[]).find(s=>s.mission===S.missionId);
+    return `<div class="card sumcard"><h3 class="hd"><span aria-hidden="true">✓ </span>סיכום המשימה נשמר</h3>${x?sumHTML(x):''}</div>`}
+  const f=S.sum,cb=(k,label)=>`<label class="check"><input type="checkbox" id="sum-${k}" data-act="sumflag" data-k="${k}" ${f[k]?'checked':''}> ${label}</label>`;
+  return `<div class="card sumcard ${f.unusual?'alert':''}" role="group" aria-labelledby="sumh">
+    <h3 class="hd" id="sumh">סיכום משימה</h3>
+    ${!S.trustAsked?`<div class="trust"><span id="trustq">הנימוקים של <span lang="en">TIES</span> היו מובנים ומספקים להחלטה?</span><button class="btn" data-act="trust" data-v="1" aria-describedby="trustq">כן</button><button class="btn ghost" data-act="trust" data-v="0" aria-describedby="trustq">לא</button></div>`:''}
+    <fieldset class="sumflags"><legend class="small muted">סמן מה קרה:</legend>
+      ${cb('arrived','הגענו ליעד')}${cb('deviated','סטינו מהציר המתוכנן')}${cb('unusual','<b>אירוע חריג</b>')}
+    </fieldset>
+    <label class="field"><span>${f.unusual?'תיאור האירוע החריג (חובה)':'הערות חופשיות (לא חובה)'}</span>
+      <textarea id="sumnote" data-act="sumnote" rows="3" maxlength="${SUM_MAX}" ${f.unusual?'required aria-required="true"':''} aria-describedby="sumcount">${esc(f.note)}</textarea></label>
+    <div class="small muted" id="sumcount">${f.note.length}/${SUM_MAX}</div>
+    <button class="btn primary big" data-act="sumsend">שמור סיכום משימה</button>
+  </div>`;
 }
 
 /* ===================== DEBRIEF & METRICS ===================== */
@@ -1146,9 +1176,15 @@ function renderDebrief(){
     </div>
     <div class="card">
       <h3 class="hd">דיווחי שטח (${P.reports.length})</h3>
-      ${reps.length?`<ul class="log" style="margin-top:8px">${reps.map(x=>`<li><span>${x.th==='route'?'מקטע':T[x.th].title} – <b>${FBK[x.st].label}</b>${x.demo?' <span class="muted">(הדגמה)</span>':''}</span><span class="muted">${new Date(x.t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'<p class="muted small">עדיין אין דיווחים. בצע משימה ודווח בשלב 5.</p>'}
+      ${reps.length?`<ul class="log" style="margin-top:8px">${reps.map(x=>`<li><span>${x.th==='route'?'מקטע':T[x.th].title} – <b>${FBK[x.st].label}</b>${x.demo?' <span class="muted">(הדגמה)</span>':''}</span><span class="muted">${new Date(x.t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'<p class="muted small">עדיין אין דיווחים. בצע משימה ודווח בשלב 4.</p>'}
     </div>
-  </div>`;
+  </div>
+  ${(()=>{const sums=(P.summaries||[]).slice().reverse(),nu=sums.filter(x=>x.unusual).length;
+    return `<div class="card" style="margin-top:16px">
+    <h3 class="hd">סיכומי משימה (${sums.length})${nu?` · <span class="unusual"><span aria-hidden="true">⚠ </span>${nu===1?'אירוע חריג אחד':`${nu} אירועים חריגים`}</span>`:''}</h3>
+    ${sums.length?`<ul class="log" style="margin-top:8px">${sums.map(x=>`<li style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(x.route)}</b><span class="muted">${new Date(x.t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>${sumHTML(x)}</li>`).join('')}</ul>`
+      :'<p class="muted small">עדיין אין סיכומי משימה. הם נכתבים בסוף שלב 4.</p>'}
+  </div>`})()}`;
 }
 function renderMetrics(){
   const filt=1-(shownThreatCount()||4)/FEED.length;
@@ -1254,7 +1290,7 @@ async function loadScenario(){
 function switchArea(id){
   clearInterval(S.timer);stopWalk();applyArea(id);
   Object.assign(S,{step:1,routes:null,chosen:null,focus:null,tPublish:null,trustAsked:false,mode:'start',
-    start:areaDef().start,target:areaDef().target,barrels:4,clearing:false});
+    start:areaDef().start,target:areaDef().target,clearing:false});
   render();announce(`הגזרה הוחלפה: ${areaDef().title}`);
 }
 async function sync(){await loadScenario();flush();pull()}
@@ -1293,12 +1329,14 @@ document.addEventListener('click',ev=>{
   const mt=ev.target.closest('[data-threat]');
   if(mt&&S.step===4){S.focus=mt.dataset.threat;S.open.why=true;const i=S.routes.findIndex(r=>r.threats.some(x=>x.t.id===S.focus));if(i>=0&&!S.routes[S.sel].threats.some(x=>x.t.id===S.focus))S.sel=i;render();return}
   const b=ev.target.closest('[data-act]');if(!b)return;
+  // form fields (checkboxes, text) are handled by the input/change listeners; re-rendering here would swallow their change event
+  if(b.matches('input,textarea,select'))return;
   const a=b.dataset.act,v=b.dataset.v;
   switch(a){
     case 'mode':S.mode=v;break;
     case 'closetoast':document.getElementById('toast').classList.remove('show');break;
     case 'skipwalk':if(S.walk){S.walk.t0=performance.now()-S.walk.dur;drawWalk()}break;
-    case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.barrels=4;S.clearing=false;toast(areaDef().scen);break;
+    case 'scenario':S.start=areaDef().start;S.target=areaDef().target;S.clearing=false;toast(areaDef().scen);break;
     case 'go2':startIngest();return;
     case 'go3':S.step=4;S.tPublish=Date.now();S.sel=bestIdx();S.focus=null;break;   // straight to the decision; the clock starts here
     case 'sat':
@@ -1312,8 +1350,14 @@ document.addEventListener('click',ev=>{
     case 'focus':S.focus=S.focus===v?null:v;break;
     case 'choose':
       S.chosen=+v;S.sel=+v;S.decisionSec=Math.max(1,Math.round((Date.now()-S.tPublish)/1000));P.decisions.push(S.decisionSec);
-      S.missionId=Date.now().toString(36);S.step=5;S.fbBase=Date.now();S.focus=null;startWalk();save();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});break;
+      S.missionId=Date.now().toString(36);S.step=5;S.fbBase=Date.now();S.focus=null;S.sum=freshSum();S.sumDone=false;startWalk();save();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});break;
     case 'trust':P.trust.n++;if(v==='1')P.trust.yes++;S.trustAsked=true;save();break;
+    case 'sumsend':{
+      const f=S.sum,note=f.note.trim();
+      if(f.unusual&&!note){toast('סימנת אירוע חריג – כתוב בקצרה מה קרה');const t=document.getElementById('sumnote');if(t){t.setAttribute('aria-invalid','true');t.focus()}return}
+      P.summaries.push({mission:S.missionId,t:Date.now(),area:AREA,route:rName(S.chosen),arrived:f.arrived,deviated:f.deviated,unusual:f.unusual,note});
+      if(P.summaries.length>50)P.summaries.shift();
+      S.sumDone=true;save();announce(f.unusual?'סיכום המשימה נשמר, כולל אירוע חריג':'סיכום המשימה נשמר');break}
     case 'fb':{const r=addReport(b.dataset.th,v);save();toast(`${FBK[v].label} – נקלט תוך ${r.sec} ש׳ ${P.online?'ונשלח לשרת':'ונשמר בתור (מנותק)'}`);break}
     case 'net':
       P.online=!P.online;
@@ -1326,12 +1370,12 @@ document.addEventListener('click',ev=>{
   }
   render();
 });
-// remember which folded sections are open, so a re-render (e.g. moving the barrels slider) keeps them open
+// remember which folded sections are open, so a re-render (e.g. ticking clearing) keeps them open
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('details.more'))S.open[d.dataset.k]=d.open},true);
 document.addEventListener('input',ev=>{
   const a=ev.target.dataset.act;
-  // live label while dragging; full re-render on release so the drag isn't interrupted
-  if(a==='barrels'){S.barrels=+ev.target.value;const out=ev.target.nextElementSibling;if(out)out.textContent=S.barrels}
+  // mission summary free text: keep it in state without re-rendering, so typing is never interrupted
+  if(a==='sumnote'){S.sum.note=ev.target.value.slice(0,SUM_MAX);const c=document.getElementById('sumcount');if(c)c.textContent=`${S.sum.note.length}/${SUM_MAX}`}
 });
 document.addEventListener('change',ev=>{
   const a=ev.target.dataset.act;
@@ -1340,7 +1384,7 @@ document.addEventListener('change',ev=>{
     if(a==='pickstart')S.start=ev.target.value;else S.target=ev.target.value;
     render();return;
   }
-  if(a==='barrels'){S.barrels=+ev.target.value;refreshRoutes();render();const s=panel.querySelector('[data-act="barrels"]');if(s)s.focus()}
+  if(a==='sumflag'){S.sum[ev.target.dataset.k]=ev.target.checked;renderPanel();return}
   if(a==='clearing'){S.clearing=ev.target.checked;refreshRoutes();render()}
 });
 const VIEW_TITLE={mission:'משימה',debrief:'תחקיר',metrics:'מדדים',a11y:'הצהרת נגישות'};
