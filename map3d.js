@@ -121,16 +121,15 @@ function blocked(a,b){
   });
 }
 function sight(at){
-  const covered=(current()||{}).covered||[];
   return scene.windows.filter(w=>Math.hypot(w.x-at[0],w.y-at[1])*scene.mpu<=RANGE)
-    .map(w=>({w,clear:!blocked([w.x,w.y],at),covered:covered.includes(w.id)}));
+    .map(w=>({w,clear:!blocked([w.x,w.y],at)}));
 }
-// how many uncovered windows see each 4 m piece of the route
+// how many windows see each 4 m piece of the route
 function exposure(){
-  const key=eye.key+JSON.stringify([current().covered,scene.windows]);
+  const key=eye.key+JSON.stringify(scene.windows);
   if(key!==heat.key){
     const step=4/scene.mpu,counts=[];
-    for(let s=0;s<eye.route.len;s+=step)counts.push(sight(along(s+step/2)).filter(v=>v.clear&&!v.covered).length);
+    for(let s=0;s<eye.route.len;s+=step)counts.push(sight(along(s+step/2)).filter(v=>v.clear).length);
     heat={key,step,counts};
   }
   return heat;
@@ -144,8 +143,8 @@ function buildRays(){
   const o=[];
   if(layers.los&&eye.route){
     const u=1/scene.mpu,at=along(eye.s),to=[at[0],.4*u,at[1]],width=eye.on?.16*u:1;
-    sight(at).forEach(({w,clear,covered})=>{
-      const col=rgb(!clear?'#66736c':covered?'#b9c96b':'#ff4d3d'),h=5*u,r=(eye.on?.5:2.5*u)*u;
+    sight(at).forEach(({w,clear})=>{
+      const col=rgb(clear?'#ff4d3d':'#66736c'),h=5*u,r=(eye.on?.5:2.5*u)*u;
       beam(o,[w.x,h,w.y],to,clear?width:width*.4,col);
       beam(o,[w.x-r,h,w.y],[w.x+r,h,w.y],r*2,col);
     });
@@ -291,13 +290,12 @@ function info(){
   const exp=$('.exp3d');
   exp.hidden=!layers.los;
   if(layers.los){
-    const h=heading(eye.s)+eye.yaw,seen=sight(at).filter(v=>v.clear),open=seen.filter(v=>!v.covered);
+    const h=heading(eye.s)+eye.yaw,open=sight(at).filter(v=>v.clear);
     const where=open.map(v=>{
       let a=dirOf(at,[v.w.x,v.w.y])-h;a=Math.atan2(Math.sin(a),Math.cos(a));
       return Math.abs(a)<.8?'מלפנים':Math.abs(a)>2.35?'מאחור':a>0?'משמאל':'מימין';
     });
-    exp.textContent=(open.length?`נראה מ־${open.length} חלונות: ${[...new Set(where)].join(', ')}`:'לא נראה מחלון לא מחופה')+
-      (seen.length>open.length?` · ${seen.length-open.length} מחופים`:'');
+    exp.textContent=open.length?`נראה מ־${open.length} חלונות: ${[...new Set(where)].join(', ')}`:'לא נראה מאף חלון ברשימה';
     exp.style.color=open.length?'#ff8a7d':'#9fe0a8';
   }
 }
